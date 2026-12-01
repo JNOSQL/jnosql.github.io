@@ -21,7 +21,7 @@
     "@babel/preset-env": "^8.0.1",
     "babel-loader": "^10.1.1",
     "css-loader": "^6.8.1",
-    "lighthouse": "^12.3.0",
+    "lighthouse": "^13.6.0",
     "mini-css-extract-plugin": "^2.7.2",
     "prettier": "^2.1.2",
     "sass": "^1.26.11",
