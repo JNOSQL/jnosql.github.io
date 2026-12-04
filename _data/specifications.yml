@@ -1,0 +1,35 @@
+# Single source for the specification cards and the architecture diagram on
+# the introduction page. Order and icons match the sidebar navigation.
+specifications:
+  - title: Jakarta Data
+    icon: jakarta-data
+    url: /docs/jakarta-data.html
+    description: Repository-oriented persistence with a familiar, type-safe programming model.
+  - title: Jakarta NoSQL
+    icon: jakarta-nosql
+    url: /docs/jakarta-nosql.html
+    description: Standardized entity mapping and persistence APIs for NoSQL databases.
+  - title: Jakarta Query
+    icon: jakarta-query
+    url: /docs/jakarta-query.html
+    description: A common query language for expressing persistence queries across Jakarta technologies.
+
+database_models:
+  - title: Key-Value
+    icon: key
+    url: /docs/key-value.html
+  - title: Wide-Column
+    icon: columns
+    url: /docs/column.html
+  - title: Document
+    icon: file
+    url: /docs/document.html
+  - title: Graph
+    icon: graph
+    url: /docs/graph.html
+  - title: Time Series
+    icon: chart
+    url: /docs/time-series.html
+  - title: Vector
+    icon: vector
+    url: /docs/vector.html
