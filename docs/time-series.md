@@ -409,7 +409,7 @@ Changing providers can require changes to physical data organization, dependenci
 
 * **Jakarta NoSQL:** the mapping annotations (`@Entity`, `@Id`, `@Column`) and the `Template` model that Time Series builds on.
 * **Jakarta Data:** the repository model, as in Section 10.
-* **[Jakarta Query](https://github.com/jakartaee/query):** a common query foundation for Jakarta persistence technologies. Its integration into Eclipse JNoSQL is under development.
+* **[Jakarta Query](/docs/jakarta-query.html):** a common query language for Jakarta persistence technologies, implemented by Eclipse JNoSQL.
 
 Jakarta NoSQL does not currently define Time Series APIs. `TimeSeriesTemplate` and the temporal operations are Eclipse JNoSQL-specific extensions, not Jakarta Query operations.
 
