@@ -1,10 +1,10 @@
 # Eclipse JNoSQL™ — Modern NoSQL Persistence for Enterprise Java
 
-Eclipse JNoSQL™ is an open-source Java framework that simplifies NoSQL persistence through Jakarta EE standards. It provides implementations and integrations for [Jakarta Data](https://github.com/jakartaee/data) and [Jakarta NoSQL](https://github.com/jakartaee/nosql), and is aligned with [Jakarta Query](https://github.com/jakartaee/query), the common query foundation of the Jakarta persistence specifications. It brings repository abstractions, object mapping, and database-specific capabilities to enterprise Java applications.
+Eclipse JNoSQL™ is an open-source Java framework that simplifies NoSQL persistence through Jakarta EE standards. It provides implementations and integrations for [Jakarta Data](https://github.com/jakartaee/data), [Jakarta NoSQL](https://github.com/jakartaee/nosql), and [Jakarta Query](https://github.com/jakartaee/query), the common query language of the Jakarta persistence specifications. It brings repository abstractions, object mapping, and database-specific capabilities to enterprise Java applications.
 
 One framework covers six NoSQL database models: **Key-Value**, **Document**, **Wide-Column**, **Graph**, **Time Series**, and **Vector**. Developers keep a familiar, annotation-based and CDI-integrated programming experience, reduce persistence boilerplate, and still reach the specific features of each database instead of being limited to the lowest common denominator.
 
-> **Specification status:** Jakarta Data and Jakarta NoSQL are implemented by the current code base (including derived queries, `@Query`, and JDQL with named parameters). Jakarta Query is not yet a dependency of the Eclipse JNoSQL modules, so its integration is **under development** and is not presented here as a released capability.
+> **Implementation and certification:** that Eclipse JNoSQL implements a specification describes the code base, including derived queries, `@Query`, and JDQL with named parameters. It is not a statement about formal specification certification, about which released version contains a given capability, or about support for every database.
 
 ## Built on Jakarta EE Standards
 
@@ -68,40 +68,29 @@ Optional<Product> product = template.find(Product.class, "p-1");
 
 ### Jakarta Query
 
-[Jakarta Query](https://github.com/jakartaee/query) is the common query foundation for Jakarta persistence technologies.
+[Jakarta Query](https://github.com/jakartaee/query) is a common query language for Jakarta persistence technologies, documented on the [Jakarta Query page](/docs/jakarta-query.html).
 
 * **Common query concepts** and a shared language, rather than one dialect per specification.
 * **Reusable query expressions** across Jakarta Data and Jakarta NoSQL.
-* **Type-oriented query capabilities** where supported.
 * **Consistency** across Jakarta persistence specifications.
 
-Jakarta Query is a specification-level foundation, not an extra runtime service. Jakarta Data and Jakarta NoSQL build on the same query concepts, and Eclipse JNoSQL is the layer that executes them against databases. Its support in JNoSQL is *under development*, and not every Jakarta Query feature is expected to be available in every database integration.
+Jakarta Query is a specification-level foundation, not an extra runtime service. Jakarta Data and Jakarta NoSQL build on the same query concepts, and Eclipse JNoSQL is the layer that executes them against databases, respecting the capabilities of each database.
 
 ### Architecture
 
-```mermaid
-graph TB
-    APP["Java applications"]
+The [Introduction](/docs/introduction.html) shows the full architecture diagram.
 
-    subgraph SPEC ["Specification layer"]
-        DATA["Jakarta Data"]
-        NOSQL["Jakarta NoSQL"]
-        QUERY["Jakarta Query - integration under development"]
-    end
-
-    subgraph IMPL ["Implementation layer"]
-        JNOSQL["Eclipse JNoSQL"]
-    end
-
-    DB["Database integrations"]
-
-    APP --> DATA
-    APP --> NOSQL
-    DATA -.-> QUERY
-    NOSQL -.-> QUERY
-    DATA --> JNOSQL
-    NOSQL --> JNOSQL
-    JNOSQL --> DB
+```text
+Java Applications
+        |
+        v
+Specifications:  Jakarta Data | Jakarta NoSQL | Jakarta Query
+        |
+        v
+Implementation:  Eclipse JNoSQL
+        |
+        v
+Database Types:  Key-Value | Wide-Column | Document | Graph | Time Series | Vector
 ```
 
 | Specification | Repository |
