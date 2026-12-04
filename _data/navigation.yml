@@ -5,5 +5,7 @@
   label: Core
 - id: models
   label: Database Models
+- id: specifications
+  label: Specifications
 - id: reference
   label: Reference
