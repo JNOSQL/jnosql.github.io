@@ -500,7 +500,7 @@ They are complementary, and neither removes the database's partitioning or query
 
 * **Jakarta NoSQL:** mapping and specialized NoSQL persistence APIs, including the templates and Fluent API used here.
 * **Jakarta Data:** repository-oriented persistence.
-* **[Jakarta Query](https://github.com/jakartaee/query):** a common query foundation for Jakarta persistence technologies. Its integration into Eclipse JNoSQL is under development and should not be assumed to be available.
+* **[Jakarta Query](/docs/jakarta-query.html):** a common query language for Jakarta persistence technologies, implemented by Eclipse JNoSQL. The capabilities available still depend on the integration and the physical schema.
 
 See the [Introduction](/docs/introduction.html) for the overall architecture.
 
