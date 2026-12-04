@@ -492,7 +492,7 @@ JNoSQL is responsible for persistence and retrieval, not model inference or embe
 
 * **Jakarta NoSQL:** the mapping annotations (`@Entity`, `@Id`, `@Column`) and the `Template` model.
 * **Jakarta Data:** repositories, as in Section 13.
-* **[Jakarta Query](https://github.com/jakartaee/query):** its integration into Eclipse JNoSQL is under development.
+* **[Jakarta Query](/docs/jakarta-query.html):** a common query language for Jakarta persistence technologies, implemented by Eclipse JNoSQL.
 
 `VectorTemplate`, `Vector`, and the vector search API are Eclipse JNoSQL-specific extensions. Neither Jakarta NoSQL nor Jakarta Query currently defines them. See the [Introduction](/docs/introduction.html) for the overall architecture.
 
