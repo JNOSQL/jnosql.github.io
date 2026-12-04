@@ -1,0 +1,37 @@
+{%- capture arrow -%}<span class="arch-arrow" aria-hidden="true"><svg viewBox="0 0 16 32" width="16" height="32" focusable="false"><path d="M8 1v27"/><path d="m3 22 5 6 5-6"/></svg></span>{%- endcapture -%}
+<figure class="arch" aria-labelledby="arch-caption">
+  <figcaption class="sr-only" id="arch-caption">Eclipse JNoSQL architecture: Java applications use the Jakarta Data, Jakarta NoSQL and Jakarta Query specifications, which Eclipse JNoSQL implements on top of six NoSQL database models.</figcaption>
+  <div class="arch-app">{%- include icon.liquid name="java-app" -%}<span>Java Applications</span></div>
+  {{ arrow }}
+  <section class="arch-layer arch-specs" aria-labelledby="arch-specs-title">
+    <div class="arch-label">
+      <p class="arch-title" id="arch-specs-title">Specifications</p>
+      <p>Jakarta EE Standards for NoSQL persistence</p>
+    </div>
+    <ul class="arch-items arch-items-3">
+{%- for spec in site.data.specifications.specifications %}
+      <li><a href="{{ spec.url | relative_url }}">{%- include icon.liquid name=spec.icon -%}<span>{{ spec.title }}</span></a></li>
+{%- endfor %}
+    </ul>
+  </section>
+  {{ arrow }}
+  <section class="arch-layer arch-impl" aria-labelledby="arch-impl-title">
+    <div class="arch-label">
+      <p class="arch-title" id="arch-impl-title">Implementation</p>
+      <p>A unified implementation of the Jakarta specifications</p>
+    </div>
+    <div class="arch-brand"><img src="{{ site.baseurl }}/assets/images/jnosql-logo.png" width="2172" height="724" alt="Eclipse JNoSQL"></div>
+  </section>
+  {{ arrow }}
+  <section class="arch-layer arch-models" aria-labelledby="arch-models-title">
+    <div class="arch-label">
+      <p class="arch-title" id="arch-models-title">Database Types</p>
+      <p>Connectors to a wide range of NoSQL databases</p>
+    </div>
+    <ul class="arch-items arch-items-6">
+{%- for model in site.data.specifications.database_models %}
+      <li><a href="{{ model.url | relative_url }}">{%- include icon.liquid name=model.icon -%}<span>{{ model.title }}</span></a></li>
+{%- endfor %}
+    </ul>
+  </section>
+</figure>
