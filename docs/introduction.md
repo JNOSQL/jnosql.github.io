@@ -7,305 +7,66 @@ nav_group: intro
 nav_icon: home
 ---
 
-# Introduction
+<div class="home-decor" aria-hidden="true"></div>
 
-Eclipse JNoSQL™ is a Java framework that implements [Jakarta NoSQL](https://github.com/jakartaee/nosql) and [Jakarta Data](https://github.com/jakartaee/data), with integration of [Jakarta Query](https://github.com/jakartaee/query) under development. It supports six NoSQL database models: **Key-Value**, **Document**, **Wide-Column**, **Graph**, **Time Series**, and **Vector**.
+# Eclipse JNoSQL™ — Modern NoSQL Persistence for Enterprise Java
 
-Standardized Java APIs let an application use several kinds of NoSQL databases (polyglot persistence) with a consistent programming model: CDI-based injection, entity mapping, repositories, and templates. Not every database supports the same query operations or persistence semantics, so JNoSQL provides a common foundation plus model-specific APIs rather than a single universal interface.
+Eclipse JNoSQL™ is an open-source Java framework that implements the [Jakarta NoSQL](/docs/jakarta-nosql.html), [Jakarta Data](/docs/jakarta-data.html), and [Jakarta Query](/docs/jakarta-query.html) specifications, providing a modern and consistent way to work with NoSQL databases in enterprise Java applications. It supports six NoSQL database models: **Key-Value**, **Wide-Column**, **Document**, **Graph**, **Time Series**, and **Vector**.
+
+Standardized Java APIs let an application use several kinds of NoSQL databases (polyglot persistence) with a consistent programming model: CDI-based injection, entity mapping, repositories, and templates. Not every database supports the same query operations or persistence semantics, so JNoSQL provides a common foundation plus model-specific APIs rather than a single universal interface. Eclipse JNoSQL reduces persistence boilerplate and keeps the specific features of each database within reach, which improves developer productivity without limiting you to the lowest common denominator.
+
+> **Implementation and certification:** that Eclipse JNoSQL implements a specification describes the code base. It is not a statement about formal specification certification, about which released version contains a given capability, or about support for every database. Check the [release notes](https://github.com/eclipse-jnosql/jnosql/releases) and the [Supported Databases](/docs/supported_dbs.html) page for what a given version provides.
 
 New to the requirements? See the [Minimum Requirements](/docs/minimum.html).
 
-## Object Mapping
+## Built on Jakarta EE Standards
 
-Jakarta NoSQL defines its own mapping semantics for NoSQL databases. Entities are plain Java classes described with a small set of annotations:
+Eclipse JNoSQL is aligned with key Jakarta EE specifications for data access and NoSQL persistence. Each covers a different concern, and they are complementary rather than interchangeable.
 
-```java
-@Entity
-public class Product {
+{% include spec-cards.liquid %}
 
-    @Id
-    private String id;
+The specification sources are [jakartaee/data](https://github.com/jakartaee/data), [jakartaee/nosql](https://github.com/jakartaee/nosql), and [jakartaee/query](https://github.com/jakartaee/query).
 
-    @Column
-    private String name;
+## Architecture
 
-    @Column
-    private BigDecimal price;
+A layered architecture built on Jakarta EE specifications, with Eclipse JNoSQL as the implementation that connects Java applications to NoSQL databases. The diagram shows database models, not a selection of supported products.
 
-    // constructors, getters, and setters
-}
-```
+{% include architecture.liquid %}
 
-* `@Entity` marks the class as persistable.
-* `@Id` identifies the attribute used as the entity's identifier (the key, in a Key-Value database).
-* `@Column` marks an attribute to be persisted.
+## One Framework. Six Database Models.
 
-This abstraction lets the same entity be persisted across supported database implementations, subject to provider capabilities and the differences between data models. See [Annotations](/docs/annotations.html) for the complete list.
+Use the right NoSQL model for your application while keeping a familiar, standards-oriented Java programming experience. Each model has its own guide.
 
-## Jakarta Data Repositories
+| Model | Description | Typical use cases |
+|---|---|---|
+| **[Key-Value](/docs/key-value.html)** | Efficient key-based data access. | Caching, session management, fast lookups |
+| **[Wide-Column](/docs/column.html)** | Distributed column-family data storage. | Large datasets, high-throughput applications, distributed systems |
+| **[Document](/docs/document.html)** | Flexible document-oriented persistence. | Product catalogs, content, user profiles |
+| **[Graph](/docs/graph.html)** | Relationship-oriented data access and traversal. | Fraud detection, relationship analysis, recommendations |
+| **[Time Series](/docs/time-series.html)** | Time-indexed data storage and retrieval. | Metrics, financial events, monitoring, IoT |
+| **[Vector](/docs/vector.html)** | High-dimensional vector persistence and similarity-oriented retrieval. | Semantic search, recommendations, embeddings, AI-assisted applications, RAG |
 
-A Jakarta Data repository is an interface whose implementation is provided by Eclipse JNoSQL:
+Each guide includes the entity mapping, the specialized template (`KeyValueTemplate`, `ColumnTemplate`, `DocumentTemplate`, `GraphTemplate`, `TimeSeriesTemplate`, or `VectorTemplate`), and examples for that model. Apache TinkerPop is an important graph technology in this ecosystem, but it is not the whole of the Graph architecture; see the [Graph guide](/docs/graph.html). For the integrations available for each model, see the [Supported Databases](/docs/supported_dbs.html).
 
-```java
-@Repository
-public interface ProductRepository extends BasicRepository<Product, String> {
+## Programming Model
 
-    List<Product> findByName(String name);
-}
-```
+* **Entity mapping:** plain Java classes described with `@Entity`, `@Id`, `@Column`, and related annotations. See [Jakarta NoSQL](/docs/jakarta-nosql.html#object-mapping) and the [Mapping Annotations](/docs/annotations.html) reference.
+* **Repositories:** interfaces whose implementation Eclipse JNoSQL provides, with derived queries, `@Query`, sorting, and pagination. See [Jakarta Data](/docs/jakarta-data.html).
+* **Templates and the Fluent API:** `Template` and model-specific templates for explicit persistence operations and query construction. See [Jakarta NoSQL](/docs/jakarta-nosql.html#the-template-api).
+* **Common queries:** the Jakarta Common Query Language shared across the Jakarta persistence specifications. See [Jakarta Query](/docs/jakarta-query.html).
+* **CDI integration:** entities, templates, and repositories are discovered and injected through CDI.
+* **NoSQL-specific capabilities:** features such as time to live remain available through specialized templates. See [Jakarta NoSQL](/docs/jakarta-nosql.html#nosql-specific-capabilities).
 
-```java
-@Inject
-ProductRepository repository;
+## Why Eclipse JNoSQL
 
-repository.save(new Product("p-1", "Keyboard", new BigDecimal("49.90")));
-
-Optional<Product> byId = repository.findById("p-1");
-List<Product> byName = repository.findByName("Keyboard");
-```
-
-`BasicRepository` provides common operations such as `save`, `findById`, and `deleteById`, while `findByName` is a derived query built from the method name. Support for queries beyond lookup by identifier depends on the capabilities of the underlying database model and provider; a Key-Value database, for instance, does not generally support querying by arbitrary attributes.
-
-## The Template API
-
-`jakarta.nosql.Template` is the common foundation for persistence operations in Jakarta NoSQL:
-
-```java
-@Inject
-Template template;
-
-Product product = new Product("p-1", "Keyboard", new BigDecimal("49.90"));
-
-template.insert(product);
-
-Optional<Product> result = template.find(Product.class, "p-1");
-```
-
-Eclipse JNoSQL provides specialized templates that expose model-specific capabilities without forcing every database model into one universal interface:
-
-| Template | Model |
-|---|---|
-| `KeyValueTemplate` | Key-Value |
-| `DocumentTemplate` | Document |
-| `ColumnTemplate` | Wide-Column |
-| `GraphTemplate` | Graph |
-| `TimeSeriesTemplate` | Time Series |
-| `VectorTemplate` | Vector |
-
-Every template shares the common `Template` operations and adds the capabilities of its database model.
-
-## Fluent API: Simplifying NoSQL Queries
-
-Querying NoSQL databases becomes complicated when an application uses more than one technology. Each database exposes its own query language, driver, query builder, and operational semantics, so without a common abstraction developers must learn and maintain a different query-construction mechanism per integration.
-
-Eclipse JNoSQL addresses this with a fluent Java query API integrated with Jakarta NoSQL's `Template`. Its main benefits are:
-
-* **Expressiveness:** queries are readable Java method chains.
-* **Consistency:** familiar operations are reused across supported NoSQL integrations.
-* **Productivity:** less boilerplate than building database-specific query objects.
-* **Composability:** filters, ordering, limits, and other supported operations can be combined.
-* **Integration:** you query mapped Java entities instead of converting results into domain objects by hand.
-* **Extensibility:** specialized, database-specific operations remain available when needed.
-
-The Fluent API simplifies development; it does not make all NoSQL query languages interchangeable.
-
-### Selecting entities
-
-```java
-@Inject
-Template template;
-
-List<Product> products = template.select(Product.class)
-        .where("price").gte(new BigDecimal("100.00"))
-        .orderBy("name").asc()
-        .limit(10)
-        .result();
-```
-
-This query selects `Product` entities, filters them by price, orders the results by name, limits the result size, and returns mapped `Product` instances.
-
-### Composing conditions
-
-```java
-List<Product> products = template.select(Product.class)
-        .where("name").like("Keyboard%")
-        .and("price").lte(new BigDecimal("150.00"))
-        .result();
-```
-
-Conditions are combined with `and` and `or`. The available operators (`eq`, `gt`, `gte`, `lt`, `lte`, `like`, `between`, `in`, among others) are defined by Jakarta NoSQL, but which of them a database can execute, and how, depends on the provider.
-
-### Deleting entities
-
-```java
-template.delete(Product.class)
-        .where("price").lt(new BigDecimal("10.00"))
-        .execute();
-```
-
-The same style retrieves and deletes data. Bulk operations may have different semantics and limitations across providers.
-
-### Relationship with Jakarta Data
-
-Jakarta Data repositories and the Fluent API are complementary; neither universally replaces the other.
-
-**Jakarta Data repository** — ideal for declaring common operations on an interface:
-
-```java
-List<Product> findByName(String name);
-```
-
-**Jakarta NoSQL Fluent API** — useful when the application needs explicit query construction:
-
-```java
-template.select(Product.class)
-        .where("name").eq("Keyboard")
-        .result();
-```
-
-Repositories favor declarative persistence, while the Fluent API gives direct control over supported query construction. Templates also cover model-specific operations through specialized templates.
-
-### Database abstraction
-
-Applications express query intent through Java APIs, and the implementation adapts the supported operations to the underlying database. Document and Wide-Column databases, for instance, may use different native query mechanisms, and not every operation is available for every database type. Many Key-Value databases primarily support identifier-based operations rather than filtering by arbitrary attributes.
-
-### Specialized fluent operations
-
-The fluent style also appears in specialized models. The Vector API adds similarity-oriented operations:
-
-```java
-List<Article> articles = vectorTemplate.search(Article.class)
-        .vector(queryVector)
-        .limit(Limit.of(10))
-        .result();
-```
-
-The common style keeps the API familiar while allowing model-specific capabilities. See [Six Database Models in Action](#vector) for the Vector API.
-
-Jakarta Query is intended as a common query foundation for Jakarta persistence technologies, and its integration in Eclipse JNoSQL is under development. The fluent APIs above are not implementations of Jakarta Query.
-
-## NoSQL-Specific Capabilities
-
-NoSQL databases expose capabilities that generic repository abstractions may not represent. Time to live (TTL) is a concise example:
-
-```java
-template.insert(product, Duration.ofMinutes(10));
-```
-
-Expiration is useful for caching and temporary application data. However, TTL behavior depends on the provider, and databases do not implement expiration in the same way. Some capabilities require specialized templates or extensions; for example, `KeyValueTemplate` offers `put(entity, ttl)`.
-
-## Six Database Models in Action
-
-The examples below are intentionally short. Each model has its own guide or section for details.
-
-### Key-Value
-
-Key-Value databases associate a unique key with a value and are accessed by identifier. They are useful for caching, sessions, and fast lookups.
-
-```java
-@Inject
-KeyValueTemplate template;
-
-template.put(session);
-Optional<UserSession> found = template.get("s-1", UserSession.class);
-template.deleteByKey("s-1");
-```
-
-Read more in the [Key-Value guide](/docs/key-value.html).
-
-### Document
-
-Document databases persist flexible, document-oriented data such as product catalogs, content, and user profiles.
-
-```java
-@Inject
-DocumentTemplate template;
-
-template.insert(product);
-List<Product> keyboards = template.select(Product.class)
-        .where("name").eq("Keyboard")
-        .result();
-```
-
-Read more in the [Document guide](/docs/document.html).
-
-### Wide-Column
-
-Wide-column databases store data in distributed column families, suited to large datasets and high-throughput workloads.
-
-```java
-@Inject
-ColumnTemplate template;
-
-template.insert(product);
-Optional<Product> found = template.find(Product.class, "p-1");
-```
-
-Query capabilities vary between Cassandra-style databases and other column-oriented integrations. Read more in the [Wide-Column guide](/docs/column.html).
-
-### Graph Persistence
-
-Eclipse JNoSQL provides `GraphTemplate` and graph-oriented mapping for relationship-oriented data, such as recommendations or fraud analysis. Relationships are modeled as edges between entities:
-
-```java
-@Inject
-GraphTemplate graphTemplate;
-
-Edge<Person, Book> edge = Edge.source(person)
-        .label("READS")
-        .target(book)
-        .property("since", 2026)
-        .build();
-
-graphTemplate.edge(edge);
-```
-
-[Apache TinkerPop](https://tinkerpop.apache.org/) is an important graph technology in this ecosystem, but it is not the whole of the Graph architecture: JNoSQL can integrate with different graph database providers, whose capabilities may vary. Read more in the [Graph guide](/docs/graph.html) and the [supported databases](/docs/supported_dbs.html).
-
-### Time Series
-
-`TimeSeriesTemplate` supports time-indexed data, valuable for monitoring, financial operations, and event processing.
-
-```java
-@Entity
-public class SensorReading {
-
-    @Id
-    private Instant timestamp;
-
-    @Column
-    private String sensor;
-
-    @Column
-    private double value;
-}
-
-@Inject
-TimeSeriesTemplate template;
-
-template.insert(reading);
-Optional<SensorReading> found = template.find(SensorReading.class, reading.getTimestamp());
-```
-
-See the [Time Series section](https://github.com/eclipse-jnosql/jnosql/blob/main/README.adoc#time-series) of the Eclipse JNoSQL README.
-
-### Vector
-
-`VectorTemplate` adds vector similarity search to the regular Jakarta NoSQL operations. Vectors can represent semantic embeddings or other numerical feature representations, with `DenseVector`, `SparseVector`, and `MultiVector` available. The framework handles persistence and search integration; it does not generate embeddings.
-
-```java
-@Inject
-VectorTemplate vectorTemplate;
-
-Vector queryVector = DenseVector.of(0.10F, 0.42F, 0.80F);
-
-List<Article> articles = vectorTemplate.search(Article.class)
-        .vector(queryVector)
-        .limit(Limit.of(10))
-        .result();
-```
-
-Here `Article` is an entity with a persisted attribute of type `Vector`. See the [Vector Database section](https://github.com/eclipse-jnosql/jnosql/blob/main/README.adoc#vector-database) of the Eclipse JNoSQL README for entity mapping and configuration.
+* Increase productivity performing common NoSQL operations
+* Rich object mapping integrated with Contexts and Dependency Injection (CDI)
+* Repository abstractions, Java-based queries, and fluent APIs
+* Persistence lifecycle events
+* A specific template API for each NoSQL model
+* Annotation-oriented, using JPA-like naming where it makes sense
+* Extensible to explore the particular behavior of each NoSQL database
+* Apache TinkerPop integration for graph databases
 
 ## Database Flexibility Without Hiding Differences
 
@@ -324,20 +85,13 @@ Changing providers may therefore require configuration changes, data migration, 
 
 The [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository is the reference for the supported database integrations, their dependencies, and configuration.
 
-## Jakarta EE Specifications
-
-* **[Jakarta Data](https://github.com/jakartaee/data)** — standardized repository-oriented persistence.
-* **[Jakarta NoSQL](https://github.com/jakartaee/nosql)** — standardized NoSQL mapping and persistence APIs.
-* **[Jakarta Query](https://github.com/jakartaee/query)** — a common query foundation for Jakarta persistence technologies. Its integration with Eclipse JNoSQL is under development.
-
-The specifications are complementary, not interchangeable: Jakarta NoSQL defines mapping and templates for NoSQL, Jakarta Data defines repositories, and Jakarta Query is intended to provide the query concepts they can share.
-
 ## Community and Further Reading
 
 Eclipse JNoSQL™ is an [Eclipse Foundation](https://www.eclipse.org/) project. For governance, releases, and contributors, visit the [Eclipse JNoSQL project page](https://projects.eclipse.org/projects/technology.jnosql).
 
 - [Eclipse JNoSQL source](https://github.com/eclipse-jnosql/jnosql)
 - [Database integrations](https://github.com/eclipse-jnosql/jnosql-databases)
+- [Time Series section](https://github.com/eclipse-jnosql/jnosql/blob/main/README.adoc#time-series) and [Vector Database section](https://github.com/eclipse-jnosql/jnosql/blob/main/README.adoc#vector-database) of the Eclipse JNoSQL README
 - [Example applications](https://github.com/JNOSQL/demos-se) ([Jakarta EE demos](https://github.com/JNOSQL/demos-ee))
 - [Contributing guide](https://github.com/eclipse-jnosql/jnosql/blob/main/CONTRIBUTING.adoc)
 - [Mailing list](https://accounts.eclipse.org/mailing-list/jnosql-dev)
