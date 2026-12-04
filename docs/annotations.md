@@ -4,7 +4,7 @@ title: Mapping Annotations Reference
 sort: 10
 nav_title: Mapping Annotations
 nav_group: reference
-nav_icon: code
+nav_icon: at-sign
 ---
 
 # Mapping Annotations Reference
@@ -305,7 +305,7 @@ public interface ProductRepository extends BasicRepository<Product, String> {
 }
 ```
 
-The entity is still mapped with the Jakarta NoSQL annotations above. For repository examples, see the [Introduction](/docs/introduction.html) and the model guides.
+The entity is still mapped with the Jakarta NoSQL annotations above. For repository examples, see [Jakarta Data](/docs/jakarta-data.html) and the model guides.
 
 ## 9. Annotation Ownership and Portability
 
