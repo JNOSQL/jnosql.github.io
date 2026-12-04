@@ -1,0 +1,13 @@
+<ul class="spec-cards">
+{%- for spec in site.data.specifications.specifications -%}
+  <li class="spec-card">
+    <a class="spec-card-link" href="{{ spec.url | relative_url }}">
+      <span class="spec-card-icon">{%- include icon.liquid name=spec.icon -%}</span>
+      <span class="spec-card-body">
+        <span class="spec-card-title">{{ spec.title }}</span>
+        <span class="spec-card-text">{{ spec.description }}</span>
+      </span>
+    </a>
+  </li>
+{%- endfor -%}
+</ul>
