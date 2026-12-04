@@ -410,7 +410,7 @@ Neither is universally better; applications can use both.
 
 ## 12. Document Databases and Jakarta Query
 
-In the Jakarta EE data-access architecture, Jakarta NoSQL provides the mapping and document persistence, and Jakarta Data provides repository abstractions. [Jakarta Query](https://github.com/jakartaee/query) is a common query foundation for Jakarta persistence technologies; its integration into Eclipse JNoSQL is under development and should not be assumed to be available. See the [Introduction](/docs/introduction.html) for the overall picture.
+In the Jakarta EE data-access architecture, Jakarta NoSQL provides the mapping and document persistence, and Jakarta Data provides repository abstractions. [Jakarta Query](/docs/jakarta-query.html) defines a common query language for Jakarta persistence technologies and is implemented by Eclipse JNoSQL; the capabilities available still depend on the document database and provider. See the [Introduction](/docs/introduction.html) for the overall picture.
 
 ## 13. Explore Document Database Integrations
 
