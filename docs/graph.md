@@ -408,7 +408,7 @@ Transparent database replacement is not promised.
 
 * **Jakarta NoSQL:** the common mapping annotations and the `Template` and fluent APIs used here. The Graph-specific API (`GraphTemplate`, `Edge`) is an Eclipse JNoSQL extension, not part of the Jakarta NoSQL specification.
 * **Jakarta Data:** repositories, as in Section 14.
-* **[Jakarta Query](https://github.com/jakartaee/query):** a common query foundation for Jakarta persistence technologies. Its integration into Eclipse JNoSQL is under development and should not be assumed to be available.
+* **[Jakarta Query](/docs/jakarta-query.html):** a common query language for Jakarta persistence technologies, implemented by Eclipse JNoSQL.
 
 See the [Introduction](/docs/introduction.html) for the overall architecture.
 
