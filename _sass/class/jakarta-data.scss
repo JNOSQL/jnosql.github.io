@@ -287,3 +287,95 @@
     color: $text-heading;
   }
 }
+
+// compact offset vs cursor pagination comparison
+.markdown-body .jd-pagination {
+  margin: $spacer-4 0;
+
+  .jd-pagination-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $spacer-3;
+
+    @include tablet-up {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .jd-pg-card {
+    padding: 14px 16px;
+    background: linear-gradient(180deg, #ffffff 0%, $note-bg 100%);
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.5;
+
+    h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: $text-heading;
+    }
+
+    p {
+      margin: 10px 0 0;
+      font-size: $fs-small;
+      line-height: 1.45;
+    }
+  }
+
+  .jd-pg-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      min-width: 2rem;
+      margin: 0;
+      padding: 4px 0;
+      font-size: $fs-caption;
+      font-weight: 700;
+      color: $text-secondary;
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid $border-color;
+      border-radius: 6px;
+    }
+  }
+
+  .jd-pg-rows .skip,
+  .jd-pg-key.skip {
+    color: $text-secondary;
+    background: repeating-linear-gradient(135deg, #ffffff 0 4px, $border-color 4px 5px);
+  }
+
+  .jd-pg-rows .mark,
+  .jd-pg-key.mark {
+    color: $text-heading;
+    background: #ffffff;
+    border-color: $brand-navy;
+    border-width: 2px;
+  }
+
+  .jd-pg-rows .page,
+  .jd-pg-key.page {
+    color: #ffffff;
+    background: $brand-blue;
+    border-color: $brand-blue;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 10px;
+    font-size: $fs-caption;
+  }
+
+  .jd-pg-key {
+    padding: 2px 10px;
+    font-weight: 700;
+    border: 1px solid $border-color;
+    border-radius: 999px;
+  }
+}
