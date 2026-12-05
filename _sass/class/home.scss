@@ -354,3 +354,222 @@
   font-weight: 600;
   color: $text-primary;
 }
+
+// sections
+.markdown-body .home-section {
+  margin-bottom: 48px;
+}
+
+.markdown-body .home-section-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+
+  &::before {
+    flex: none;
+    width: 4px;
+    height: 1.1em;
+    content: "";
+    background: $brand-blue;
+    border-radius: 2px;
+  }
+}
+
+.markdown-body .home-section-intro {
+  max-width: 44em;
+  margin: -4px 0 20px;
+  font-size: 1.05rem;
+  color: $text-secondary;
+}
+
+// value and principle cards
+.markdown-body .home-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@container (min-width: 400px) {
+  .markdown-body .home-cards-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1000px) {
+  .markdown-body .home-cards-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 720px) {
+  .markdown-body .home-cards-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .home-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+  box-shadow: $shadow-md;
+
+  .home-card-icon {
+    color: $brand-blue;
+
+    .icon {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: $fs-small;
+    line-height: 1.5;
+    color: $text-secondary;
+  }
+
+  .home-card-summary {
+    margin-bottom: 0;
+    font-weight: 600;
+    color: $text-primary;
+  }
+}
+
+.markdown-body .home-statement {
+  margin: 20px 0 0;
+  padding: 18px 24px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: $brand-navy;
+  text-align: center;
+  background: rgba($brand-blue, 0.1);
+  border: 1px solid rgba($brand-blue, 0.2);
+  border-radius: $radius-md * 1.5;
+}
+
+// database models and ecosystem
+.markdown-body .home-model-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0;
+  margin: 0 0 20px;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+}
+
+@container (max-width: 319px) {
+  .markdown-body .home-model-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (min-width: 560px) {
+  .markdown-body .home-model-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 960px) {
+  .markdown-body .home-model-cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .home-model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  height: 100%;
+  padding: 18px 12px;
+  text-align: center;
+  background: $bg-page;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+  box-shadow: $shadow-md;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  .icon {
+    width: 2rem;
+    height: 2rem;
+    color: $brand-blue;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: $brand-blue;
+    box-shadow: 0 6px 18px rgba($brand-blue, 0.2);
+  }
+}
+
+.markdown-body .home-model-card-title {
+  font-weight: 700;
+  color: $brand-navy;
+}
+
+.markdown-body .home-model-card-text {
+  font-size: $fs-small;
+  line-height: 1.4;
+  color: $text-secondary;
+}
+
+.markdown-body .home-ecosystem {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 24px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  @container (min-width: 640px) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .home-ecosystem-icon {
+    color: $brand-blue;
+
+    .icon {
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 1.1rem;
+  }
+
+  p {
+    max-width: 44em;
+    margin: 0 0 14px;
+    font-size: $fs-small;
+    color: $text-secondary;
+  }
+}
