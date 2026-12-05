@@ -1,0 +1,13 @@
+{%- assign apps = site.data.home.apps -%}
+<section class="home-section home-apps" aria-labelledby="home-apps-title">
+  <h2 class="home-section-title" id="home-apps-title">{{ apps.title }}</h2>
+  <ul class="home-cards home-cards-4">
+    {%- for item in apps.items %}
+    <li class="home-card">
+      <span class="home-card-icon">{%- include icon.liquid name=item.icon -%}</span>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.text }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
