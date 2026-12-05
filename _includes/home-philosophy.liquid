@@ -1,0 +1,16 @@
+{%- assign philosophy = site.data.home.philosophy -%}
+<section class="home-section home-philosophy" aria-labelledby="home-philosophy-title">
+  <h2 class="home-section-title" id="home-philosophy-title">{{ philosophy.title }}</h2>
+  <p class="home-section-intro">{{ philosophy.intro }}</p>
+  <ul class="home-cards home-cards-3">
+    {%- for item in philosophy.items %}
+    <li class="home-card">
+      <span class="home-card-icon">{%- include icon.liquid name=item.icon -%}</span>
+      <h3>{{ item.title }}</h3>
+      <p class="home-card-summary">{{ item.summary }}</p>
+      <p>{{ item.text }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="home-statement">{{ philosophy.statement }}</p>
+</section>
