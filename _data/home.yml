@@ -1,0 +1,76 @@
+# Homepage content. Icons are symbols from _includes/icons.liquid; urls are
+# site-relative unless they start with https.
+hero:
+  eyebrow:
+    - Open Source
+    - Open Standards
+    - Jakarta EE
+    - Cloud-Native
+  title: Modern NoSQL and Polyglot Persistence for Java
+  slogan: One API. Many Databases.
+  tagline: One API to rule them all.
+  description: Eclipse JNoSQL helps developers build modern Java applications with open standards, cloud-native architecture and the freedom to choose the right database for every workload.
+  actions:
+    - label: Get Started
+      url: /docs/jakarta-data.html#getting-started
+      icon: arrow-right
+      style: primary
+    - label: Explore GitHub
+      url: https://github.com/eclipse-jnosql/jnosql
+      icon: github
+      style: secondary
+
+# Positions are percentages of the illustration box (x, y of the card center).
+models:
+  - id: key-value
+    title: Key-Value
+    icon: key
+    url: /docs/key-value.html
+    x: 50
+    y: 9
+  - id: wide-column
+    title: Wide-Column
+    icon: columns
+    url: /docs/column.html
+    x: 88
+    y: 30
+  - id: document
+    title: Document
+    icon: file
+    url: /docs/document.html
+    x: 88
+    y: 70
+  - id: vector
+    title: Vector
+    icon: vector
+    url: /docs/vector.html
+    x: 50
+    y: 91
+  - id: time-series
+    title: Time Series
+    icon: chart
+    url: /docs/time-series.html
+    x: 12
+    y: 70
+  - id: graph
+    title: Graph
+    icon: graph
+    url: /docs/graph.html
+    x: 12
+    y: 30
+
+# The databases figure counts unique technologies: 26 direct integrations in
+# jnosql-databases plus the graph systems listed by Apache TinkerPop, without
+# double counting ArangoDB and OrientDB. The listing is third party and some
+# entries are not NoSQL, so the figure is approximate. Details belong in
+# docs/supported_dbs.md.
+metrics:
+  - value: "3"
+    label: Jakarta specifications
+  - value: "6"
+    label: Database models
+  - value: "~50"
+    spoken: Around 50
+    label: NoSQL databases
+  - value: "100%"
+    label: Open source
