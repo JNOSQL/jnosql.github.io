@@ -4,14 +4,58 @@ steps:
     text: Create a Java class using persistence annotations.
     icon: code
     anchor: step-1-map-your-entity
+    explain: |-
+      Entities are mapped with `@Entity`, `@Id` and `@Column`. A Java record keeps the mapping to its attributes. See [Object Mapping](#object-mapping) and the [Mapping Annotations](/docs/annotations.html) reference.
+    code: |
+      import jakarta.nosql.Column;
+      import jakarta.nosql.Entity;
+      import jakarta.nosql.Id;
+
+      @Entity
+      public record Product(
+              @Id String id,
+              @Column String name,
+              @Column BigDecimal price,
+              @Column int stock,
+              @Column int minimumStock,
+              @Column String category,
+              @Column LocalDate expirationDate) {
+      }
   - title: Inject a template
     text: Inject the appropriate template using CDI.
     icon: plug
     anchor: step-2-inject-a-template
+    explain: |-
+      Entities, templates and repositories are discovered and injected through CDI, so a CDI-managed class injects `jakarta.nosql.Template`, which provides the standard persistence operations.
+    code: |
+      import jakarta.enterprise.context.ApplicationScoped;
+      import jakarta.inject.Inject;
+      import jakarta.nosql.Template;
+
+      @ApplicationScoped
+      public class ProductService {
+
+          @Inject
+          Template template;
+      }
   - title: Persist and query
     text: Insert, find, update and delete entities.
     icon: database
     anchor: step-3-persist-and-query
+    explain: |-
+      Inside `ProductService`, insert, find, update and delete use the `Template` methods. Querying beyond lookup by identifier is covered by the [Fluent API](#fluent-api) and the [Query API](#query-api). Which operations succeed depends on the database; Key-Value databases, for example, primarily support identifier-based operations.
+    code: |
+      Product keyboard = new Product("p-1", "Keyboard", new BigDecimal("49.90"),
+              25, 5, "peripherals", LocalDate.of(2030, 1, 1));
+
+      template.insert(keyboard);
+
+      Optional<Product> found = template.find(Product.class, "p-1");
+
+      template.update(new Product("p-1", "Keyboard", new BigDecimal("44.90"),
+              25, 5, "peripherals", LocalDate.of(2030, 1, 1)));
+
+      template.delete(Product.class, "p-1");
 
 features:
   - title: Object Mapping
