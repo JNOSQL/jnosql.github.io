@@ -573,3 +573,237 @@
     color: $text-secondary;
   }
 }
+
+// open standards and community
+.markdown-body .home-standards-panel {
+  display: grid;
+  gap: 20px;
+  padding: 22px 24px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  @container (min-width: 760px) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 28px;
+  }
+
+  p {
+    margin: 0 0 12px;
+    color: $text-secondary;
+  }
+
+  .home-standards-intro {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: $brand-navy;
+  }
+
+  .home-standards-note {
+    margin-bottom: 0;
+    font-size: $fs-small;
+  }
+}
+
+.markdown-body .home-spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  margin: 0 0 14px;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+
+  a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 14px 6px 10px;
+    font-weight: 700;
+    color: $brand-navy;
+    background: $bg-page;
+    border: 1px solid $border-color;
+    border-radius: 999px;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $brand-blue;
+    }
+  }
+
+  .icon {
+    width: 1.3rem;
+    height: 1.3rem;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .home-actions-list {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+}
+
+.markdown-body .home-action {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: $bg-page;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.2;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  > .icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: $brand-blue;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: $brand-blue;
+    box-shadow: 0 4px 14px rgba($brand-blue, 0.16);
+  }
+
+  .home-action-icon .icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: $brand-blue;
+  }
+
+  .home-action-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .home-action-title {
+    font-weight: 700;
+    color: $brand-navy;
+  }
+
+  .home-action-text {
+    font-size: $fs-small;
+    color: $text-secondary;
+  }
+}
+
+// code demonstration tabs
+.markdown-body .home-tab-panel + .home-tab-panel {
+  margin-top: 24px;
+}
+
+.markdown-body .home-tab-heading {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+}
+
+.markdown-body .home-tab-layout {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+
+  @container (min-width: 720px) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 24px;
+  }
+}
+
+.markdown-body .home-tab-code {
+  min-width: 0;
+
+  div.highlighter-rouge {
+    margin: 0;
+  }
+}
+
+.markdown-body .home-tab-text {
+  p {
+    margin: 0 0 16px;
+    line-height: 1.6;
+    color: $text-secondary;
+  }
+}
+
+.markdown-body .home-tablist {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 0;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  border-bottom: 1px solid $border-color;
+}
+
+.markdown-body .home-tab {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  font: inherit;
+  font-weight: 700;
+  color: $text-secondary;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: $radius-sm $radius-sm 0 0;
+
+  .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  &:hover {
+    color: $brand-navy;
+    background: $note-bg;
+  }
+
+  &[aria-selected="true"] {
+    color: $brand-blue;
+    border-bottom-color: $brand-blue;
+  }
+}
+
+.markdown-body .home-tabs.is-enhanced {
+  @container (max-width: 479px) {
+    .home-tab {
+      flex: 1 1 0;
+      justify-content: center;
+      padding: 10px 6px;
+      font-size: $fs-small;
+
+      .icon {
+        display: none;
+      }
+    }
+  }
+  .home-tab-heading {
+    display: none;
+  }
+
+  .home-tab-panel + .home-tab-panel {
+    margin-top: 0;
+  }
+
+  .home-tab-panel[hidden] {
+    display: none;
+  }
+}
