@@ -424,10 +424,80 @@ function setupHomeTabs() {
   });
 }
 
+/* specification quickstarts: the step cards select the example shown below them */
+function setupSpecSteps() {
+  document.querySelectorAll("[data-spec-steps]").forEach((root) => {
+    const list = root.querySelector(".jd-steps");
+    const tabs = Array.from(root.querySelectorAll(".jd-step-link"));
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("href").slice(1)));
+    if (tabs.length < 2 || panels.some((panel) => !panel)) return;
+
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-label", "Quickstart steps");
+    list.querySelectorAll("li").forEach((item) => item.setAttribute("role", "presentation"));
+
+    tabs.forEach((tab, i) => {
+      tab.id = `${panels[i].id}-tab`;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", panels[i].id);
+      panels[i].setAttribute("role", "tabpanel");
+      panels[i].setAttribute("aria-labelledby", tab.id);
+      panels[i].removeAttribute("aria-label");
+    });
+
+    const select = (index, focus) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute("aria-selected", on);
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+      });
+      if (focus) tabs[index].focus();
+    };
+
+    const fromHash = () => {
+      const index = panels.findIndex((panel) => `#${panel.id}` === location.hash);
+      if (index > -1) {
+        select(index);
+        panels[index].scrollIntoView();
+      }
+      return index > -1;
+    };
+
+    list.addEventListener("click", (e) => {
+      const i = tabs.indexOf(e.target.closest(".jd-step-link"));
+      if (i < 0) return;
+      e.preventDefault();
+      select(i);
+      history.replaceState(null, "", `#${panels[i].id}`);
+    });
+    list.addEventListener("keydown", (e) => {
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      const last = tabs.length - 1;
+      const next = {
+        ArrowRight: current === last ? 0 : current + 1,
+        ArrowLeft: current === 0 ? last : current - 1,
+        Home: 0,
+        End: last,
+      }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(next, true);
+    });
+    window.addEventListener("hashchange", fromHash);
+
+    root.classList.add("is-enhanced");
+    select(0);
+    fromHash();
+  });
+}
+
 setupDrawer();
 setupAnchors();
 setupCodeBlocks();
 setupHomeTabs();
+setupSpecSteps();
 setupTables();
 setupToc();
 restore();
