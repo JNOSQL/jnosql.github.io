@@ -1,0 +1,19 @@
+{%- comment -%}
+  Full-width grid of the six database-model cards. Parameters: models, id, title, intro.
+{%- endcomment -%}
+<section class="jd-capabilities" aria-labelledby="{{ include.id }}">
+  <h2 id="{{ include.id }}">{{ include.title }}</h2>
+  <p class="jd-capabilities-intro">{{ include.intro }}</p>
+  <ul class="jd-model-grid">
+{%- for model in include.models %}
+    <li class="jd-model-card">
+      <span class="jd-capability-icon">{%- include icon.liquid name=model.icon -%}</span>
+      <span class="jd-capability-body">
+        <span class="jd-capability-title">{{ model.title }}</span>
+        <span class="jd-capability-text">{{ model.text }}</span>
+        <a class="jq-model-link" href="{{ model.url | relative_url }}">Explore {{ model.title }} model <span aria-hidden="true">&rarr;</span></a>
+      </span>
+    </li>
+{%- endfor %}
+  </ul>
+</section>
