@@ -13,4 +13,6 @@ nav_icon: jnosql-extensions
 {% include extensions-diagram.liquid %}
 {% include extensions-cards.liquid %}
 {% include extensions-philosophy.liquid %}
+{% include extensions-lite.liquid %}
+{% include extensions-metamodel.liquid %}
 </div>
