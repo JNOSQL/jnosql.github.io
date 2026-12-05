@@ -6,6 +6,7 @@
 .markdown-body:has(> .home-decor) {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
 }
 
 .home-decor {
