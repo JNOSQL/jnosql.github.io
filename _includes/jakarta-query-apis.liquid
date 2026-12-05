@@ -1,0 +1,12 @@
+<div class="jq-apis">
+{%- for api in site.data.jakarta_query.apis %}
+  <div class="jq-api">
+    <div class="jq-api-head">
+      <a class="jq-api-title" href="{{ api.url | relative_url }}">{%- include icon.liquid name=api.icon -%}<span>{{ api.title }}</span></a>
+      {%- if api.badge %}<span class="jd-badge">{{ api.badge }}</span>{% endif %}
+    </div>
+    <span class="jq-api-sub">{{ api.subtitle }}</span>
+    <pre class="jq-api-code" tabindex="0"><code>{{ api.code | escape }}</code></pre>
+  </div>
+{%- endfor %}
+</div>
