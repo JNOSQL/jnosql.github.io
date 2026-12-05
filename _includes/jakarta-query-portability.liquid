@@ -1,0 +1,29 @@
+{%- assign data = site.data.jakarta_query -%}
+<aside class="jd-capabilities jq-portability" aria-labelledby="query-portability">
+  <h2 id="query-portability">Query Portability &amp; Limitations</h2>
+  <p class="jd-capabilities-intro">One query language, different database capabilities.</p>
+  <ul>
+{%- for model in data.models %}
+    <li>
+      <div class="jq-model">
+        <span class="jd-capability-icon">{%- include icon.liquid name=model.icon -%}</span>
+        <span class="jd-capability-body">
+          <span class="jd-capability-title">{{ model.title }}</span>
+          <span class="jd-capability-text">{{ model.text }}</span>
+          <a class="jq-model-link" href="{{ model.url | relative_url }}">Explore {{ model.title }} model <span aria-hidden="true">&rarr;</span></a>
+        </span>
+      </div>
+    </li>
+{%- endfor %}
+  </ul>
+  <div class="jq-compat">
+    <h3 id="compat-title">{{ data.compatibility.title }}</h3>
+    <p>{{ data.compatibility.text }}</p>
+    <ul class="jq-indicators">
+{%- for item in data.compatibility.indicators %}
+      <li class="jq-indicator jq-indicator--{{ item.kind }}">{%- include icon.liquid name=item.icon -%}<span>{{ item.label }}</span></li>
+{%- endfor %}
+    </ul>
+    <a class="jq-compat-button" href="{{ data.compatibility.url }}" target="_blank" rel="noopener noreferrer">{{ data.compatibility.button }}{%- include icon.liquid name="external-link" -%}</a>
+  </div>
+</aside>
