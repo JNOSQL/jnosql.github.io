@@ -1,0 +1,356 @@
+// Homepage: hero, database-model illustration and project metrics.
+// Icons come from icons.liquid and inherit the colors set here.
+
+// the homepage uses the full content width and has no table-of-contents column
+.content-grid:has(.home) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.article:has(.home) {
+  max-width: none;
+}
+
+.markdown-body:has(> .home) .home-decor {
+  width: min(100%, 900px);
+  height: 460px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 460' fill='none' stroke='%230a84ff' stroke-opacity='.14'%3E%3Cpath d='M0 330C150 270 260 400 430 330S700 220 900 290'/%3E%3Cpath d='M0 370C150 310 260 440 430 370S700 260 900 330'/%3E%3Cpath d='M0 410C150 350 260 480 430 410S700 300 900 370'/%3E%3C/svg%3E")
+      bottom / 100% auto no-repeat,
+    radial-gradient(
+      120% 90% at 100% 0%,
+      rgba($brand-blue, 0.16) 0%,
+      rgba($brand-blue, 0.06) 45%,
+      rgba($brand-blue, 0) 72%
+    );
+}
+
+.markdown-body .home {
+  container-type: inline-size;
+
+  a {
+    text-decoration: none;
+  }
+}
+
+// hero
+.markdown-body .home-hero {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+  padding: 8px 0 28px;
+
+  @container (min-width: 820px) {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 24px;
+  }
+
+  h1 {
+    max-width: 14em;
+    margin: 0 0 14px;
+    font-size: unquote("clamp(2rem, 1.4rem + 2.2vw, 3rem)");
+    line-height: 1.1;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.markdown-body .home-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-bottom: 16px;
+  font-size: $fs-caption;
+  font-weight: 700;
+  line-height: 1.5;
+  color: $link-blue;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.markdown-body .home-slogan {
+  font-size: unquote("clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem)");
+  font-weight: 800;
+  line-height: 1.2;
+  color: $brand-blue;
+}
+
+.markdown-body .home-tagline {
+  margin: 4px 0 16px;
+  font-size: 1.1rem;
+  font-style: italic;
+  font-weight: 700;
+  color: $brand-navy;
+}
+
+.markdown-body .home-lead {
+  max-width: 34em;
+  margin-bottom: 24px;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: $text-primary;
+}
+
+.markdown-body .home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.markdown-body .home-btn {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  border: 1.5px solid transparent;
+  border-radius: $radius-md;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  .icon {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+}
+
+.markdown-body .home-btn-primary {
+  color: #fff;
+  background: $link-blue;
+  box-shadow: 0 6px 16px rgba($link-blue, 0.28);
+
+  &:hover {
+    color: #fff;
+    background: $link-blue-hover;
+  }
+}
+
+.markdown-body .home-btn-secondary {
+  color: $brand-navy;
+  background: $bg-page;
+  border-color: $brand-navy;
+
+  &:hover {
+    color: $link-blue;
+    background: $bg-active;
+    border-color: $link-blue;
+  }
+}
+
+// database-model illustration
+.home-hero-visual {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.home-models {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1.02;
+}
+
+.home-models-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  line {
+    stroke: rgba($brand-blue, 0.4);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.home-models-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 38%;
+  aspect-ratio: 1 / 1.1547;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: $brand-navy;
+  background: linear-gradient(160deg, rgba($brand-blue, 0.35), rgba($brand-blue, 0.12));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  transform: translate(-50%, -50%);
+
+  &::before {
+    position: absolute;
+    inset: 4px;
+    content: "";
+    background: linear-gradient(180deg, #fff, $note-bg);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  img,
+  span {
+    position: relative;
+  }
+
+  img {
+    width: 38%;
+    height: auto;
+    border-radius: 0;
+  }
+}
+
+.markdown-body .home-models-center img {
+  background: transparent;
+}
+
+.markdown-body .home-model {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 26%;
+  min-width: 100px;
+  padding: 12px 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: $brand-navy;
+  text-align: center;
+  background: $bg-page;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.4;
+  box-shadow: $shadow-md;
+  transform: translate(-50%, -50%);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  .icon {
+    width: 1.9rem;
+    height: 1.9rem;
+    color: $brand-blue;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $brand-navy;
+    border-color: $brand-blue;
+    box-shadow: 0 6px 18px rgba($brand-blue, 0.2);
+  }
+}
+
+// narrow containers: two columns of cards instead of the connected layout
+@container (max-width: 479px) {
+  .home-models {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    aspect-ratio: auto;
+  }
+
+  .home-models-lines {
+    display: none;
+  }
+
+  .home-models-center {
+    position: relative;
+    top: auto;
+    left: auto;
+    grid-column: 1 / -1;
+    width: 150px;
+    margin: 0 auto 8px;
+    transform: none;
+  }
+
+  .markdown-body .home-model {
+    position: static;
+    width: auto;
+    min-width: 0;
+    transform: none;
+  }
+
+  .home-model-key-value {
+    order: 1;
+  }
+
+  .home-model-wide-column {
+    order: 2;
+  }
+
+  .home-model-document {
+    order: 3;
+  }
+
+  .home-model-graph {
+    order: 4;
+  }
+
+  .home-model-time-series {
+    order: 5;
+  }
+
+  .home-model-vector {
+    order: 6;
+  }
+}
+
+// project metrics
+.markdown-body .home-metrics ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  padding: 0;
+  margin: 8px 0 32px;
+  overflow: hidden;
+  list-style: none;
+  background: $border-color;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.6;
+  box-shadow: $shadow-md;
+
+  @container (min-width: 640px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    margin: 0;
+    padding: 18px 12px;
+    text-align: center;
+    background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  }
+}
+
+.markdown-body .home-metric-value {
+  font-size: unquote("clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem)");
+  font-weight: 800;
+  line-height: 1.1;
+  color: $brand-blue;
+}
+
+.markdown-body .home-metric-label {
+  font-size: $fs-small;
+  font-weight: 600;
+  color: $text-primary;
+}
