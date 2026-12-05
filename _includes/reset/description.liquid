@@ -4,4 +4,5 @@
     | join: " "
     | escape
     | truncate: 150 -%}
+{%- if page.description -%}{%- assign description = page.description | escape -%}{%- endif -%}
 {%- if page.url == "/" -%}{%- assign description = "Build modern Java applications with Eclipse JNoSQL, Jakarta EE open standards, six NoSQL database models and the freedom of polyglot persistence." -%}{%- endif -%}
