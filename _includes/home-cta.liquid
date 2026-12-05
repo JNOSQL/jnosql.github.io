@@ -1,0 +1,22 @@
+{%- assign cta = site.data.home.cta -%}
+<section class="home-cta" aria-labelledby="home-cta-title">
+  <svg class="home-cta-waves" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 120C150 60 260 170 430 110S700 30 900 100"></path>
+    <path d="M0 150C150 90 260 200 430 140S700 60 900 130"></path>
+    <path d="M0 180C150 120 260 230 430 170S700 90 900 160"></path>
+  </svg>
+  <div class="home-cta-copy">
+    <h2 id="home-cta-title">{{ cta.title }}</h2>
+    <p>{{ cta.text }}</p>
+  </div>
+  <div class="home-cta-actions">
+    {%- for action in site.data.home.hero.actions %}
+    <a class="btn home-btn home-btn-cta-{{ action.style }}" href="{{ action.url | relative_url }}"
+      {%- if action.url contains 'https://' %} target="_blank" rel="noopener noreferrer"{% endif -%}>
+      {%- if action.style == "secondary" -%}{%- include icon.liquid name=action.icon -%}{%- endif -%}
+      <span>{{ action.label }}</span>
+      {%- if action.style == "primary" -%}{%- include icon.liquid name=action.icon -%}{%- endif -%}
+    </a>
+    {%- endfor %}
+  </div>
+</section>
