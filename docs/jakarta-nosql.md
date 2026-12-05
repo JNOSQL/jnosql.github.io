@@ -15,104 +15,16 @@ nav_icon: jakarta-nosql
 
 [Jakarta NoSQL](https://github.com/jakartaee/nosql) standardizes object mapping and persistence operations for NoSQL databases. Eclipse JNoSQL implements it and adds database-model and provider-specific capabilities: the specification covers Key-Value, Document, and Wide-Column, and JNoSQL extends it with Graph, Time Series, and Vector support.
 
-<div class="jd-layout"><div class="jd-layout-grid"><div class="jd-overview">
+<div class="jd-layout">
 <h2 id="getting-started">Get Started in Three Steps</h2>
+<span id="quickstart"></span>
+<p>You need a configured JNoSQL database provider, a CDI environment, and compatible Java and JNoSQL versions; see the <a href="/docs/minimum.html">Minimum Requirements</a> and the guide for your database model (<a href="/docs/key-value.html">Key-Value</a>, <a href="/docs/column.html">Wide-Column</a>, <a href="/docs/document.html">Document</a>, <a href="/docs/graph.html">Graph</a>, <a href="/docs/time-series.html">Time Series</a>, or <a href="/docs/vector.html">Vector</a>). The examples use the same <code>Product</code> entity as <a href="/docs/jakarta-data.html">Jakarta Data</a> and omit the <code>java.*</code> imports.</p>
+<span id="cdi-integration"></span>
 {% include jakarta-data-steps.liquid items=site.data.jakarta_nosql.steps %}
 <h2 id="key-features">Key Features</h2>
 {% include jakarta-data-features.liquid items=site.data.jakarta_nosql.features grouped=true %}
-</div>
 {% include jakarta-nosql-levels.liquid %}
-</div></div>
-
-## Quickstart {#quickstart}
-
-You need a configured JNoSQL database provider, a CDI environment, and compatible Java and JNoSQL versions; see the [Minimum Requirements](/docs/minimum.html) and the guide for your database model ([Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html), or [Vector](/docs/vector.html)). The examples use the same `Product` entity as [Jakarta Data](/docs/jakarta-data.html) and omit the `java.*` imports.
-
-### Step 1 — Map your entity {#step-1-map-your-entity}
-
-Entities are mapped with `@Entity`, `@Id`, and `@Column`:
-
-```java
-import jakarta.nosql.Column;
-import jakarta.nosql.Entity;
-import jakarta.nosql.Id;
-
-@Entity
-public class Product {
-
-    @Id
-    private String id;
-
-    @Column
-    private String name;
-
-    @Column
-    private BigDecimal price;
-
-    @Column
-    private int stock;
-
-    @Column
-    private int minimumStock;
-
-    @Column
-    private String category;
-
-    @Column
-    private LocalDate expirationDate;
-
-    Product() {
-    }
-
-    public Product(String id, String name, BigDecimal price, int stock) {
-        this.id = id;
-        this.name = name;
-        this.price = price;
-        this.stock = stock;
-    }
-
-    // other accessors omitted for brevity
-}
-```
-
-See [Object Mapping](#object-mapping) and the [Mapping Annotations](/docs/annotations.html) reference.
-
-### Step 2 — Inject a template {#step-2-inject-a-template}
-
-Entities, templates, and repositories are discovered and injected through CDI, so a CDI-managed class injects `jakarta.nosql.Template`, which provides the standard persistence operations:
-
-```java
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.nosql.Template;
-
-@ApplicationScoped
-public class ProductService {
-
-    @Inject
-    Template template;
-}
-```
-
-<span id="cdi-integration"></span>
-
-### Step 3 — Persist and query {#step-3-persist-and-query}
-
-Inside `ProductService`, insert, find, update and delete use the `Template` methods:
-
-```java
-Product keyboard = new Product("p-1", "Keyboard", new BigDecimal("49.90"), 25);
-
-template.insert(keyboard);
-
-Optional<Product> found = template.find(Product.class, "p-1");
-
-template.update(new Product("p-1", "Keyboard", new BigDecimal("44.90"), 25));
-
-template.delete(Product.class, "p-1");
-```
-
-Querying beyond lookup by identifier is covered by the [Fluent API](#fluent-api) and the [Query API](#query-api). Which operations succeed depends on the database; Key-Value databases, for example, primarily support identifier-based operations.
+</div>
 
 ## Object Mapping {#object-mapping}
 
@@ -253,7 +165,8 @@ Everything in this section belongs to the standard `Template` interface unless i
 ### Insert
 
 ```java
-Product keyboard = new Product("p-1", "Keyboard", new BigDecimal("49.90"), 25);
+Product keyboard = new Product("p-1", "Keyboard", new BigDecimal("49.90"),
+        25, 5, "peripherals", LocalDate.of(2030, 1, 1));
 
 Product saved = template.insert(keyboard);
 ```
@@ -264,7 +177,8 @@ Continue with the returned instance, because it contains any generated or increm
 
 ```java
 Product updated = template.update(
-        new Product("p-1", "Keyboard", new BigDecimal("44.90"), 25));
+        new Product("p-1", "Keyboard", new BigDecimal("44.90"),
+                25, 5, "peripherals", LocalDate.of(2030, 1, 1)));
 ```
 
 `update` modifies an entity that already exists; it is not an upsert. Databases that distinguish updates from inserts ignore non-matching entities instead of raising an error.
@@ -296,8 +210,10 @@ template.delete(product);
 
 ```java
 List<Product> products = List.of(
-        new Product("p-2", "Mouse", new BigDecimal("19.90"), 40),
-        new Product("p-3", "Monitor", new BigDecimal("199.00"), 10));
+        new Product("p-2", "Mouse", new BigDecimal("19.90"),
+                40, 10, "peripherals", LocalDate.of(2030, 1, 1)),
+        new Product("p-3", "Monitor", new BigDecimal("199.00"),
+                10, 2, "displays", LocalDate.of(2030, 1, 1)));
 
 Iterable<Product> saved = template.insert(products);
 
@@ -446,7 +362,7 @@ Optional<Product> one = template.select(Product.class).where("id").eq("p-1").sin
 long outOfStock = template.select(Product.class).where("stock").eq(0).count();
 
 try (Stream<Product> stream = template.select(Product.class).where("stock").gt(0).stream()) {
-    stream.map(Product::getName).forEach(System.out::println);
+    stream.map(Product::name).forEach(System.out::println);
 }
 ```
 
@@ -607,7 +523,7 @@ Optional<Product> product = template
         .singleResult();
 
 product.ifPresentOrElse(
-        found -> System.out.println(found.getName()),
+        found -> System.out.println(found.name()),
         () -> System.out.println("No product named Keyboard"));
 ```
 
@@ -629,7 +545,7 @@ A `Stream` may hold database resources, so close it:
 try (Stream<Product> products = template
         .typedQuery("FROM Product WHERE stock > 0", Product.class)
         .stream()) {
-    long expensive = products.filter(p -> p.getPrice().compareTo(BigDecimal.TEN) > 0).count();
+    long expensive = products.filter(p -> p.price().compareTo(BigDecimal.TEN) > 0).count();
 }
 ```
 
