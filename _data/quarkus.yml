@@ -1,0 +1,74 @@
+# Content for the Quarkus JNoSQL landing page. Icons are symbols from _includes/icons.liquid.
+why:
+  title: Why Quarkus JNoSQL?
+  items:
+    - title: Cloud-Native
+      icon: cloud
+      text: Modern distributed applications. Suited to containerized and distributed Java services.
+    - title: Build-Time Processing
+      icon: bolt
+      text: Less runtime reflection. JNoSQL Lite generates the persistence mapping classes at compile time.
+    - title: Native Compilation
+      icon: cpu
+      text: Compatible native executables, available with compatible database integrations.
+    - title: Developer Productivity
+      icon: rocket
+      text: Extensions, codestarts and dev mode, so you can focus on business requirements.
+    - title: Open Standards
+      icon: shield
+      text: Jakarta persistence APIs. Build on Jakarta Data and Jakarta NoSQL.
+    - title: Polyglot Persistence
+      icon: layers
+      text: Freedom of database choice. Pick the right persistence technology for each workload.
+
+steps:
+  title: From Zero to NoSQL in Three Steps
+  items:
+    - title: Choose Your Database
+      icon: database
+      text: Select the database integration that fits your application.
+      url: https://github.com/quarkiverse/quarkus-jnosql#supported-nosql-databases
+      external: true
+    - title: Create Your Application
+      icon: terminal
+      text: Use the Quarkus project generator or CLI.
+      url: https://code.quarkus.io/
+      external: true
+    - title: Start Coding
+      icon: code
+      text: Use familiar Jakarta persistence APIs.
+      url: "#modern-java-less-code"
+  action:
+    label: Start with code.quarkus.io
+    url: https://code.quarkus.io/
+
+modern:
+  title: Modern Java. Less code.
+  subtitle: Focus on your business domain, not persistence infrastructure.
+  tabs:
+    - id: quarkus-data
+      title: Jakarta Data
+      icon: jakarta-data
+      text: Declarative repositories. Less persistence boilerplate.
+      label: Explore Jakarta Data
+      url: /docs/jakarta-data.html
+      code: |
+        @Repository
+        public interface ProductRepository
+                extends BasicRepository<Product, String> {
+
+            List<Product> findByCategory(String category);
+        }
+    - id: quarkus-nosql
+      title: Jakarta NoSQL
+      icon: jakarta-nosql
+      text: Standardized persistence. Familiar Java APIs.
+      label: Explore Jakarta NoSQL
+      url: /docs/jakarta-nosql.html
+      code: |
+        @Inject
+        Template template;
+
+        void register(Product product) {
+            template.insert(product);
+        }
