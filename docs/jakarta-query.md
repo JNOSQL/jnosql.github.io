@@ -229,12 +229,166 @@ Eclipse JNoSQL also accepts double-quoted strings, which are not part of JCQL; u
 
 ## Conditional Expressions {#conditional-expressions}
 
-Conditions combine comparisons (`=`, `<>`, `<`, `<=`, `>`, `>=`), the Boolean operators `AND`, `OR` and `NOT`, and the `IN`, `BETWEEN` and `LIKE` predicates.
+Conditional expressions decide which entities match a query. They appear in the `WHERE` clause of `SELECT`, `UPDATE` and `DELETE`.
+
+| Operator or predicate | Purpose | Example |
+| --- | --- | --- |
+| `=` | Equality | `stock = 0` |
+| `<>` | Inequality | `stock <> 0` |
+| `>` | Greater than | `price > 100` |
+| `>=` | Greater than or equal to | `price >= 100` |
+| `<` | Less than | `price < 100` |
+| `<=` | Less than or equal to | `price <= 100` |
+| `BETWEEN` | Inclusive range | `price BETWEEN 100 AND 500` |
+| `IN` | Membership in a list | `category IN ('audio', 'computing')` |
+| `LIKE` | Pattern matching | `name LIKE 'Key%'` |
+| `IS NULL` | Null comparison | `expirationDate IS NULL` |
+| `IS NOT NULL` | Non-null comparison | `expirationDate IS NOT NULL` |
+
+`!=` and `==` are not part of the language. Databases that cannot express a condition natively, such as a key-value store that only looks up the identifier, may reject it.
+
+### Comparisons {#comparisons}
 
 ```sql
-FROM Product WHERE category IN ('books', 'music') AND price BETWEEN 10 AND 50
-FROM Product WHERE name LIKE 'Key%'
+FROM Product WHERE stock = 0
 ```
+
+```sql
+FROM Product WHERE price >= 100
+```
+
+```sql
+FROM Product WHERE stock <> 0
+```
+
+The remaining operators, `>`, `<` and `<=`, follow the same form. Both operands must have comparable types. Comparing two attributes is covered in [Scalar Expressions](#scalar-expressions).
+
+### Range and membership {#range-and-membership}
+
+```sql
+FROM Product
+WHERE price BETWEEN 100 AND 500
+```
+
+`BETWEEN` is inclusive: it matches prices greater than or equal to 100 and less than or equal to 500. `NOT BETWEEN` matches prices below 100 or above 500. The three operands must have the same type, and the bounds can be literals or parameters, such as `BETWEEN :min AND :max`.
+
+```sql
+FROM Product
+WHERE category IN ('audio', 'computing')
+```
+
+`IN` matches when the attribute equals any item of the list. `NOT IN` matches the opposite. The left operand must be an attribute, and the items are literals or parameters of the same type, for example `IN (:first, :second)`. A single collection parameter can be written as `IN :categories`, which is an Eclipse JNoSQL form that the common language does not define.
+
+Databases generally require constant bounds and list items, so a literal or a bound parameter works best.
+
+### Null predicates {#null-predicates}
+
+```sql
+FROM Product WHERE expirationDate IS NULL
+```
+
+```sql
+FROM Product WHERE expirationDate IS NOT NULL
+```
+
+Products without an expiration date match the first query, and the others match the second. The expression `expirationDate = NULL` is rejected; use `IS NULL`. Some databases distinguish an attribute stored as null from an attribute that is missing, and the two cases are not guaranteed to match alike on every database. A comparison with a null operand is never satisfied, so `expirationDate <> :date` does not match products without an expiration date.
+
+### Boolean expressions {#boolean-expressions}
+
+| Operator | Result | Precedence |
+| --- | --- | --- |
+| `NOT` | Satisfied when its operand is not satisfied | Highest |
+| `AND` | Satisfied when both operands are satisfied | Middle |
+| `OR` | Satisfied when at least one operand is satisfied | Lowest |
+
+Comparisons and predicates bind tighter than all three, and parentheses override the order. `AND` is evaluated before `OR`, so these queries are different:
+
+```sql
+FROM Product
+WHERE stock > 0
+AND category = 'audio'
+OR price < 100
+```
+
+This is read as `(stock > 0 AND category = 'audio') OR price < 100`. It returns the audio products in stock and also every product cheaper than 100, whether or not it is in stock.
+
+```sql
+FROM Product
+WHERE stock > 0
+AND (category = 'audio' OR price < 100)
+```
+
+Here the parentheses apply the stock condition to both alternatives. Only products in stock are returned.
+
+Parentheses can be nested:
+
+```sql
+FROM Product
+WHERE (stock > 0 AND (category = 'audio' OR category = 'computing'))
+OR price < 20
+```
+
+`NOT` applies to the condition that follows it, and parentheses extend it to a group:
+
+```sql
+FROM Product WHERE NOT stock = 0
+```
+
+```sql
+FROM Product WHERE NOT (stock = 0 OR price > 500)
+```
+
+```sql
+FROM Product WHERE NOT category = 'audio' AND stock > 0
+```
+
+The last query applies `NOT` to `category = 'audio'` only. The meaning of `NOT` for a condition that involves null values is left to the implementation, so a negated condition on a nullable attribute should be checked against the target database.
+
+### Pattern matching {#pattern-matching}
+
+`LIKE` compares a string with a pattern. It is a wildcard match, not a regular expression.
+
+| Pattern element | Matches |
+| --- | --- |
+| `%` | Zero or more characters |
+| `_` | Exactly one character |
+| `NOT LIKE` | Strings that do not match the pattern |
+| `ESCAPE 'c'` | Treats `c%`, `c_` and `cc` in the pattern as a literal `%`, `_` and `c` |
+
+```sql
+FROM Product
+WHERE name LIKE 'Key%'
+```
+
+Matches names that start with `Key`.
+
+```sql
+FROM Product
+WHERE name LIKE '%board%'
+```
+
+Matches names that contain `board` anywhere.
+
+```sql
+FROM Product
+WHERE name LIKE 'K_yboard'
+```
+
+Matches `Keyboard`, because `_` stands for exactly one character.
+
+```sql
+FROM Product
+WHERE name NOT LIKE 'Key%'
+```
+
+```sql
+FROM Product
+WHERE name LIKE '100!%%' ESCAPE '!'
+```
+
+The escape character is a single character. In the pattern, `!%` is a literal percent sign and the final `%` is a wildcard, so the query matches names that start with `100%`, such as `100% Cotton`. A quote inside a pattern is written as two single quotes.
+
+The pattern is a string literal. Eclipse JNoSQL also accepts a parameter, as in `LIKE :pattern`, which the common language does not define. Native `ESCAPE` requires the pattern and the escape character to be available independently of stored data. Case sensitivity, collation and escaping rules depend on the database. See the [compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc).
 
 ## Projections and Aggregation {#projections-and-aggregation}
 
@@ -276,12 +430,93 @@ The selected values are mapped to Java types by the API that runs the query: a s
 
 ## Standard Functions {#standard-functions}
 
-The common language includes `ABS`, `LENGTH`, `LOWER`, `UPPER`, `LEFT` and `RIGHT`. Function support on attributes depends on the database provider; see the [compatibility reference](#database-compatibility).
+The common language defines six standard functions. Function names are case-insensitive, and a call with the wrong number of arguments is rejected when the query is parsed. Functions such as `TRIM` or `SQRT` are not part of the common language.
+
+| Function | Arguments | Result |
+| --- | --- | --- |
+| `ABS(n)` | A numeric value | Absolute value, in the same numeric type |
+| `LENGTH(s)` | A string | Number of characters, as an integer |
+| `LOWER(s)` | A string | The string in lowercase |
+| `UPPER(s)` | A string | The string in uppercase |
+| `LEFT(s, n)` | A string and an integer | The first `n` characters |
+| `RIGHT(s, n)` | A string and an integer | The last `n` characters |
+
+Each function returns a value, so a call appears wherever a comparison accepts an operand.
 
 ```sql
-FROM Product WHERE UPPER(name) = 'KEYBOARD'
-FROM Product WHERE LENGTH(name) > 5
+FROM Product WHERE ABS(stock) > 10
 ```
+
+`ABS(stock)` is the absolute value of the stock. The comparison matches products whose stock is more than 10 units away from zero in either direction, which is useful when stock can be negative because of backorders.
+
+```sql
+FROM Product WHERE LENGTH(name) > 20
+```
+
+Matches products whose name has more than 20 characters. How characters are counted, for example for accented or multi-byte text, can differ between databases.
+
+```sql
+FROM Product WHERE LOWER(name) = :name
+```
+
+Compares the lowercase form of the stored name with the bound value. The bound value must already be in lowercase for a match.
+
+```sql
+FROM Product WHERE UPPER(category) = 'AUDIO'
+```
+
+Matches the category regardless of the case in which it is stored.
+
+```sql
+FROM Product WHERE LEFT(name, 3) = 'USB'
+```
+
+`LEFT(name, 3)` is the first three characters of the name, so the query matches names that start with `USB`.
+
+```sql
+FROM Product WHERE RIGHT(name, 3) = 'Pro'
+```
+
+`RIGHT(name, 3)` is the last three characters of the name, so the query matches names that end with `Pro`.
+
+### Database-independent and database-dependent functions {#function-evaluation}
+
+Where a function runs depends on its arguments.
+
+| Characteristic | Independent | Database-dependent |
+| --- | --- | --- |
+| Input | Literal or bound parameter | Stored attribute |
+| Evaluation | Eclipse JNoSQL, where supported | Native database execution |
+| Native function requirement | Not necessarily required | Required |
+| Example | `name = UPPER(:name)` | `UPPER(name) = :name` |
+
+**Independent evaluation.** A function whose arguments are only literals, parameters or other such functions does not depend on stored data. Eclipse JNoSQL computes the value from the bound parameter, and the database receives an ordinary comparison value.
+
+```sql
+FROM Product WHERE name = UPPER(:name)
+```
+
+With `:name` bound to `usb hub`, the database receives a comparison against `USB HUB`.
+
+**Database-dependent evaluation.** A function applied to a stored attribute can only be computed against the stored data, so the database must run it.
+
+```sql
+FROM Product WHERE UPPER(name) = :name
+```
+
+If the database cannot run the function natively, the operation fails with an `UnsupportedOperationException` instead of returning approximate results. The [compatibility reference](#database-compatibility) lists what each database supports.
+
+Independent evaluation applies to values that are compared, not to every position of a query. The left side of an `IN` predicate, for example, must be an attribute path, and `UPPER(name) IN ('A')` is rejected.
+
+### Nested functions {#nested-functions}
+
+The arguments of a function can be other functions.
+
+```sql
+FROM Product WHERE UPPER(LEFT(name, 3)) = 'USB'
+```
+
+The query matches products whose first three characters are `USB`, ignoring case. Because the innermost function reads a stored attribute, the whole expression is database-dependent and the database must support each function in it. Nesting does not make a function independent unless every argument is itself independent, as in `UPPER(LEFT(:name, 3))`.
 
 ## Scalar Expressions {#scalar-expressions}
 
