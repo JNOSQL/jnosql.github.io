@@ -364,9 +364,70 @@ if (location.pathname == `${ui.baseurl}/search.html`) {
     .fail((xhr, message) => debug(message));
 }
 
+/* homepage tabs: panels stay stacked and readable until this runs */
+function setupHomeTabs() {
+  document.querySelectorAll("[data-home-tabs]").forEach((root, n) => {
+    const panels = Array.from(root.querySelectorAll(".home-tab-panel"));
+    if (panels.length < 2) return;
+    const list = document.createElement("div");
+    list.className = "home-tablist";
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-label", root.closest("section").querySelector("h2").textContent);
+
+    const tabs = panels.map((panel, i) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "home-tab";
+      tab.id = `home-tabs-${n}-tab-${i}`;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", panel.id);
+      tab.innerHTML = `${icon(panel.dataset.tabIcon)}<span></span>`;
+      tab.querySelector("span").textContent = panel.dataset.tabTitle;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      list.appendChild(tab);
+      return tab;
+    });
+
+    const select = (index, focus) => {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute("aria-selected", on);
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+      });
+      if (focus) tabs[index].focus();
+    };
+
+    list.addEventListener("click", (e) => {
+      const i = tabs.indexOf(e.target.closest(".home-tab"));
+      if (i > -1) select(i);
+    });
+    list.addEventListener("keydown", (e) => {
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      const last = tabs.length - 1;
+      const next = {
+        ArrowRight: current === last ? 0 : current + 1,
+        ArrowLeft: current === 0 ? last : current - 1,
+        Home: 0,
+        End: last,
+      }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(next, true);
+    });
+
+    root.insertBefore(list, root.firstChild);
+    root.classList.add("is-enhanced");
+    select(0);
+  });
+}
+
 setupDrawer();
 setupAnchors();
 setupCodeBlocks();
+setupHomeTabs();
 setupTables();
 setupToc();
 restore();
