@@ -72,3 +72,33 @@ modern:
         void register(Product product) {
             template.insert(product);
         }
+
+choice:
+  title: Your Database. Your Choice.
+  text: Choose the right persistence technology without leaving the Quarkus ecosystem.
+  items:
+    - title: Database Extensions
+      icon: blocks
+      text: Discover available database integrations.
+    - title: Codestarts
+      icon: terminal
+      text: Accelerate application creation with available project templates.
+    - title: Native Compatibility
+      icon: cpu
+      text: Discover which integrations support native executables.
+  link:
+    label: Explore supported database integrations
+    url: https://github.com/quarkiverse/quarkus-jnosql#supported-nosql-databases
+
+cta:
+  title: Build Your Next Cloud-Native Application.
+  text: Open standards. Supersonic Java. Modern NoSQL.
+  actions:
+    - label: Get Started
+      url: https://code.quarkus.io/
+      icon: arrow-right
+      style: primary
+    - label: Explore GitHub
+      url: https://github.com/quarkiverse/quarkus-jnosql
+      icon: github
+      style: secondary
