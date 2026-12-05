@@ -515,3 +515,93 @@
   margin: 0;
   text-align: center;
 }
+
+// database choice
+.qk-choice {
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px;
+  margin-bottom: 32px;
+  background: linear-gradient(90deg, rgba($brand-blue, 0.08), rgba($brand-blue, 0.03));
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  @container (min-width: 900px) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 24px 32px;
+  }
+}
+
+.qk-choice-intro {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.markdown-body .qk .qk-choice-icon svg.icon {
+  width: 3rem;
+  height: 3rem;
+  color: $brand-blue;
+}
+
+.markdown-body .qk-choice h2 {
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  border: 0;
+}
+
+.markdown-body .qk-choice-intro p {
+  margin: 0;
+  color: $text-secondary;
+}
+
+.markdown-body .qk-choice-items {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  @container (min-width: 600px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  li {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    justify-items: start;
+    margin: 0;
+    color: $text-heading;
+  }
+
+  span {
+    font-size: $fs-small;
+    line-height: 1.5;
+    color: $text-secondary;
+  }
+
+  svg.icon {
+    width: 2rem;
+    height: 2rem;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .qk-choice-link {
+  margin: 0;
+  font-weight: 700;
+
+  @container (min-width: 900px) {
+    grid-column: 1 / -1;
+  }
+
+  a {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+}
