@@ -400,3 +400,118 @@
     grid-column: 1 / -1;
   }
 }
+
+// benefits
+.markdown-body .qk-benefits {
+  @container (min-width: 480px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-card {
+    align-content: start;
+    height: 100%;
+  }
+}
+
+// three-step quickstart
+.qk-step-list {
+  display: grid;
+  gap: 28px;
+  padding: 0;
+  margin: 0 0 20px;
+  list-style: none;
+
+  @container (min-width: 720px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 44px;
+  }
+}
+
+.markdown-body .qk-step {
+  position: relative;
+  margin: 0;
+
+  // arrow to the next step
+  &:not(:last-child)::after {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -5px;
+    content: "";
+    border-right: 2px solid $brand-blue;
+    border-bottom: 2px solid $brand-blue;
+    transform: rotate(45deg);
+
+    @container (min-width: 720px) {
+      top: 50%;
+      right: -26px;
+      bottom: auto;
+      left: auto;
+      margin: -5px 0 0;
+      transform: rotate(-45deg);
+    }
+  }
+
+  > a {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 18px 20px;
+    color: $text-heading;
+    background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.5;
+    box-shadow: $shadow-md;
+
+    &:hover {
+      border-color: $brand-blue;
+    }
+  }
+
+  strong {
+    font-size: 1.05rem;
+  }
+
+  svg.icon {
+    width: 2rem;
+    height: 2rem;
+    color: $brand-blue;
+  }
+}
+
+.qk-step-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.qk-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: $fs-small;
+  font-weight: 800;
+  color: $brand-navy;
+  background: #fff;
+  border: 1.5px solid rgba($brand-blue, 0.35);
+  border-radius: 50%;
+}
+
+.qk-step-text {
+  font-size: $fs-small;
+  line-height: 1.5;
+  color: $text-secondary;
+}
+
+.markdown-body .qk-steps-action {
+  margin: 0;
+  text-align: center;
+}
