@@ -1,0 +1,11 @@
+<section class="home-metrics" aria-label="Project metrics">
+  <ul>
+    {%- for metric in site.data.home.metrics %}
+    <li>
+      <span class="home-metric-value"{% if metric.spoken %} aria-hidden="true"{% endif %}>{{ metric.value }}</span>
+      {%- if metric.spoken %}<span class="sr-only">{{ metric.spoken }}</span>{% endif %}
+      <span class="home-metric-label">{{ metric.label }}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
