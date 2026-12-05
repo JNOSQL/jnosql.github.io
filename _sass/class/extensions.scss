@@ -269,3 +269,227 @@
 .markdown-body .ext .ext-more {
   margin-top: 56px;
 }
+
+// detailed showcases (JNoSQL Lite, Static Metamodel)
+.markdown-body .ext .ext-showcase {
+  margin-top: 56px;
+  scroll-margin-top: 80px;
+
+  .home-actions {
+    margin-top: 20px;
+  }
+}
+
+.markdown-body .ext .home-section-title .ext-title-icon {
+  display: inline-flex;
+  margin-right: 10px;
+  vertical-align: middle;
+  color: $brand-blue;
+}
+
+.markdown-body .ext-sub {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: $brand-blue;
+}
+
+.markdown-body .ext-block-title {
+  margin: 28px 0 14px;
+  font-size: 1.2rem;
+  color: $text-heading;
+}
+
+.ext-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container (min-width: 640px) {
+  .ext-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .ext-flow {
+  padding: 18px 20px;
+  background: #f4f6f9;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  &.ext-flow-lite {
+    background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+    border-color: rgba($brand-blue, 0.35);
+  }
+
+  h3 {
+    margin: 0 0 14px;
+    font-size: 1.1rem;
+    color: $text-heading;
+  }
+
+  ol {
+    display: grid;
+    gap: 22px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    margin: 0;
+  }
+
+  // downward arrow between steps
+  li + li::before {
+    content: "";
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid $brand-blue;
+    border-bottom: 2px solid $brand-blue;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+.markdown-body .ext-step {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    color: $text-secondary;
+  }
+}
+
+.ext-step-icon {
+  display: inline-flex;
+  color: $brand-blue;
+}
+
+.markdown-body .ext .ext-step-icon svg.icon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+// benefit strips
+.markdown-body .ext-benefits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 16px;
+    background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.5;
+  }
+
+  small {
+    color: $text-secondary;
+  }
+}
+
+@container (min-width: 480px) {
+  .markdown-body .ext-benefits-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 760px) {
+  .markdown-body .ext-benefits-6,
+  .markdown-body .ext-benefits-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// code comparison
+.markdown-body .ext-code {
+  min-width: 0;
+  padding: 16px 18px;
+  background: #f4f6f9;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  &.ext-code-safe {
+    background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+    border-color: rgba($brand-blue, 0.35);
+  }
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 10px 0 0;
+    color: $text-secondary;
+  }
+
+  div.highlighter-rouge,
+  pre {
+    margin: 0;
+    overflow-x: auto;
+  }
+}
+
+// generation flow
+.markdown-body .ext-gen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding: 0;
+  margin: 0 0 20px;
+  list-style: none;
+
+  li {
+    position: relative;
+    margin: 0;
+  }
+
+  li + li::before {
+    content: "";
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid $brand-blue;
+    border-bottom: 2px solid $brand-blue;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+@container (min-width: 640px) {
+  .markdown-body .ext-gen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+
+    li + li::before {
+      top: 50%;
+      left: -19px;
+      transform: translateY(-50%) rotate(-45deg);
+    }
+  }
+}
