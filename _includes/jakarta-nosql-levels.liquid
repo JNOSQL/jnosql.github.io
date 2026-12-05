@@ -1,0 +1,29 @@
+{%- assign levels = site.data.jakarta_nosql.levels -%}
+{%- assign level_one_icon = levels[0].icon -%}
+<aside class="jd-levels" aria-labelledby="template-levels">
+  <h2 id="template-levels">Template Specialization Levels</h2>
+  <ol>
+    <li class="jd-level">
+      <a class="jd-level-title" href="#{{ levels[0].anchor }}">{%- include icon.liquid name=level_one_icon -%}<span>{{ levels[0].title }}</span></a>
+      <span class="jd-level-by">{{ levels[0].by }}</span>
+      <p>{{ levels[0].text }}</p>
+      <ul class="jd-level-ops">{% for op in levels[0].operations %}<li>{{ op }}</li>{% endfor %}</ul>
+    </li>
+    <li class="jd-level">
+      <a class="jd-level-title" href="#{{ levels[1].anchor }}"><span>{{ levels[1].title }}</span></a>
+      <span class="jd-level-by">{{ levels[1].by }}</span>
+      <ul class="jd-level-models">
+{%- for model in site.data.jakarta_data.capabilities %}
+        <li><a href="{{ model.url | relative_url }}">{%- include icon.liquid name=model.icon -%}<span>{{ model.title }}</span></a></li>
+{%- endfor %}
+      </ul>
+      <p>{{ levels[1].text }}</p>
+    </li>
+    <li class="jd-level">
+      <a class="jd-level-title" href="#{{ levels[2].anchor }}"><span>{{ levels[2].title }}</span></a>
+      <span class="jd-level-by">{{ levels[2].by }}</span>
+      <ul class="jd-level-providers">{% for provider in levels[2].providers %}<li><a href="#{{ levels[2].anchor }}">{{ provider }}</a></li>{% endfor %}</ul>
+      <p>{{ levels[2].text }}</p>
+    </li>
+  </ol>
+</aside>
