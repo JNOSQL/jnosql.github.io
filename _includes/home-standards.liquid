@@ -1,0 +1,35 @@
+{%- assign standards = site.data.home.standards -%}
+<section class="home-section home-standards" aria-labelledby="home-standards-title">
+  <h2 class="home-section-title" id="home-standards-title">{{ standards.title }}</h2>
+  <div class="home-standards-panel">
+    <div class="home-standards-copy">
+      <p class="home-standards-intro">{{ standards.intro }}</p>
+      <p>{{ standards.specs_lead }}</p>
+      <ul class="home-spec-chips">
+        {%- for spec in standards.specs %}
+        <li>
+          <a href="{{ spec.url | relative_url }}">
+            {%- include icon.liquid name=spec.icon -%}
+            <span>{{ spec.title }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+      <p class="home-standards-note">{{ standards.environments }}</p>
+    </div>
+    <ul class="home-actions-list">
+      {%- for action in standards.actions %}
+      <li>
+        <a class="home-action" href="{{ action.url | relative_url }}">
+          <span class="home-action-icon">{%- include icon.liquid name=action.icon -%}</span>
+          <span class="home-action-body">
+            <span class="home-action-title">{{ action.title }}</span>
+            <span class="home-action-text">{{ action.text }}</span>
+          </span>
+          {%- include icon.liquid name="arrow-right" -%}
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
