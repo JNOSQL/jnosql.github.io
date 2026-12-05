@@ -18,25 +18,7 @@
   }
 }
 
-.jq-layout .jq-layout-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacer-4;
-
-  @container (min-width: 760px) {
-    grid-template-columns: minmax(0, 1fr) 330px;
-    align-items: start;
-  }
-}
-
-.jq-main {
-  min-width: 0;
-  container-type: inline-size;
-
-  > h2:first-child {
-    margin-top: 0;
-  }
-
+.jq-layout {
   .jd-features {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 
@@ -170,28 +152,8 @@
 
 // portability panel
 .markdown-body .jq-portability {
-  .jq-model {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    padding: 12px 0;
-  }
-
-  .jq-model-link {
-    margin-top: 2px;
-    font-size: $fs-small;
-    font-weight: 700;
-    color: $link-blue;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-
   .jq-compat {
-    margin: 4px 0 14px;
+    margin: $spacer-4 0 14px;
     padding: 12px 14px;
     background: $bg-active;
     border: 1px solid $border-color;
