@@ -4,14 +4,65 @@ steps:
     text: Create a Java class using persistence annotations.
     icon: code
     anchor: step-1-map-your-entity
+    explain: |-
+      Entities are mapped with the Jakarta NoSQL annotations `@Entity`, `@Id` and `@Column`. A Java record keeps the mapping to its attributes. See [Jakarta NoSQL](/docs/jakarta-nosql.html#object-mapping) and the [Mapping Annotations](/docs/annotations.html) reference.
+    code: |
+      import jakarta.nosql.Column;
+      import jakarta.nosql.Entity;
+      import jakarta.nosql.Id;
+
+      @Entity
+      public record Product(
+              @Id String id,
+              @Column String name,
+              @Column BigDecimal price,
+              @Column int stock,
+              @Column int minimumStock,
+              @Column String category,
+              @Column LocalDate expirationDate) {
+      }
   - title: Create a repository
     text: Declare a repository interface with @Repository.
     icon: jakarta-data
     anchor: step-2-create-a-repository
+    explain: |-
+      Extending `BasicRepository` provides `save`, `findById` and other common operations, and a method such as `findByCategory` is a derived query built from its name. You do not write an implementation: Eclipse JNoSQL provides it automatically.
+    code: |
+      import jakarta.data.repository.BasicRepository;
+      import jakarta.data.repository.Repository;
+
+      @Repository
+      public interface ProductRepository
+              extends BasicRepository<Product, String> {
+
+          List<Product> findByCategory(String category);
+      }
   - title: Inject and use
     text: Inject the repository and start persisting entities.
     icon: plug
     anchor: step-3-inject-and-use
+    explain: |-
+      Inject the repository into a CDI-managed class. Support for queries beyond lookup by identifier depends on the capabilities of the database; see [Database Capabilities](#database-capabilities).
+    code: |
+      import jakarta.enterprise.context.ApplicationScoped;
+      import jakarta.inject.Inject;
+
+      @ApplicationScoped
+      public class ProductService {
+
+          @Inject
+          ProductRepository repository;
+
+          public void run() {
+              Product keyboard = new Product("p-1", "Keyboard", new BigDecimal("49.90"),
+                      25, 5, "peripherals", LocalDate.of(2030, 1, 1));
+
+              repository.save(keyboard);
+
+              Optional<Product> byId = repository.findById("p-1");
+              List<Product> peripherals = repository.findByCategory("peripherals");
+          }
+      }
 
 features:
   - title: Repositories
