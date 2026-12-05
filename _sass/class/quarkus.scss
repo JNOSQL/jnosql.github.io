@@ -1,0 +1,402 @@
+// Quarkus JNoSQL landing page: hero and architecture overview.
+// Icons and logos are shared with the rest of the site.
+
+.content-grid:has(.qk) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.article:has(.qk) {
+  max-width: none;
+}
+
+.markdown-body .qk {
+  container-type: inline-size;
+
+  a {
+    text-decoration: none;
+  }
+
+  .qk-card svg.icon,
+  .qk-model svg.icon,
+  .qk-brand svg.icon {
+    color: $brand-blue;
+  }
+
+  svg.icon {
+    width: 1.5em;
+    height: 1.5em;
+    flex: none;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+}
+
+// hero
+.qk-hero {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  padding: 8px 0 32px;
+  background: radial-gradient(
+    90% 80% at 100% 0%,
+    rgba($brand-blue, 0.12) 0%,
+    rgba($brand-blue, 0) 70%
+  );
+
+  @container (min-width: 760px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.markdown-body .qk-brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 18px;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: $text-heading;
+  border: 0;
+
+  svg.icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    padding-right: 14px;
+    border-right: 1.5px solid $border-strong;
+    box-sizing: content-box;
+  }
+}
+
+.markdown-body .qk-headline {
+  max-width: 12em;
+  margin: 0 0 10px;
+  font-size: unquote("clamp(2rem, 1.4rem + 2.4vw, 3rem)");
+  font-weight: 800;
+  line-height: 1.1;
+  color: $text-heading;
+}
+
+.markdown-body .qk-support {
+  margin: 0 0 24px;
+  font-size: 1.0625rem;
+  color: $text-secondary;
+}
+
+.qk-hero-visual svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.qk-art-lines {
+  stroke: $brand-blue;
+  stroke-width: 3;
+  opacity: 0.55;
+}
+
+.qk-art-cloud,
+.qk-art-db {
+  fill: none;
+  stroke: $brand-blue;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.qk-art-frame {
+  fill: $brand-navy;
+}
+
+.qk-art-screen {
+  fill: #fff;
+}
+
+.qk-art-plus {
+  stroke: $brand-navy;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.qk-art-base {
+  fill: $brand-blue;
+}
+
+.qk-art-bolt {
+  fill: $brand-blue;
+}
+
+// architecture overview
+.qk-arch {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  margin: 8px 0 32px;
+  background: linear-gradient(180deg, $bg-subtle, #fff);
+  border: 1px solid $border-color;
+  border-radius: 16px;
+
+  @container (min-width: 900px) {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+.markdown-body .qk-arch h2 {
+  padding: 0 0 0 14px;
+  margin: 0 0 12px;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  border: 0;
+  border-left: 4px solid $brand-blue;
+}
+
+.markdown-body .qk-arch-intro p {
+  margin: 0;
+  color: $text-primary;
+}
+
+.qk-diagram {
+  container-type: inline-size;
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.qk-level,
+.qk-card,
+.qk-model {
+  background: #fff;
+  border: 1.5px solid rgba($brand-blue, 0.35);
+  border-radius: $radius-md;
+  box-shadow: 0 2px 8px rgba($brand-navy, 0.06);
+}
+
+.qk-app {
+  max-width: 340px;
+  padding: 10px 20px;
+  margin: 0 auto;
+  color: $text-heading;
+  text-align: center;
+}
+
+.qk-apis {
+  display: grid;
+  gap: 12px;
+
+  @container (min-width: 480px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.markdown-body .qk-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  color: $text-heading;
+
+  &:hover {
+    background: $bg-active;
+    border-color: $brand-blue;
+  }
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    font-size: $fs-caption;
+    color: $text-secondary;
+  }
+
+  svg.icon {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+// connectors: a stem with an arrowhead, split or merged around the API row
+.qk-conn {
+  position: relative;
+  height: 28px;
+
+  &::before,
+  &::after {
+    position: absolute;
+    left: 50%;
+    content: "";
+  }
+
+  &::before {
+    top: 0;
+    bottom: 6px;
+    border-left: 1.5px solid $brand-blue;
+  }
+
+  &::after {
+    bottom: 0;
+    margin-left: -4.75px;
+    border: 4px solid transparent;
+    border-top: 6px solid $brand-blue;
+    border-bottom: 0;
+  }
+}
+
+@container (min-width: 480px) {
+  .qk-conn-split,
+  .qk-conn-merge {
+    height: 36px;
+  }
+
+  // cards sit at 25% and 75% of the row
+  .qk-conn-split {
+    background:
+      linear-gradient($brand-blue, $brand-blue) 50% 0 / 1.5px 50% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 50% 50% / 50% 1.5px no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 25% 100% / 1.5px 50% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 75% 100% / 1.5px 50% no-repeat;
+
+    &::before {
+      inset: auto 0 0 25%;
+      width: 0;
+      border: 4px solid transparent;
+      border-top: 6px solid $brand-blue;
+      border-bottom: 0;
+      margin-left: -4.75px;
+    }
+
+    &::after {
+      left: 75%;
+    }
+  }
+
+  .qk-conn-merge {
+    background:
+      linear-gradient($brand-blue, $brand-blue) 25% 0 / 1.5px 50% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 75% 0 / 1.5px 50% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 50% 50% / 50% 1.5px no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 50% 100% / 1.5px 50% no-repeat;
+
+    &::before {
+      content: none;
+    }
+  }
+}
+
+.qk-engine {
+  padding: 14px 16px;
+  text-align: center;
+  background: linear-gradient(180deg, #fff, $bg-active);
+}
+
+.qk-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+.qk-logo-quarkus {
+  display: inline-flex;
+  padding: 8px 14px;
+  background: $brand-navy;
+  border-radius: 8px;
+
+  img {
+    display: block;
+    width: 130px;
+    background: transparent;
+    height: auto;
+    margin: 0;
+  }
+}
+
+.qk-plus {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: $brand-navy;
+}
+
+.qk-logo-jnosql {
+  display: block;
+  width: 150px;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.markdown-body .qk-engine p {
+  margin: 8px 0 0;
+  font-size: $fs-small;
+  font-weight: 600;
+  color: $text-heading;
+}
+
+.qk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.qk-models {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  margin: 0;
+  list-style: none;
+  background: rgba($brand-blue, 0.1);
+  border-radius: 12px;
+
+  @container (min-width: 380px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container (min-width: 620px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  li {
+    margin: 0;
+  }
+}
+
+.markdown-body .qk-model {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  height: 100%;
+  padding: 12px 6px;
+  font-size: $fs-caption;
+  font-weight: 700;
+  color: $text-heading;
+  text-align: center;
+  white-space: nowrap;
+
+  &:hover {
+    background: $bg-active;
+    border-color: $brand-blue;
+  }
+}
+
+.markdown-body .qk-note {
+  margin: 0;
+  font-size: $fs-caption;
+  color: $text-secondary;
+
+  @container (min-width: 900px) {
+    grid-column: 1 / -1;
+  }
+}
