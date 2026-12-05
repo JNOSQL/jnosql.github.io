@@ -1,0 +1,19 @@
+{%- assign ext = site.data.extensions.extensions -%}
+<section class="home-section ext-more" aria-labelledby="four-extensions-more-possibilities">
+  <h2 class="home-section-title" id="four-extensions-more-possibilities">{{ ext.title }}</h2>
+  <ul class="ext-cards">
+    {%- for item in ext.items %}
+    <li class="ext-card">
+      <a class="ext-card-link" href="{{ item.anchor }}">
+        <span class="ext-card-icon">{% include icon.liquid name=item.icon %}</span>
+        <span class="ext-card-body">
+          <span class="ext-card-title">{{ item.name }}</span>
+          <span class="ext-card-sub">{{ item.subtitle }}</span>
+          <span class="ext-card-text">{{ item.text }}</span>
+        </span>
+        <span class="ext-card-arrow" aria-hidden="true">{% include icon.liquid name="arrow-right" %}</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
