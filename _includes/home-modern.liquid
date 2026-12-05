@@ -1,5 +1,5 @@
-{%- assign modern = site.data.home.modern -%}
-<section class="home-section home-modern" aria-labelledby="home-modern-title">
+{%- assign modern = include.content | default: site.data.home.modern -%}
+<section class="home-section home-modern"{% if include.id %} id="{{ include.id }}"{% endif %} aria-labelledby="home-modern-title">
   <h2 class="home-section-title" id="home-modern-title">{{ modern.title }}</h2>
   <p class="home-section-intro">{{ modern.subtitle }}</p>
   <div class="home-tabs" data-home-tabs>
