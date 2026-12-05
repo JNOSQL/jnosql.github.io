@@ -1,0 +1,52 @@
+hero:
+  headline: Go Beyond Persistence.
+  tagline: Build More. Write Less.
+  support: Less infrastructure. More type safety. Greater architectural freedom.
+  primary:
+    label: Explore Extensions
+    href: "#four-extensions-more-possibilities"
+  secondary:
+    label: GitHub
+    href: https://github.com/eclipse-jnosql/jnosql-extensions
+
+extensions:
+  title: Four Extensions. More Possibilities.
+  items:
+    - name: JNoSQL Lite
+      short: JNoSQL Lite
+      icon: bolt
+      anchor: "#jnosql-lite"
+      subtitle: Build Smarter. Run Lighter.
+      text: Compile-time mapping and reduced runtime reflection.
+    - name: JNoSQL Static Metamodel
+      short: Static Metamodel
+      icon: shield-check
+      anchor: "#static-metamodel"
+      subtitle: Let the Compiler Help You.
+      text: Type-safe attribute references and safer refactoring.
+    - name: Jakarta Persistence
+      short: Jakarta Persistence
+      icon: database
+      anchor: "#jakarta-persistence"
+      subtitle: Different Databases. One Repository Experience.
+      text: Relational, NewSQL and compatible NoSQL databases.
+    - name: REST Repository
+      short: REST Repository
+      icon: globe
+      anchor: "#rest-repository"
+      subtitle: More Than CRUD.
+      text: Generated REST APIs, automatic DTOs and expressive HTTP QUERY searches.
+
+philosophy:
+  title: Our Philosophy
+  statement: Less Infrastructure. More Innovation.
+  items:
+    - icon: gear
+      title: Generate
+      text: Move repetitive infrastructure to compile time.
+    - icon: shield-check
+      title: Validate
+      text: Discover errors earlier through type safety.
+    - icon: rocket
+      title: Accelerate
+      text: Focus on delivering business value.
