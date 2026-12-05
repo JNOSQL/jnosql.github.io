@@ -1,0 +1,19 @@
+<figure class="jd-pagination">
+  <div class="jd-pagination-grid">
+    <section class="jd-pg-card" aria-labelledby="jd-pg-offset">
+      <h4 id="jd-pg-offset">Offset pagination</h4>
+      <ol class="jd-pg-rows" aria-label="Offset pagination: rows 1 to 6 are skipped, rows 7 to 9 are returned">
+        <li class="skip">1</li><li class="skip">2</li><li class="skip">3</li><li class="skip">4</li><li class="skip">5</li><li class="skip">6</li><li class="page">7</li><li class="page">8</li><li class="page">9</li><li>10</li><li>11</li><li>12</li>
+      </ol>
+      <p>The earlier results are skipped to reach the requested page.</p>
+    </section>
+    <section class="jd-pg-card" aria-labelledby="jd-pg-cursor">
+      <h4 id="jd-pg-cursor">Cursor pagination</h4>
+      <ol class="jd-pg-rows" aria-label="Cursor pagination: the cursor marks row 6, rows 7 to 9 are returned">
+        <li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li class="mark">6</li><li class="page">7</li><li class="page">8</li><li class="page">9</li><li>10</li><li>11</li><li>12</li>
+      </ol>
+      <p>The query continues after the key values of a known position.</p>
+    </section>
+  </div>
+  <figcaption><span class="jd-pg-key skip">Skipped</span><span class="jd-pg-key mark">Cursor position</span><span class="jd-pg-key page">Returned page</span></figcaption>
+</figure>
