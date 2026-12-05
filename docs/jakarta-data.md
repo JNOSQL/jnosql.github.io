@@ -532,44 +532,892 @@ Jakarta Data 1.0 introduced the Jakarta Data Query Language (JDQL) for these str
 
 ## Pagination {#pagination}
 
-Pagination and sorting use the standard Jakarta Data types. A repository method can accept a `PageRequest` and an `Order` and return a `Page`:
+A query that matches many products should not load them all into memory: it wastes memory and network bandwidth and makes the application slow. Pagination retrieves the result in small slices instead. Jakarta Data supports **offset-based** pagination, where a request selects a page, and **cursor-based** pagination, where a request continues after the key values of a known result.
+
+| Characteristic | Offset pagination | Cursor pagination |
+| --- | --- | --- |
+| Navigation | Page or offset-based | Cursor-based |
+| Random page access | Generally available | Generally sequential |
+| Large datasets | May become expensive for deep offsets | Can be more efficient with suitable indexing |
+| Ordering | Recommended deterministic ordering | Requires suitable deterministic ordering |
+| Typical scenario | Administrative screens | Large feeds and continuous navigation |
+
+Actual performance depends on the database implementation, its indexes, the shape of the query and the capabilities of the provider. Cursor pagination is not always faster, and it does not provide snapshot isolation. See the [database guides](#database-capabilities) for provider behavior.
+
+{% include jakarta-data-pagination.liquid %}
+
+### Offset pagination {#offset-pagination}
+
+A repository method that accepts a `PageRequest` and returns a `Page` retrieves one page of the result. The request carries the page number (starting at 1) and the maximum page size:
+
+```java
+import jakarta.data.Order;
+import jakarta.data.page.Page;
+import jakarta.data.page.PageRequest;
+import jakarta.data.repository.BasicRepository;
+import jakarta.data.repository.Repository;
+
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    Page<Product> findByCategory(String category, PageRequest pageRequest, Order<Product> order);
+}
+```
+
+The caller creates the first request with `PageRequest.ofSize(20)`, or selects another page with `PageRequest.ofPage(3, 20, false)` (page number, page size, whether totals are requested). `nextPageRequest()` returns the request for the following page:
+
+```java
+Order<Product> byPrice = Order.by(_Product.price.asc(), _Product.id.asc());
+
+Page<Product> page = products.findByCategory("peripherals", PageRequest.ofSize(20), byPrice);
+
+List<Product> content = page.content();
+if (page.hasNext()) {
+    Page<Product> second = products.findByCategory("peripherals", page.nextPageRequest(), byPrice);
+}
+```
+
+`_Product` is the [generated static metamodel](#static-metamodel). `nextPageRequest()` and `previousPageRequest()` throw `NoSuchElementException` when there is no such page, so check `hasNext()` and `hasPrevious()` first.
+
+A `Page` provides the content through `content()`, `hasContent()`, `stream()` and `numberOfElements()`, and navigation through `hasNext()` and `hasPrevious()`. `totalElements()` and `totalPages()` are available only when the request asked for totals, which is the default for `ofPage(long)` and `ofSize(int)`. Counting the total is an additional operation, so a request that does not need it should call `withoutTotal()`. Check `hasTotals()` before reading totals, because `totalElements()` throws `IllegalStateException` if they are unavailable:
+
+```java
+Page<Product> feed = products.findByCategory("peripherals", PageRequest.ofSize(20).withoutTotal(), byPrice);
+boolean totalsAvailable = feed.hasTotals(); // false: no count was requested
+
+long total = page.hasTotals() ? page.totalElements() : -1; // 'page' was requested with totals
+```
+
+Without totals, Eclipse JNoSQL reports `hasNext()` as true when the page is full, so the last page can be followed by an empty one.
+
+### Cursor pagination {#cursor-pagination}
+
+A cursor identifies a position in an ordered result by the values of its sort attributes, such as the price and identifier of the last product returned. The next page starts after that position, so the database does not have to skip earlier results. The method returns a `CursoredPage`, and the sort order must be deterministic, which is why the identifier acts as a tie-breaker for products with the same price:
+
+```java
+import jakarta.data.page.CursoredPage;
+import jakarta.data.repository.By;
+import jakarta.data.repository.Find;
+import jakarta.data.repository.OrderBy;
+
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    @OrderBy(_Product.PRICE)
+    @OrderBy(_Product.ID)
+    CursoredPage<Product> inCategory(@By(_Product.CATEGORY) String category, PageRequest pageRequest);
+}
+```
+
+The first request is created with `PageRequest.ofSize(50)`. The page returns the request for the following page with `nextPageRequest()`, which already carries the cursor:
+
+```java
+CursoredPage<Product> page = products.inCategory("peripherals", PageRequest.ofSize(50));
+
+while (true) {
+    // handle page.content()
+    if (!page.hasNext()) {
+        break;
+    }
+    page = products.inCategory("peripherals", page.nextPageRequest());
+}
+```
+
+`page.cursor(index)` returns the cursor of one result. A request can also be built from known key values, which must match the sort attributes in number and order: `PageRequest.ofSize(50).afterCursor(PageRequest.Cursor.forKey(new BigDecimal("49.90"), "P-100"))`. Use `beforeCursor` to navigate backwards.
+
+Keep in mind:
+
+* The ordering must be deterministic. Without a unique tie-breaker, results that share the same sort values can be skipped or repeated between pages.
+* Sorting by price and identifier works efficiently only with a suitable index on those attributes.
+* Concurrent inserts, updates and deletes can change what later pages contain. Neither pagination style guarantees a consistent snapshot.
+* Eclipse JNoSQL disables cursor pagination with more than one sort attribute by default, because sorting by several attributes can be unstable in some NoSQL databases. A method such as `inCategory` fails with `UnsupportedOperationException` unless the `org.eclipse.jnosql.pagination.cursor` property is `true`, for example in `META-INF/microprofile-config.properties`:
+
+```properties
+org.eclipse.jnosql.pagination.cursor=true
+```
+
+A cursor method must receive a `PageRequest`; otherwise JNoSQL throws `IllegalArgumentException`.
+
+## Special Parameters {#special-parameters}
+
+Special parameters are method arguments that control how a repository query executes. They are not query values: a repository method recognizes them by their type.
+
+| Parameter | Purpose |
+| --- | --- |
+| [`Limit`](#special-limit) | Restrict the number or range of returned results |
+| [`Sort`](#special-sort) | Specify dynamic sorting |
+| [`Order`](#special-order) | Combine multiple sorting criteria |
+| [`PageRequest`](#special-pagerequest) | Request paginated results |
+| [`Restriction`](#special-restriction) <span class="jd-badge">Since Jakarta Data 1.1</span> | Supply dynamic filtering expressions |
+
+These are the special parameters of Jakarta Data 1.1; JNoSQL recognizes the same types. The examples use the `Product` repository.
+
+### Limit {#special-limit}
+
+`Limit` restricts the results at call time. `Limit.of(10)` returns at most ten results, and `Limit.range(11, 20)` returns the results from the 11th to the 20th (positions start at 1):
 
 ```java
 @Repository
 public interface ProductRepository extends BasicRepository<Product, String> {
 
-    Page<Product> findByPriceLessThan(BigDecimal price, PageRequest pageRequest, Order<Product> order);
+    List<Product> findByCategory(String category, Limit limit);
 }
 ```
 
-Jakarta Data supports offset-based and cursor-based pagination. Further documentation and examples for both will be added to this section.
+```java
+List<Product> firstTen = products.findByCategory("peripherals", Limit.of(10));
+List<Product> secondTen = products.findByCategory("peripherals", Limit.range(11, 20));
+```
 
-## Special Parameters {#special-parameters}
+`@First` is the static, annotation-based counterpart; see [Repository Annotations](#query-modifier-annotations). Use `@First` when the number is fixed and `Limit` when the caller decides.
 
-Special parameters let a call control the query dynamically: `Limit` restricts the number of results, `Sort` and `Order` define the ordering, and `PageRequest` selects a page. The `Limit` type is also used in the Vector API examples in the [Vector guide](/docs/vector.html).
+### Sort {#special-sort}
+
+`Sort<Product>` chooses one ordering attribute without changing the method. Use the metamodel attributes, or the `Sort.asc` and `Sort.desc` factories with an attribute name:
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    List<Product> findByCategory(String category, Sort<Product> sort);
+}
+```
+
+```java
+List<Product> cheapestFirst = products.findByCategory("peripherals", _Product.price.asc());
+List<Product> expensiveFirst = products.findByCategory("peripherals", _Product.price.desc());
+List<Product> byNameIgnoringCase = products.findByCategory("peripherals", _Product.name.ascIgnoreCase());
+List<Product> byPriceAgain = products.findByCategory("peripherals", Sort.<Product>asc(_Product.PRICE));
+```
+
+### Order {#special-order}
+
+`Order<Product>` combines several `Sort` criteria, applied in sequence. Ordering by price and then by identifier makes the result deterministic, because the identifier breaks ties between products with the same price:
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    List<Product> findByCategory(String category, Order<Product> order);
+}
+```
+
+```java
+List<Product> ordered = products.findByCategory("peripherals", Order.by(_Product.price.asc(), _Product.id.asc()));
+```
+
+Deterministic ordering matters for any repeatable result, and it is required for [pagination](#pagination).
+
+### PageRequest {#special-pagerequest}
+
+`PageRequest` selects a page of the result. See [Offset pagination](#offset-pagination) and [Cursor pagination](#cursor-pagination) for the complete examples.
+
+### Restriction {#special-restriction}
+
+<span class="jd-badge">Since Jakarta Data 1.1</span>
+
+`Restriction<Product>` supplies a dynamic filter built at call time. A short example with the metamodel:
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    List<Product> matching(Restriction<Product> restriction);
+}
+```
+
+```java
+List<Product> affordable = products.matching(_Product.price.lessThan(new BigDecimal("100")));
+```
+
+See [Restrictions](#restrictions) for expressions and composition.
+
+### Combining special parameters {#combining-special-parameters}
+
+A method can combine filtering, sorting and pagination. Static ordering from `@OrderBy` or the method name applies first, followed by dynamic `Sort` and `Order` arguments:
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    Page<Product> search(Restriction<Product> restriction, PageRequest pageRequest, Order<Product> order);
+}
+```
+
+| Combination | Status |
+| --- | --- |
+| `Sort` with `Order` | Allowed. The criteria are applied in the order they are declared. The database must be able to sort. |
+| `Restriction` with `Sort` or `Order` | Supported, as in the example above. |
+| `Restriction` with offset pagination | Supported (`PageRequest` and `Page`). |
+| `Restriction` with cursor pagination | Supported when the method declares the ordering, for example with `@OrderBy`. |
+| `Limit` with `PageRequest` | Not allowed by the specification. |
+| `@First` with `Limit`, `PageRequest` or the `First` keyword | Not allowed by the specification. |
+| Two `Limit` arguments | Not allowed by the specification. |
+
+Eclipse JNoSQL does not report the prohibited combinations as errors. It silently gives `@First` priority over `Limit`, and `Limit` priority over `PageRequest`. Do not rely on that behavior. Not every possible combination is supported, and a database that cannot perform an operation, such as sorting, may reject it.
 
 ## Constraints {#constraints}
 
 <span class="jd-badge">Since Jakarta Data 1.1</span>
 
-Constraints such as `AtLeast`, `AtMost`, and `Between` express type-safe conditions on repository method parameters. Detailed documentation will be added to this section.
+Constraints express a condition on a value or attribute with a typed Java object from `jakarta.data.constraint`, instead of a name-based keyword or a query string. A constraint describes only the condition; the attribute it applies to comes from the repository method or from a [Restriction](#restrictions).
+
+| Constraint | Meaning | Java example |
+| --- | --- | --- |
+| `EqualTo` | Equal to a value | `EqualTo.value("Keyboard")` |
+| `NotEqualTo` | Different from a value | `NotEqualTo.value("Keyboard")` |
+| `GreaterThan` | Greater than a value | `GreaterThan.bound(BigDecimal.TEN)` |
+| `LessThan` | Less than a value | `LessThan.bound(BigDecimal.TEN)` |
+| `AtLeast` | Greater than or equal to a value | `AtLeast.min(new BigDecimal("50"))` |
+| `AtMost` | Less than or equal to a value | `AtMost.max(new BigDecimal("200"))` |
+| `Between` | Within a range | `Between.bounds(new BigDecimal("50"), new BigDecimal("200"))` |
+| `NotBetween` | Outside a range | `NotBetween.bounds(BigDecimal.ONE, BigDecimal.TEN)` |
+| `In` | Included in a collection | `In.values("peripherals", "audio")` |
+| `NotIn` | Not included in a collection | `NotIn.values("legacy", "discontinued")` |
+| `Like` | Matches a pattern | `Like.pattern("%board%")`, `Like.prefix("Key")` |
+| `NotLike` | Does not match a pattern | `NotLike.suffix("old")` |
+| `Null` | Is null | `Null.instance()`, or [`expirationDate.isNull()`](#basic-restrictions) |
+| `NotNull` | Is not null | `NotNull.instance()`, or [`expirationDate.notNull()`](#basic-restrictions) |
+
+Each constraint is an interface with static factory methods, and a metamodel attribute also provides the equivalent expression methods used with [Restrictions](#basic-restrictions). `Like` patterns use `%` for any string and `_` for any single character by default; `Like.pattern(pattern, charWildcard, stringWildcard, escape)` changes them.
+
+### Constraint parameters {#constraint-parameters}
+
+A repository method can accept a constraint as an argument, which lets the caller choose the condition. The parameter is bound to an attribute with `@By`:
+
+```java
+import jakarta.data.constraint.AtLeast;
+import jakarta.data.constraint.AtMost;
+import jakarta.data.constraint.Between;
+import jakarta.data.constraint.In;
+import jakarta.data.constraint.Like;
+
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    List<Product> priceAtLeast(@By(_Product.PRICE) AtLeast<BigDecimal> price);
+
+    @Find
+    List<Product> priceAtMost(@By(_Product.PRICE) AtMost<BigDecimal> price);
+
+    @Find
+    List<Product> priceBetween(@By(_Product.PRICE) Between<BigDecimal> price);
+
+    @Find
+    List<Product> inCategories(@By(_Product.CATEGORY) In<String> categories);
+
+    @Find
+    List<Product> nameLike(@By(_Product.NAME) Like name);
+}
+```
+
+The caller constructs the constraints:
+
+```java
+products.priceAtLeast(AtLeast.min(new BigDecimal("50")));
+products.priceAtMost(AtMost.max(new BigDecimal("200")));
+products.priceBetween(Between.bounds(new BigDecimal("50"), new BigDecimal("200")));
+products.inCategories(In.values("peripherals", "audio"));
+products.nameLike(Like.pattern("%board%"));
+```
+
+Eclipse JNoSQL supports `EqualTo`, `NotEqualTo`, `GreaterThan`, `LessThan`, `AtLeast`, `AtMost`, `Between`, `NotBetween`, `In`, `NotIn`, `Like` and `NotLike` as `@By` parameters, with literal values only. `Null` and `NotNull` are not accepted as parameters; use `isNull()` and `notNull()` in a [Restriction](#basic-restrictions) instead.
+
+### The @Is annotation {#is-annotation}
+
+`@Is` is a parameter annotation that states which constraint a parameter represents, so that the parameter keeps its ordinary Java type. Without it, a parameter means equality. This method finds products priced at or above the given value:
+
+```java
+import jakarta.data.constraint.AtLeast;
+import jakarta.data.constraint.In;
+import jakarta.data.repository.Is;
+
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    List<Product> priceFrom(@By(_Product.PRICE) @Is(AtLeast.class) BigDecimal minimum);
+
+    @Find
+    List<Product> inNames(@By(_Product.NAME) @Is(In.class) List<String> names);
+}
+```
+
+```java
+List<Product> products = repository.priceFrom(new BigDecimal("50"));
+```
+
+JNoSQL applies `@Is` on `@Find` methods for the same twelve constraints as constraint parameters. It is not available for `Null` and `NotNull`. See [Repository Annotations](#query-modifier-annotations) for the other parameter annotations.
 
 ## Restrictions {#restrictions}
 
 <span class="jd-badge">Since Jakarta Data 1.1</span>
 
-Restrictions build dynamic, type-safe predicates using the static metamodel. Detailed documentation will be added to this section.
+A `Restriction<Product>` is a dynamic, composable query predicate. It associates an expression, such as an attribute of the static metamodel, with a condition, and several restrictions can be combined with AND, OR and negation. Constraints and restrictions differ in what they carry:
+
+* A **constraint** describes a condition, such as "at least 50", and has no attribute of its own.
+* A **restriction** applies a condition to an expression, such as `price` at least 50, and can be composed with other restrictions.
+
+Restrictions suit search forms, optional filters and business rules that change at runtime: the repository method stays the same, and the caller decides which conditions apply. A repository accepts a restriction as a [special parameter](#special-restriction).
+
+Constraints, restrictions, `@Is` and `@First` belong to Jakarta Data 1.1, so they need an Eclipse JNoSQL release built on Jakarta Data 1.1. The `1.2.0` release used elsewhere in this documentation is built on Jakarta Data 1.0, and the [advanced expressions](#advanced-expressions) below are available only in builds that include them.
+
+### Generating the static metamodel {#static-metamodel}
+
+Type-safe restrictions use the static metamodel: a generated class with one typed attribute for each entity field. Eclipse JNoSQL generates it with an annotation processor. Add the processor to the project:
+
+```xml
+<dependency>
+    <groupId>org.eclipse.jnosql.metamodel</groupId>
+    <artifactId>mapping-metamodel-processor</artifactId>
+    <version>${jnosql.version}</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+`jnosql.version` is a property of your build that names an Eclipse JNoSQL release built on Jakarta Data 1.1 (such as `2.0.0-M1`, the first release that generates Jakarta Data 1.1 attributes). The processor reads the classes annotated with `@Entity` or `@MappedSuperclass` and declares Java 21 as its supported source version. A normal Maven build runs it:
+
+```bash
+mvn compile
+```
+
+The generated sources are written to `target/generated-sources/annotations`. For `Product`, the processor generates the interface `_Product` in the same package (the entity name with an underscore prefix):
+
+```java
+@StaticMetamodel(Product.class)
+public interface _Product {
+
+    String ID = "_id";
+    String NAME = "name";
+    String PRICE = "price";
+    String STOCK = "stock";
+    String MINIMUMSTOCK = "minimumStock";
+    String CATEGORY = "category";
+    String EXPIRATIONDATE = "expirationDate";
+
+    TextAttribute<Product> id = TextAttribute.of(Product.class, ID);
+    TextAttribute<Product> name = TextAttribute.of(Product.class, NAME);
+    NumericAttribute<Product, BigDecimal> price = NumericAttribute.of(Product.class, PRICE, BigDecimal.class);
+    NumericAttribute<Product, Integer> stock = NumericAttribute.of(Product.class, STOCK, int.class);
+    NumericAttribute<Product, Integer> minimumStock = NumericAttribute.of(Product.class, MINIMUMSTOCK, int.class);
+    TextAttribute<Product> category = TextAttribute.of(Product.class, CATEGORY);
+    TemporalAttribute<Product, LocalDate> expirationDate =
+            TemporalAttribute.of(Product.class, EXPIRATIONDATE, LocalDate.class);
+}
+```
+
+The `String` constants name the attributes, for example in `@By(_Product.CATEGORY)`, and the typed fields build [restrictions](#basic-restrictions) and sorting, as in `_Product.price.lessThan(...)`. Import the generated class from the entity package and use its members directly. Do not edit generated classes by hand or commit them: they are regenerated on every build.
+
+The processor available when this page was written generates a `_Product` that does not compile for `java.time` fields such as `expirationDate` (it references `NavigableAttribute` without importing it). If you hit this, verify against the current processor release, or declare the metamodel by hand, because a `@StaticMetamodel` interface has the shape shown above. See the [JNoSQL static metamodel documentation](https://github.com/eclipse-jnosql/jnosql-extensions#jnosql-static-metamodel) for further setup details.
+
+### Basic restrictions {#basic-restrictions}
+
+A restriction is built from a metamodel attribute and a condition. These examples use the `matching` method from [Special Parameters](#special-restriction):
+
+```java
+import jakarta.data.restrict.Restriction;
+
+Restriction<Product> keyboards = _Product.name.equalTo("Keyboard");
+Restriction<Product> cheap = _Product.price.lessThan(new BigDecimal("100"));
+Restriction<Product> inStock = _Product.stock.greaterThan(0);
+Restriction<Product> sold = _Product.category.in("peripherals", "audio");
+Restriction<Product> noExpiration = _Product.expirationDate.isNull();
+
+List<Product> products = repository.matching(cheap);
+```
+
+The other conditions of the [constraint table](#constraints) are available with the same style:
+
+```java
+_Product.name.notEqualTo("Keyboard");
+_Product.price.greaterThanEqual(new BigDecimal("10"));   // AtLeast
+_Product.price.lessThanEqual(new BigDecimal("10"));      // AtMost
+_Product.price.between(BigDecimal.TEN, BigDecimal.valueOf(50));
+_Product.price.notBetween(BigDecimal.TEN, BigDecimal.valueOf(50));
+_Product.category.notIn("legacy", "discontinued");
+_Product.name.like("Key%");
+_Product.name.notLike("Key%");
+_Product.expirationDate.notNull();
+_Product.price.satisfies(AtLeast.min(BigDecimal.TEN));   // any Constraint
+```
+
+`TextExpression` also provides `contains`, `startsWith` and `endsWith`. A repository accepts a `Restriction` as a parameter. A standard repository method needs `@Find`; a custom `@Query` method can combine its own conditions with the restriction:
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    List<Product> matching(Restriction<Product> restriction);
+
+    @Find
+    List<Product> withName(@By(_Product.NAME) String name, Restriction<Product> restriction);
+
+    @Query("WHERE name = :name")
+    List<Product> byName(@Param("name") String name, Restriction<Product> restriction);
+}
+```
+
+The restriction is combined with the other conditions of the method using AND. A `@Delete` method can also accept a `Restriction`, but the provider must implement it; by default Eclipse JNoSQL throws `UnsupportedOperationException` for it.
+
+### Composite restrictions {#composite-restrictions}
+
+`Restrict` combines restrictions. `Restrict.all` is AND, `Restrict.any` is OR, and `Restrict.not` (or `negate()`) negates. This search finds products in a category that cost less than a maximum and are in stock:
+
+```java
+import jakarta.data.restrict.Restrict;
+
+Restriction<Product> search = Restrict.all(
+        _Product.category.equalTo(category),
+        _Product.price.lessThan(maxPrice),
+        _Product.stock.greaterThan(0));
+
+Restriction<Product> audioOrVideo = Restrict.any(
+        _Product.category.equalTo("audio"),
+        _Product.category.equalTo("video"));
+
+Restriction<Product> notLegacy = Restrict.not(_Product.category.equalTo("legacy"));
+Restriction<Product> sameThing = _Product.category.equalTo("legacy").negate();
+
+Restriction<Product> nested = Restrict.all(
+        _Product.stock.greaterThan(0),
+        Restrict.any(_Product.category.equalTo("audio"), _Product.price.lessThan(BigDecimal.TEN)));
+```
+
+For optional filters, collect only the restrictions the caller supplied. `Restrict.all` rejects an empty list, so use `Restrict.unrestricted()` when no filter applies:
+
+```java
+List<Restriction<Product>> filters = new ArrayList<>();
+if (nameFilter != null) {
+    filters.add(_Product.name.contains(nameFilter));
+}
+if (maxPrice != null) {
+    filters.add(_Product.price.lessThanEqual(maxPrice));
+}
+
+Restriction<Product> restriction = filters.isEmpty() ? Restrict.unrestricted() : Restrict.all(filters);
+List<Product> found = repository.matching(restriction);
+```
+
+### Advanced expressions {#advanced-expressions}
+
+Eclipse JNoSQL converts restrictions that use expressions: functions, arithmetic, and comparisons between attributes. Expressions can appear on both sides of a comparison.
+
+| Feature | Example meaning |
+| --- | --- |
+| Attribute comparison | Stock is below minimum stock |
+| ABS | Absolute numeric value |
+| LENGTH | Product name length |
+| LOWER | Lowercase product name |
+| UPPER | Uppercase product name |
+| LEFT | First characters of a name |
+| RIGHT | Last characters of a name |
+| Addition | Add a value to an attribute |
+| Subtraction | Calculate the difference between attributes |
+| Multiplication | Calculate a scaled or combined value |
+| Division | Calculate a numeric ratio |
+| Numeric negation | Negate a numeric expression |
+| CONCAT | Combine strings |
+| Temporal expressions | Compare a date with the current date |
+| LIKE ESCAPE | Match literal wildcard characters |
+
+```java
+// Attribute comparison: stock < minimumStock
+_Product.stock.lessThan(_Product.minimumStock);
+
+// ABS(stock - minimumStock) > 10
+_Product.stock.minus(_Product.minimumStock).abs().greaterThan(10);
+
+// Functions on text
+_Product.name.upper().equalTo("KEYBOARD");
+_Product.name.lower().equalTo("keyboard");
+_Product.name.length().greaterThan(10);
+_Product.name.left(3).equalTo("Key");
+_Product.name.right(3).equalTo("oard");
+
+// Arithmetic
+_Product.stock.plus(5).greaterThan(_Product.minimumStock);
+_Product.stock.minus(_Product.minimumStock).lessThan(0);
+_Product.price.times(new BigDecimal("1.2")).lessThan(new BigDecimal("100"));
+_Product.stock.times(_Product.minimumStock).greaterThan(100);
+_Product.price.dividedBy(new BigDecimal("2")).greaterThan(BigDecimal.TEN);
+_Product.stock.negated().lessThan(0);
+
+// CONCAT: append and prepend
+_Product.name.append(" Pro").equalTo("Keyboard Pro");
+_Product.category.prepend("cat-").equalTo("cat-audio");
+
+// expirationDate < current date
+_Product.expirationDate.lessThan(TemporalExpression.localDate());
+
+// LIKE with an escape character: names starting with "100%"
+_Product.name.like("100!%%", '%', '_', '!');
+```
+
+Operands of an arithmetic method must have the attribute's Java type: `price` is a `BigDecimal`, so it is multiplied by a `BigDecimal` or another `BigDecimal` expression, and `stock` and `minimumStock` are both `Integer`. Combining attributes of different numeric types needs a numeric cast (`asBigDecimal()` and the like), which Eclipse JNoSQL does not support. Result types follow the operands: `abs()`, `plus` and `minus` keep the type of the attribute. Use the `TemporalExpression` factories `localDate()`, `localDateTime()` and `localTime()` for the current date and time. The expressions are not translated from JCQL text: each one is a method of the Jakarta Data expression API.
+
+### Restrictions with special parameters {#restrictions-with-special-parameters}
+
+A restriction combines with sorting and offset pagination in one method. The caller supplies all three. See [Special Parameters](#combining-special-parameters) and [Offset pagination](#offset-pagination):
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    Page<Product> search(Restriction<Product> restriction, PageRequest pageRequest, Order<Product> order);
+}
+```
+
+```java
+Page<Product> page = repository.search(
+        Restrict.all(_Product.category.equalTo("peripherals"), _Product.stock.greaterThan(0)),
+        PageRequest.ofPage(1, 20, false),
+        Order.by(_Product.price.asc(), _Product.id.asc()));
+```
+
+With cursor pagination the method declares its ordering and returns a `CursoredPage`. See [Cursor pagination](#cursor-pagination), including its note about the `org.eclipse.jnosql.pagination.cursor` property:
+
+```java
+@Find
+@OrderBy(_Product.PRICE)
+@OrderBy(_Product.ID)
+CursoredPage<Product> searchCursor(Restriction<Product> restriction, PageRequest pageRequest);
+```
+
+```java
+CursoredPage<Product> page = repository.searchCursor(
+        _Product.stock.greaterThan(0), PageRequest.ofSize(20));
+if (page.hasNext()) {
+    page = repository.searchCursor(_Product.stock.greaterThan(0), page.nextPageRequest());
+}
+```
+
+Use the same restriction for every page of a cursor sequence.
+
+### Database capabilities and limitations {#restriction-limitations}
+
+Restriction expressions run through the query capabilities of Eclipse JNoSQL. An expression that does not depend on stored attributes, such as `"abc".upper()`, is evaluated by JNoSQL. An expression that does, such as `UPPER(name)`, needs native support from the database. A database without that operation rejects the restriction with `UnsupportedOperationException`. Check the [Jakarta Query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) for the operations each database supports.
+
+Further restrictions that matter to applications:
+
+* Numeric casts (`asLong()`, `asDouble()`, `asBigInteger()`, `asBigDecimal()`) are not supported.
+* A temporal expression can be compared with an attribute, as in the example above, but it cannot be used as the argument of a function.
+* A `LIKE` pattern must be a value that does not depend on stored attributes, and wildcard handling depends on the database.
+* The left side of a comparison must be a stored attribute or a native function. A condition made only of independent values, or an `IN` test on an independent value, is rejected.
+* Nested attribute paths work only where the entity mapping and the database support them.
+
+### Restrictions and Jakarta Query {#restrictions-and-query}
+
+The typed API and the declarative query language express the same conditions. Choose whichever suits the code. Both repositories below return the products whose stock is below the minimum; the second pair uses a nested arithmetic expression:
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    @Find
+    List<Product> matching(Restriction<Product> restriction);
+
+    @Query("WHERE stock < minimumStock")
+    List<Product> belowMinimum();
+
+    @Query("WHERE ABS(stock - minimumStock) > 10")
+    List<Product> farFromMinimum();
+}
+```
+
+```java
+repository.matching(_Product.stock.lessThan(_Product.minimumStock));                       // = belowMinimum()
+repository.matching(_Product.stock.minus(_Product.minimumStock).abs().greaterThan(10));   // = farFromMinimum()
+```
+
+See [Jakarta Query](/docs/jakarta-query.html) for the language.
 
 ## Repository Specializations {#repository-specializations}
 
 <span class="jd-badge">JNoSQL Extension</span>
 
-Eclipse JNoSQL extends Jakarta Data with repository capabilities specific to some database models, such as vector similarity search and time series operations. See the [Vector](/docs/vector.html) and [Time Series](/docs/time-series.html) guides.
+Jakarta Data defines standard repository abstractions. Eclipse JNoSQL also offers specialized repositories that expose capabilities of particular databases while keeping the repository-oriented programming model, so applications are not limited to the lowest common denominator. A specialization is an interface you extend instead of `BasicRepository`. Using it ties the repository to that capability, and often to that database.
+
+### Reference {#specialization-reference}
+
+These interfaces are present in the Eclipse JNoSQL sources. `NoSQLRepository` is in the core mapping module, and the others are in the [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases) modules (group `org.eclipse.jnosql.databases`).
+
+| Repository interface | Database or model | Additional capabilities | Module |
+| --- | --- | --- | --- |
+| `org.eclipse.jnosql.mapping.NoSQLRepository` | All NoSQL models | `deleteAll`, `countBy`, `existsById`, `findByIdIn`, `deleteByIdIn` on top of `BasicRepository` and `CrudRepository` | `jnosql-mapping-api-core` |
+| `org.eclipse.jnosql.databases.couchbase.mapping.CouchbaseRepository` | Couchbase (Document) | Native queries with `@N1QL` | `jnosql-couchbase` |
+| `org.eclipse.jnosql.databases.arangodb.mapping.ArangoDBRepository` | ArangoDB (Document) | Native queries with `@AQL` | `jnosql-arangodb` |
+| `org.eclipse.jnosql.databases.dynamodb.mapping.DynamoDBRepository` | DynamoDB | Native queries with `@PartiQL` | `jnosql-dynamodb` |
+| `org.eclipse.jnosql.databases.oracle.mapping.OracleNoSQLRepository` | Oracle NoSQL (Document) | Native queries with `@SQL` | `jnosql-oracle-nosql` |
+| `org.eclipse.jnosql.databases.orientdb.mapping.OrientDBCrudRepository` | OrientDB (Document) | Native queries with `@SQL` | `jnosql-orientdb` |
+| `org.eclipse.jnosql.databases.solr.mapping.SolrRepository` | Solr (Search engine) | Native queries with `@Solr` | `jnosql-solr` |
+| `org.eclipse.jnosql.databases.cassandra.mapping.CassandraRepository` | Cassandra (Wide-Column) | Native queries with `@CQL` | `jnosql-cassandra` |
+| `org.eclipse.jnosql.databases.scylladb.mapping.ScyllaDBRepository` | ScyllaDB (Wide-Column) | Native queries with `@CQL` | `jnosql-scylladb` |
+| `org.eclipse.jnosql.databases.neo4j.mapping.Neo4JRepository` | Neo4j (Graph) | Native queries with `@Cypher` | `jnosql-neo4j` |
+| `org.eclipse.jnosql.databases.tinkerpop.mapping.TinkerPopRepository` | Apache TinkerPop (Graph) | Native queries with `@Gremlin` | `jnosql-tinkerpop` |
+
+Each provider-specific interface adds no methods of its own: it enables the provider's native query annotation on its repository methods. There is no specialized repository for Key-Value, generic Wide-Column, generic Document, Time Series or Vector databases. Their extra operations belong to templates: see [Capabilities by database model](#capabilities-by-model).
+
+### NoSQLRepository {#nosqlrepository}
+
+`NoSQLRepository<T, K>` extends `BasicRepository` and `CrudRepository` with operations that are common to NoSQL databases. Key-Value and Wide-Column databases that cannot delete everything or count throw `UnsupportedOperationException` from `deleteAll()` and `countBy()`:
+
+```java
+import org.eclipse.jnosql.mapping.NoSQLRepository;
+
+@Repository
+public interface ProductRepository extends NoSQLRepository<Product, String> {
+}
+```
+
+```java
+boolean exists = products.existsById("P-100");
+Stream<Product> some = products.findByIdIn(List.of("P-100", "P-200"));
+products.deleteByIdIn(List.of("P-100", "P-200"));
+long count = products.countBy();
+products.deleteAll();
+```
+
+### Native query repositories {#native-query-repositories}
+
+Provider specializations run a query written in the database's own language, with named or positional parameters bound by `@Param`. The annotations are in the provider's `mapping` package, as in the reference table. Use the parameter syntax of the query language and of the provider, which differs between them. These examples follow the driver sources and tests:
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+
+@Repository
+public interface CouchbaseProducts extends CouchbaseRepository<Product, String> {
+
+    @N1QL("select * from Product where category = $category")
+    List<Product> inCategory(@Param("category") String category);
+}
+
+@Repository
+public interface ArangoProducts extends ArangoDBRepository<Product, String> {
+
+    @AQL("FOR p IN Product FILTER p.category == @category RETURN p")
+    List<Product> inCategory(@Param("category") String category);
+}
+
+@Repository
+public interface DynamoProducts extends DynamoDBRepository<Product, String> {
+
+    @PartiQL("select * from Product where category = ?")
+    List<Product> inCategory(@Param("") String category);
+}
+
+@Repository
+public interface OracleProducts extends OracleNoSQLRepository<Product, String> {
+
+    @SQL("select * from Product where category = ?")
+    List<Product> inCategory(@Param("") String category);
+}
+
+@Repository
+public interface OrientProducts extends OrientDBCrudRepository<Product, String> {
+
+    @SQL("select * from Product where category = :category")
+    List<Product> inCategory(@Param("category") String category);
+}
+```
+
+`SolrRepository` uses its own `org.eclipse.jnosql.databases.solr.mapping.Param` annotation instead of the Jakarta Data one:
+
+```java
+import org.eclipse.jnosql.databases.solr.mapping.Param;
+import org.eclipse.jnosql.databases.solr.mapping.Solr;
+
+@Repository
+public interface SolrProducts extends SolrRepository<Product, String> {
+
+    @Solr("category:@category AND _entity:Product")
+    List<Product> inCategory(@Param("category") String category);
+}
+```
+
+Wide-Column repositories use CQL with the `BankTransaction` entity of the [Wide-Column](/docs/column.html) guide. Each provider has its own `@CQL` annotation, in `org.eclipse.jnosql.databases.cassandra.mapping` and `org.eclipse.jnosql.databases.scylladb.mapping`; the same applies to `@SQL` for Oracle NoSQL and OrientDB:
+
+```java
+@Repository
+public interface TransactionsByAccount extends CassandraRepository<BankTransaction, String> {
+
+    @CQL("select * from bank_transaction where account_id = :accountId")
+    List<BankTransaction> ofAccount(@Param("accountId") String accountId);
+}
+
+@Repository
+public interface ScyllaTransactions extends ScyllaDBRepository<BankTransaction, String> {
+
+    @CQL("select * from bank_transaction where account_id = :accountId")
+    List<BankTransaction> ofAccount(@Param("accountId") String accountId);
+}
+```
+
+Graph repositories use the native graph languages, with a small `Person` entity:
+
+```java
+@Repository
+public interface Contacts extends Neo4JRepository<Person, String> {
+
+    @Cypher("MATCH (p:Person) WHERE p.name = $name RETURN p")
+    List<Person> named(@Param("name") String name);
+}
+
+@Repository
+public interface People extends TinkerPopRepository<Person, String> {
+
+    @Gremlin("g.V().hasLabel('Person').has('name', @name)")
+    List<Person> named(@Param("name") String name);
+}
+```
+
+The caller invokes these methods like any other repository method:
+
+```java
+List<Product> peripherals = couchbaseProducts.inCategory("peripherals");
+List<BankTransaction> transactions = transactionsByAccount.ofAccount("account-123");
+List<Person> matches = contacts.named("Ada");
+```
+
+Add the provider module and select the database as described in each guide: [Document](/docs/document.html) (Couchbase, ArangoDB, DynamoDB, Oracle NoSQL, OrientDB, Solr), [Wide-Column](/docs/column.html) (Cassandra, ScyllaDB) and [Graph](/docs/graph.html) (Neo4j, TinkerPop). For example, for Cassandra:
+
+```xml
+<dependency>
+    <groupId>org.eclipse.jnosql.databases</groupId>
+    <artifactId>jnosql-cassandra</artifactId>
+    <version>{{ site.jnosql_databases_version }}</version>
+</dependency>
+```
+
+Native queries are specific to a provider and are not portable. Which constructs a query accepts is a matter for that database; the DynamoDB driver, for example, supports only a subset of PartiQL.
+
+## Capabilities by Database Model {#capabilities-by-model}
+
+A standardized repository API does not mean every database offers the same capabilities. The repository interface stays the same, but whether a method succeeds, and how efficiently, depends on the database model and provider. Jakarta Data query capabilities depend on the underlying database, and the [Jakarta Query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) in JNoSQL Databases lists what each database supports. It also applies to the equivalent [Restriction expressions](#advanced-expressions). This page does not repeat its tables.
+
+### Key-Value {#capabilities-key-value}
+
+Key-Value databases are built around identifier-based persistence and efficient retrieval by key. Pure key-value drivers generally cannot filter by arbitrary attributes, so derived queries on other attributes are generally unavailable. Use `save`, `findById` and `deleteById`:
+
+```java
+@Repository
+public interface UserSessionRepository extends BasicRepository<UserSession, String> {
+}
+```
+
+```java
+repository.save(new UserSession("s-1", "alice", Instant.now()));
+Optional<UserSession> session = repository.findById("s-1");
+```
+
+See the [Key-Value](/docs/key-value.html) guide.
+
+### Wide-Column {#capabilities-wide-column}
+
+Wide-Column data is modeled around queries. A table is organized by a partition key and optional clustering columns, and a query that does not follow that design may be rejected or inefficient. Filtering on other columns may require a secondary index or another provider-specific indexing mechanism, and the databases differ in their indexing models. Sorting, range predicates and aggregation are restricted, too.
+
+With the `BankTransaction` mapping of the Wide-Column guide, a lookup by account relies on the index created in that guide. In a table whose partition key is `account_id`, the same method is a partition lookup:
+
+```java
+@Repository
+public interface BankTransactionRepository extends BasicRepository<BankTransaction, String> {
+
+    List<BankTransaction> findByAccountId(String accountId);
+}
+```
+
+For a native alternative, see `CassandraRepository` in [Native query repositories](#native-query-repositories). See the [Wide-Column](/docs/column.html) guide.
+
+### Document {#capabilities-document}
+
+Document databases usually filter by several attributes, query nested documents where the provider supports them, and offer the richest expression capabilities, which still vary by database. Indexes on the filtered and sorted attributes matter for performance:
+
+```java
+@Repository
+public interface ProductRepository extends BasicRepository<Product, String> {
+
+    List<Product> findByCategoryAndPriceLessThan(String category, BigDecimal price);
+}
+```
+
+```java
+List<Product> products = repository.findByCategoryAndPriceLessThan("peripherals", new BigDecimal("100"));
+```
+
+See the [Document](/docs/document.html) guide.
+
+### Graph {#capabilities-graph}
+
+Graph databases store entities as vertices and relationships as edges. A repository filters entities by property and persists them, while traversing relationships needs the graph API and, for some providers, native languages such as Cypher or Gremlin. Providers differ in what they offer: see `Neo4JRepository` and `TinkerPopRepository` in [Native query repositories](#native-query-repositories). Ordinary Jakarta Data queries are not graph traversals.
+
+```java
+@Repository
+public interface CustomerRepository extends BasicRepository<Customer, String> {
+}
+```
+
+```java
+repository.save(new Customer("c-1", "Ada"));
+Optional<Customer> customer = repository.findById("c-1");
+```
+
+See the [Graph](/docs/graph.html) guide.
+
+### Time Series {#capabilities-time-series}
+
+Time Series data is modeled around the timestamp, which Eclipse JNoSQL expects as the `@Id`. A repository saves and finds observations and supports derived queries such as `findBySensor`. The temporal operations (`since`, `until`, `last`, `latest` and `earliest`) are part of `TimeSeriesTemplate`, not of the repository. Ingestion, ordering and the treatment of updates and deletes depend on the provider; many time-series stores are append-oriented.
+
+```java
+@Repository
+public interface SensorReadingRepository extends BasicRepository<SensorReading, Instant> {
+
+    List<SensorReading> findBySensor(String sensor);
+}
+```
+
+```java
+List<SensorReading> readings = repository.findBySensor("sensor-1");
+
+List<SensorReading> lastDay = template.select(SensorReading.class)
+        .where("sensor").eq("sensor-1")
+        .last(Duration.ofHours(24))
+        .result();
+```
+
+See the [Time Series](/docs/time-series.html) guide.
+
+### Vector {#capabilities-vector}
+
+Vector databases store vector representations (embeddings) and retrieve entities by similarity. Metadata filtering and the search options are provider-specific. A repository persists and retrieves vector entities like any other, but similarity search is not a derived query: there is no repository method name that expresses it, and it uses `VectorTemplate`:
+
+```java
+@Repository
+public interface ArticleRepository extends BasicRepository<Article, String> {
+}
+```
+
+```java
+List<Article> similar = template.search(Article.class)
+        .vector(queryVector)
+        .where("author").eq("Example Author")
+        .limit(Limit.of(10))
+        .result();
+```
+
+See the [Vector](/docs/vector.html) guide.
 
 ## References {#references}
 
-* [Jakarta Data specification](https://github.com/jakartaee/data)
-* [Jakarta NoSQL](/docs/jakarta-nosql.html), including the [Template API](/docs/jakarta-nosql.html#the-template-api) as an alternative to repositories
-* [Jakarta Query](/docs/jakarta-query.html)
-* [Mapping Annotations](/docs/annotations.html)
-* [Minimum Requirements](/docs/minimum.html) and [Supported Databases](/docs/supported_dbs.html)
+* [Jakarta Data specification](https://jakarta.ee/specifications/data/1.1/)
+* [Jakarta Data API documentation](https://jakarta.ee/specifications/data/1.1/api/apidocs/)
+* [Jakarta Data source repository](https://github.com/jakartaee/data)
+* [Eclipse JNoSQL](https://github.com/eclipse-jnosql/jnosql)
+* [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases)
+* [JNoSQL static metamodel](https://github.com/eclipse-jnosql/jnosql-extensions#jnosql-static-metamodel)
+* [Jakarta Query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc)
