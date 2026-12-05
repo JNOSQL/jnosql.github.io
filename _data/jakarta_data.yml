@@ -1,0 +1,77 @@
+# Content for the Jakarta Data page cards and capability panel.
+steps:
+  - title: Map your entity
+    text: Create a Java class using persistence annotations.
+    icon: code
+    anchor: step-1-map-your-entity
+  - title: Create a repository
+    text: Declare a repository interface with @Repository.
+    icon: jakarta-data
+    anchor: step-2-create-a-repository
+  - title: Inject and use
+    text: Inject the repository and start persisting entities.
+    icon: plug
+    anchor: step-3-inject-and-use
+
+features:
+  - title: Repositories
+    text: Standard and custom repository interfaces (e.g., BasicRepository, CrudRepository).
+    icon: jakarta-data
+    anchor: repositories
+  - title: Repository Annotations
+    text: "@Find, @Insert, @Update, @Delete, @Save and @First: persistence operations and query modifiers."
+    icon: at-sign
+    anchor: repository-annotations
+  - title: Query Methods
+    text: Derived queries and explicit queries with @Query (JDQL).
+    icon: search
+    anchor: query-methods
+  - title: Pagination
+    text: Offset and cursor-based pagination for efficient and scalable queries.
+    icon: arrows-horizontal
+    anchor: pagination
+  - title: Special Parameters
+    text: Dynamic control with Limit, Sort, Order and PageRequest.
+    icon: sliders
+    anchor: special-parameters
+  - title: Constraints
+    text: Type-safe constraints such as AtLeast, AtMost, Between, Like and more.
+    icon: filter
+    anchor: constraints
+    badge: Since Jakarta Data 1.1
+  - title: Restrictions
+    text: Build dynamic, type-safe predicates using the metamodel.
+    icon: list-filter
+    anchor: restrictions
+    badge: Since Jakarta Data 1.1
+  - title: Repository Specializations
+    text: JNoSQL extensions with database-specific capabilities (e.g., vector and time series).
+    icon: database-bolt
+    anchor: repository-specializations
+    badge: JNoSQL Extension
+
+capabilities:
+  - title: Key-Value
+    icon: key
+    url: /docs/key-value.html
+    text: Primarily identifier-based operations. Arbitrary attribute queries are generally unavailable.
+  - title: Wide-Column
+    icon: columns
+    url: /docs/column.html
+    text: Queries depend on partition keys, clustering columns and available secondary indexes.
+  - title: Document
+    icon: file
+    url: /docs/document.html
+    text: Rich attribute filtering, nested documents and database-specific indexing.
+  - title: Graph
+    icon: graph
+    url: /docs/graph.html
+    text: Property-based queries alongside specialized graph traversal capabilities.
+  - title: Time Series
+    icon: chart
+    url: /docs/time-series.html
+    text: Time-oriented queries, temporal filtering and specialized operations (e.g., latest, since, until).
+  - title: Vector
+    icon: vector
+    url: /docs/vector.html
+    text: Similarity search, vector representations and metadata filtering.
