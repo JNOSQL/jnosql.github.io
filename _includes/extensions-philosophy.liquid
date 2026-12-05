@@ -1,0 +1,14 @@
+{%- assign philosophy = site.data.extensions.philosophy -%}
+<section class="home-section home-philosophy" aria-labelledby="ext-philosophy-title">
+  <h2 class="home-section-title" id="ext-philosophy-title">{{ philosophy.title }}</h2>
+  <ul class="home-cards home-cards-3">
+    {%- for item in philosophy.items %}
+    <li class="home-card">
+      <span class="home-card-icon">{%- include icon.liquid name=item.icon -%}</span>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.text }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="home-statement">{{ philosophy.statement }}</p>
+</section>
