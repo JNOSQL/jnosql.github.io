@@ -1,0 +1,59 @@
+{%- assign s = site.data.extensions.rest -%}
+{%- assign q = s.query -%}
+<section class="home-section ext-showcase ext-rest" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
+  <h2 class="home-section-title" id="{{ s.id }}-title"><span class="ext-title-icon">{% include icon.liquid name=s.icon %}</span>{{ s.title }}</h2>
+  <p class="ext-sub">{{ s.subtitle }}</p>
+  <p class="home-section-intro">{{ s.text }}</p>
+  <div class="ext-arch" role="group" aria-label="A Jakarta Data repository is turned into Jakarta REST resources at compile time">
+    <div class="ext-level"><span class="ext-step-icon">{% include icon.liquid name=s.source.icon %}</span><span><strong>{{ s.source.title }}</strong><small>{{ s.source.text }}</small></span></div>
+    <div class="ext-vline" aria-hidden="true"></div>
+    <div class="ext-level ext-level-data"><span class="ext-step-icon">{% include icon.liquid name=s.generation.icon %}</span><span><strong>{{ s.generation.title }}</strong><small>{{ s.generation.text }}</small></span></div>
+    <div class="ext-vline" aria-hidden="true"></div>
+    <ul class="ext-tech">
+      {%- for t in s.tech %}
+      <li><span class="ext-step-icon">{% include icon.liquid name=t.icon %}</span><strong>{{ t.title }}</strong><small>{{ t.text }}</small>{% if t.optional %}<em>Optional</em>{% endif %}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+  <h3 class="ext-block-title">{{ s.http_title }}</h3>
+  <ul class="ext-endpoints">
+    {%- for e in s.endpoints %}
+    <li><span class="ext-method ext-method-{{ e.method | downcase }}">{{ e.method }}</span><code>{{ e.path }}</code><span class="ext-endpoint-text">{{ e.text }}</span></li>
+    {%- endfor %}
+  </ul>
+  <p class="ext-note">{{ s.http_note }}</p>
+  <div class="ext-query" aria-labelledby="ext-query-title">
+    <h3 class="ext-block-title" id="ext-query-title"><span class="ext-method ext-method-query" aria-hidden="true">QUERY</span>{{ q.title }}</h3>
+    <p class="ext-sub">{{ q.subtitle }}</p>
+    <p class="home-section-intro">{{ q.text }}</p>
+    <div class="ext-query-scenario">
+      <div class="ext-query-request">
+        <p class="ext-query-line"><span class="ext-method ext-method-query">QUERY</span><code>{{ q.request }}</code></p>
+        <ul class="ext-conditions">
+          {%- for c in q.conditions %}
+          <li>{% include icon.liquid name="filter" %}<span>{{ c }}</span></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      <ol class="ext-qflow">
+        {%- for f in q.flow %}
+        <li class="ext-step{% if f.purple %} ext-step-query{% endif %}">
+          <span class="ext-step-icon">{% include icon.liquid name=f.icon %}</span>
+          <span><strong>{{ f.title }}</strong><small>{{ f.text }}</small></span>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+    <p class="ext-note">{{ q.note }}</p>
+  </div>
+  <h3 class="ext-block-title">{{ s.benefits_title }}</h3>
+  <ul class="ext-benefits ext-benefits-6">
+    {%- for b in s.benefits %}
+    <li><span class="ext-step-icon">{% include icon.liquid name=b.icon %}</span><strong>{{ b.title }}</strong><small>{{ b.text }}</small></li>
+    {%- endfor %}
+  </ul>
+  <p class="home-statement">{{ s.statement }}</p>
+  <div class="home-actions">
+    <a class="btn home-btn home-btn-primary" href="{{ s.primary.href }}" target="_blank" rel="noopener noreferrer"><span>{{ s.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+  </div>
+</section>
