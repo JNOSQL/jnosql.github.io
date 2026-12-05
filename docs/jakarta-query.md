@@ -50,7 +50,21 @@ The Fluent API of the `Template` is a Java API for query construction and is sep
 
 ## Using the Same Query in Both APIs {#using-the-same-query}
 
-Both snippets in [One Query, Two APIs](#one-query-two-apis) assume a `Product` entity with a `price` attribute and omit imports. Parameters are bound by name: `@Param` in a Jakarta Data repository, and `bind("max", max)` on a Jakarta NoSQL query. `typedQuery` is used so that `result()` returns a `List<Product>` without an unchecked conversion.
+Both snippets in [One Query, Two APIs](#one-query-two-apis) assume a `Product` entity with a `price` attribute and omit imports. Parameters are bound by name: `@Param` in a Jakarta Data repository, and `bind("max", max)` on a Jakarta NoSQL query. `typedQuery` is used so that `result()` returns a `List<Product>` without an unchecked conversion. The Java API reference is in the [Jakarta Data API documentation](https://jakarta.ee/specifications/data/1.1/api/apidocs/) and the [Jakarta NoSQL API documentation](https://jakarta.ee/specifications/nosql/1.1/apidocs/).
+
+## Portability Across APIs and Databases {#portability}
+
+Portability has three dimensions, and a common query language guarantees only the first.
+
+| Dimension | Meaning |
+| --- | --- |
+| Language portability | Consistent query syntax and semantics |
+| API portability | Query execution through Jakarta Data or Jakarta NoSQL |
+| Execution capabilities | Operations supported by the underlying database |
+
+A common language does not require every database technology to expose identical execution capabilities. Jakarta Query states that, for a non-relational database, support for conditional expressions, logical operators and arithmetic operators may differ from the language definition, and that a store which only looks up by key may support only an equality on the identifier. The Jakarta NoSQL specification states that a provider may reject operations the database cannot execute with an `UnsupportedOperationException`, and that scalar and time-based functions are generally evaluated by the database, so their behavior is not guaranteed.
+
+Eclipse JNoSQL implements Jakarta Query while respecting these database-specific limitations. It does not claim that every JCQL feature runs on every database. The [Query Portability &amp; Limitations](#query-portability) panel summarizes typical limitations per database model, and [Database Compatibility](#database-compatibility) points to the per-provider reference.
 
 ## Example Domain {#example-domain}
 
@@ -769,17 +783,28 @@ A `SET` clause can hold several comma-separated assignments. The order in which 
 
 ## Database Compatibility {#database-compatibility}
 
-Query execution respects the capabilities of the underlying database. A Key-Value database primarily supports identifier-based access, while Document and Wide-Column databases offer richer filtering with provider-specific limits, and Graph, Time Series, and Vector databases have their own model-specific operations. See the guides for each model: [Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html), and [Vector](/docs/vector.html).
+Query execution respects the capabilities of the underlying database. Before relying on a feature, check that the selected provider supports it, especially for:
 
-The [query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) lists, per provider, which functions, expressions and operations are supported (✅), supported with restrictions (⚠️) or unsupported (❌). Unsupported native expressions throw `UnsupportedOperationException`.
+* Conditional queries, sorting and projections.
+* Standard functions.
+* Attribute-to-attribute comparisons and arithmetic expressions.
+* String concatenation and `LIKE` with `ESCAPE`.
+* Calculated updates and conditional mutations (`UPDATE` and `DELETE` with a `WHERE` clause).
 
-## Language Reference {#language-reference}
+Functions applied only to literals or parameters, such as `UPPER(:name)`, are evaluated by Eclipse JNoSQL, while functions applied to stored attributes, such as `UPPER(name)`, need native database support. See [Database-independent and database-dependent functions](#function-evaluation). An operation that the database cannot execute is rejected, typically with an `UnsupportedOperationException`, and is not retried by loading and filtering entities in Java.
 
-The detailed language reference will be expanded in the sections above. Until then, the specification is the authoritative source: [jakartaee/query](https://github.com/jakartaee/query).
+The [Database Compatibility Reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) in JNoSQL Databases is the authoritative per-provider source. Its legend defines five states: supported (✅), supported with restrictions (⚠️), unsupported (❌), not applicable (—) and not verified (?). A ❌ for an operation such as `DELETE` refers to the native expression form, not to ordinary CRUD. For the typical limitations of each database model, see the panel at the top of the page.
+
+### Availability {#availability}
+
+Jakarta Query 1.0, Jakarta Data 1.1 and Jakarta NoSQL 1.1 are still under development: Jakarta Data and Jakarta NoSQL 1.1 are published as milestones (`1.1.0-M4`) and no Jakarta Query API artifact has been released. The JCQL features on this page were checked against the Eclipse JNoSQL development branch. The classes behind temporal expressions and native function handling are not present in Eclipse JNoSQL `1.2.0`, `1.2.0-M2` or `2.0.0-M1`, so use a build from the development branch to try them. See the [version note](/docs/jakarta-nosql.html#query-api) in the Jakarta NoSQL guide.
 
 ## References {#references}
 
-* [Jakarta Query specification and source](https://github.com/jakartaee/query)
-* [Jakarta Data](/docs/jakarta-data.html)
-* [Jakarta NoSQL](/docs/jakarta-nosql.html)
+* [Jakarta Query specification](https://jakarta.ee/specifications/query/)
+* [Jakarta Query source repository](https://github.com/jakartaee/query)
+* [Jakarta Data specification](https://jakarta.ee/specifications/data/) and [guide](/docs/jakarta-data.html)
+* [Jakarta NoSQL specification](https://jakarta.ee/specifications/nosql/) and [guide](/docs/jakarta-nosql.html)
+* [Eclipse JNoSQL](https://github.com/eclipse-jnosql/jnosql)
+* [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases)
 * [Jakarta Query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc)
