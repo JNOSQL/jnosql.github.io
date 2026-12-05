@@ -753,50 +753,280 @@ List<ProductSummary> affordable = template
 
 For repository methods that return projections, see [Jakarta Data](/docs/jakarta-data.html#query-modifier-annotations).
 
+## Template Specialization {#template-specialization}
+
+Start with the standard `Template`, which gives every database the same programming model, and specialize only when the application needs more. The overview shows three levels:
+
+| Level | Purpose |
+| --- | --- |
+| Standard Template | Common Jakarta NoSQL persistence operations |
+| Database Model Templates | Operations specific to a NoSQL database model |
+| Provider-Specific Templates | Operations specific to an individual database provider |
+
+The levels describe increasing specialization. In the sources, each model template extends `Template` and each provider template extends the model template of its database, so a specialized template keeps the standard operations. Use the levels as a guide for choosing an API rather than as a required inheritance chain.
+
 ## Database Model Templates {#database-model-templates}
 
 <span class="jd-badge">JNoSQL Specialization</span>
 
-Eclipse JNoSQL provides specialized templates that expose model-specific capabilities without forcing every database model into one universal interface. Every template shares the common `Template` operations and adds the capabilities of its database model:
+Eclipse JNoSQL provides a template for each database model. They are Eclipse JNoSQL interfaces, not Jakarta NoSQL specifications:
 
-| Template | Model |
-|---|---|
-| `KeyValueTemplate` | [Key-Value](/docs/key-value.html) |
-| `DocumentTemplate` | [Document](/docs/document.html) |
-| `ColumnTemplate` | [Wide-Column](/docs/column.html) |
-| `GraphTemplate` | [Graph](/docs/graph.html) |
-| `TimeSeriesTemplate` | [Time Series](/docs/time-series.html) |
-| `VectorTemplate` | [Vector](/docs/vector.html) |
+| Model | Template | Main capabilities | Guide |
+| --- | --- | --- | --- |
+| Key-Value | `KeyValueTemplate` | Store and read by key, with optional expiration | [Key-Value](/docs/key-value.html) |
+| Wide-Column | `ColumnTemplate` | Entry point for column databases, with the shared semi-structured operations | [Wide-Column](/docs/column.html) |
+| Document | `DocumentTemplate` | Entry point for document databases, with the shared semi-structured operations | [Document](/docs/document.html) |
+| Graph | `GraphTemplate` | Edges between vertices, with labels and properties | [Graph](/docs/graph.html) |
+| Time Series | `TimeSeriesTemplate` | Temporal operations: `latest`, `earliest`, `since`, `until`, `last` | [Time Series](/docs/time-series.html) |
+| Vector | `VectorTemplate` | Similarity search with a query vector | [Vector](/docs/vector.html) |
 
-Inject the specialized template where those capabilities are needed, for example `@Inject VectorTemplate template;`. The levels shown in the overview describe increasing specialization, not a strict interface hierarchy.
+Wide-Column, Document, Graph, Time Series and Vector templates share a common base, `SemiStructuredTemplate`, which adds operations such as `count(Class)`, `findAll(Class)` and `deleteAll(Class)` to the standard `Template`. `ColumnTemplate` and `DocumentTemplate` declare no methods of their own: they select the database model to inject. `KeyValueTemplate` extends `Template` directly.
+
+The examples below use a different entity where the model calls for it, and omit the imports of the entity types.
+
+### Key-Value {#key-value-template}
+
+`KeyValueTemplate` reads and writes entities by key and, where the database supports it, expires them:
+
+```java
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.mapping.keyvalue.KeyValueTemplate;
+
+@Inject
+KeyValueTemplate template;
+
+template.put(product, Duration.ofMinutes(30));
+Optional<Product> found = template.get("keyboard-1", Product.class);
+```
+
+Pure key-value databases generally do not filter by arbitrary attributes: access is by key. See the [Key-Value guide](/docs/key-value.html).
+
+### Wide-Column {#column-template}
+
+`ColumnTemplate` is the entry point for column databases. Its fluent queries use the same API as the standard `Template`:
+
+```java
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.mapping.column.ColumnTemplate;
+
+@Inject
+ColumnTemplate template;
+
+// category is the partition key of the table
+List<Product> peripherals = template.select(Product.class)
+        .where("category").eq("peripherals")
+        .result();
+```
+
+Which queries work depends on the partitioning, clustering columns and indexes of the table. See the [Wide-Column guide](/docs/column.html).
+
+### Document {#document-template}
+
+`DocumentTemplate` is the entry point for document databases. It adds the shared semi-structured operations, such as counting and reading every entity of a type:
+
+```java
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.mapping.document.DocumentTemplate;
+
+@Inject
+DocumentTemplate template;
+
+long products = template.count(Product.class);
+
+try (Stream<Product> all = template.findAll(Product.class)) {
+    all.forEach(System.out::println);
+}
+```
+
+See the [Document guide](/docs/document.html) for nested documents and queries.
+
+### Graph {#graph-template}
+
+`GraphTemplate` adds edges, the relationships between entities. The example links two `Person` vertices:
+
+```java
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.mapping.graph.Edge;
+import org.eclipse.jnosql.mapping.graph.GraphTemplate;
+
+@Inject
+GraphTemplate template;
+
+Edge<Person, Person> knows = Edge.source(ada)
+        .label("KNOWS")
+        .target(grace)
+        .property("since", 2020)
+        .build();
+
+template.edge(knows);
+```
+
+The `Person` vertices are inserted with the standard `insert` first, as in the guide. See the [Graph guide](/docs/graph.html) for traversal and the provider-specific graph templates.
+
+### Time Series {#time-series-template}
+
+`TimeSeriesTemplate` adds temporal operations to the fluent query. They apply to the attribute annotated with `@Id`. This query returns the ten latest readings of one sensor in the last day:
+
+```java
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.mapping.timeseries.TimeSeriesTemplate;
+
+@Inject
+TimeSeriesTemplate template;
+
+List<SensorReading> readings = template.select(SensorReading.class)
+        .where("sensor").eq("sensor-1")
+        .last(Duration.ofHours(24))
+        .latest(10);
+```
+
+`since`, `until` and `earliest` work the same way. See the [Time Series guide](/docs/time-series.html) for the complete temporal API.
+
+### Vector {#vector-template}
+
+`VectorTemplate` searches by similarity to a query vector and returns the closest entities:
+
+```java
+import jakarta.data.Limit;
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.mapping.vector.DenseVector;
+import org.eclipse.jnosql.mapping.vector.Vector;
+import org.eclipse.jnosql.mapping.vector.VectorTemplate;
+
+@Inject
+VectorTemplate template;
+
+Vector queryVector = DenseVector.of(0.10F, 0.42F, 0.80F);
+
+List<Article> similar = template.search(Article.class)
+        .vector(queryVector)
+        .limit(Limit.of(5))
+        .result();
+```
+
+See the [Vector guide](/docs/vector.html) for dense, sparse and multi-vector representations, thresholds and metadata filters.
 
 ## Provider-Specific Templates {#provider-specific-templates}
 
 <span class="jd-badge">JNoSQL Specialization</span>
 
-Some database providers add a template of their own for native queries and vendor-specific capabilities. These interfaces are present in [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases), in the `mapping` package of each module (group `org.eclipse.jnosql.databases`):
+Some database drivers add a template of their own, which exposes native queries and database-specific operations. These are specialized APIs of individual Eclipse JNoSQL integrations, not Jakarta NoSQL specifications. Each one extends the model template of its database, so the standard `Template` operations remain available. The interfaces below are the public templates in [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases), in the `mapping` package of each module:
 
-| Database | Template | Extends |
-| --- | --- | --- |
-| ArangoDB | `ArangoDBTemplate` | `DocumentTemplate`, `GraphTemplate` |
-| Cassandra | `CassandraTemplate` | `ColumnTemplate` |
-| Couchbase | `CouchbaseTemplate` | `DocumentTemplate` |
-| DynamoDB | `DynamoDBTemplate` | `DocumentTemplate` |
-| Elasticsearch | `ElasticsearchTemplate` | `DocumentTemplate` |
-| Hazelcast | `HazelcastTemplate` | `KeyValueTemplate` |
-| MongoDB | `MongoDBTemplate` | `DocumentTemplate` |
-| Neo4j | `Neo4JTemplate` | `GraphTemplate` |
-| Oracle NoSQL | `OracleNoSQLTemplate` | `DocumentTemplate` |
-| OrientDB | `OrientDBTemplate` | `DocumentTemplate` |
-| ScyllaDB | `ScyllaDBTemplate` | `ColumnTemplate` |
-| Solr | `SolrTemplate` | `DocumentTemplate` |
-| Apache TinkerPop | `TinkerpopTemplate` | `GraphTemplate` |
+| Database | Template | Native capabilities | Driver |
+| --- | --- | --- | --- |
+| ArangoDB | `ArangoDBTemplate` | AQL queries, with an optional result type | [jnosql-arangodb](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-arangodb) |
+| Cassandra | `CassandraTemplate` | CQL queries and a consistency level per operation | [jnosql-cassandra](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-cassandra) |
+| Couchbase | `CouchbaseTemplate` | N1QL queries | [jnosql-couchbase](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-couchbase) |
+| DynamoDB | `DynamoDBTemplate` | PartiQL queries | [jnosql-dynamodb](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-dynamodb) |
+| Elasticsearch | `ElasticsearchTemplate` | Native search requests | [jnosql-elasticsearch](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-elasticsearch) |
+| Hazelcast | `HazelcastTemplate` | SQL queries and predicates | [jnosql-hazelcast](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-hazelcast) |
+| MongoDB | `MongoDBTemplate` | Native filters and aggregation pipelines | [jnosql-mongodb](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-mongodb) |
+| Neo4j | `Neo4JTemplate` | Cypher queries and relationship traversal | [jnosql-neo4j](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-neo4j) |
+| Oracle NoSQL | `OracleNoSQLTemplate` | SQL queries | [jnosql-oracle-nosql](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-oracle-nosql) |
+| OrientDB | `OrientDBTemplate` | SQL queries and live queries | [jnosql-orientdb](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-orientdb) |
+| ScyllaDB | `ScyllaDBTemplate` | CQL queries and a consistency level per operation | [jnosql-scylladb](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-scylladb) |
+| Solr | `SolrTemplate` | Solr queries | [jnosql-solr](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-solr) |
+| Apache TinkerPop | `TinkerpopTemplate` | Gremlin queries, edges and traversals | [jnosql-tinkerpop](https://github.com/eclipse-jnosql/jnosql-databases/tree/main/jnosql-tinkerpop) |
 
-A provider template is injected like any other template, and its operations are tied to that database. Not every provider has one; see [Supported Databases](/docs/supported_dbs.html). For native queries through repositories, see [Provider-Specific Repositories](/docs/jakarta-data.html#provider-specific-repositories).
+ArangoDB extends both `DocumentTemplate` and `GraphTemplate`; Cassandra and ScyllaDB extend `ColumnTemplate`; Hazelcast extends `KeyValueTemplate`; Neo4j and TinkerPop extend `GraphTemplate`; the others extend `DocumentTemplate`. Drivers that are not listed, including the other Key-Value, Time Series and Vector integrations, expose no template of their own: use the model template.
+
+### Representative examples {#provider-examples}
+
+The driver must be on the classpath, so add the dependency of your database. The artifact version is the Eclipse JNoSQL Databases version; MongoDB is shown as an example, and the other drivers use their own artifact id (see [Supported Databases](/docs/supported_dbs.html) and the driver links above):
+
+```xml
+<dependency>
+    <groupId>org.eclipse.jnosql.databases</groupId>
+    <artifactId>jnosql-mongodb</artifactId>
+    <version>{{ site.jnosql_databases_version }}</version>
+</dependency>
+```
+
+**MongoDB: native filters.** `MongoDBTemplate` accepts the BSON filters of the MongoDB driver and maps the results to entities:
+
+```java
+import com.mongodb.client.model.Filters;
+import jakarta.inject.Inject;
+import org.bson.conversions.Bson;
+import org.eclipse.jnosql.databases.mongodb.mapping.MongoDBTemplate;
+
+@Inject
+MongoDBTemplate template;
+
+Bson lowStock = Filters.and(Filters.eq("category", "peripherals"), Filters.lt("stock", 5));
+
+try (Stream<Product> products = template.select(Product.class, lowStock)) {
+    products.forEach(System.out::println);
+}
+```
+
+**Cassandra: CQL and consistency.** `CassandraTemplate` runs CQL and takes a consistency level for each write. CQL is native to Cassandra and distinct from Jakarta Query:
+
+```java
+import com.datastax.oss.driver.api.core.ConsistencyLevel;
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.databases.cassandra.mapping.CassandraTemplate;
+
+@Inject
+CassandraTemplate template;
+
+Stream<Product> products = template.cql(
+        "SELECT * FROM product WHERE category = :category",
+        Map.of("category", "peripherals"));
+
+template.save(product, ConsistencyLevel.QUORUM);
+```
+
+**Elasticsearch: native search requests.** `ElasticsearchTemplate` executes an Elasticsearch `SearchRequest` and maps the hits to entities:
+
+```java
+import co.elastic.clients.elasticsearch.core.SearchRequest;
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.databases.elasticsearch.mapping.ElasticsearchTemplate;
+
+@Inject
+ElasticsearchTemplate template;
+
+SearchRequest request = new SearchRequest.Builder()
+        .index("product")
+        .query(query -> query.match(match -> match.field("name").query("keyboard")))
+        .build();
+
+Stream<Product> products = template.search(request);
+```
+
+**Neo4j: Cypher.** `Neo4JTemplate` runs Cypher on top of the graph model:
+
+```java
+import jakarta.inject.Inject;
+import org.eclipse.jnosql.databases.neo4j.mapping.Neo4JTemplate;
+
+@Inject
+Neo4JTemplate template;
+
+Stream<Person> friends = template.cypher(
+        "MATCH (:Person {name: $name})-[:KNOWS]->(friend:Person) RETURN friend",
+        Map.of("name", "Ada"));
+```
+
+The other templates work the same way. Each driver's documentation describes its native operations, and the [Wide-Column](/docs/column.html), [Graph](/docs/graph.html) and [Key-Value](/docs/key-value.html) guides show more of them. For native queries through repositories, see [Provider-Specific Repositories](/docs/jakarta-data.html#provider-specific-repositories).
+
+## Portability and limitations {#portability-and-limitations}
+
+Each level trades portability for capability:
+
+* Standard Template operations provide a common programming model.
+* Database Model Templates add model-specific operations.
+* Provider-Specific Templates expose native database capabilities.
+* The more specialized the API, the harder it is to change database, so keep native code in a small part of the application.
+
+Operations that a database cannot execute may fail, for example with `UnsupportedOperationException`, so what a query can do depends on the database. See the [Jakarta Query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) in JNoSQL Databases, and [Database limitations](#database-abstraction) above.
 
 ## References {#references}
 
 * [Jakarta NoSQL specification](https://jakarta.ee/specifications/nosql/)
+* [Jakarta NoSQL API documentation](https://jakarta.ee/specifications/nosql/1.1/apidocs/)
 * [Jakarta NoSQL source repository](https://github.com/jakartaee/nosql)
 * [Eclipse JNoSQL](https://github.com/eclipse-jnosql/jnosql)
 * [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases)
+* [Jakarta Query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc)
