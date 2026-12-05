@@ -1,0 +1,38 @@
+{%- assign s = site.data.extensions.metamodel -%}
+<section class="home-section ext-showcase" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
+  <h2 class="home-section-title" id="{{ s.id }}-title"><span class="ext-title-icon">{% include icon.liquid name=s.icon %}</span>{{ s.title }}</h2>
+  <p class="ext-sub">{{ s.subtitle }}</p>
+  <p class="home-section-intro">{{ s.text }}</p>
+  <div class="ext-compare">
+    {%- for c in s.compare %}
+    <div class="ext-code ext-code-{{ c.kind }}">
+      <h3>{{ c.title }}</h3>
+      {%- capture fenced %}
+```java
+{{ c.code }}```
+      {%- endcapture %}
+      {{ fenced | markdownify }}
+      <p>{{ c.text }}</p>
+    </div>
+    {%- endfor %}
+  </div>
+  <h3 class="ext-block-title">{{ s.flow_title }}</h3>
+  <ol class="ext-gen">
+    {%- for step in s.flow %}
+    <li class="ext-step">
+      <span class="ext-step-icon">{% include icon.liquid name=step.icon %}</span>
+      <span><strong>{{ step.title }}</strong><small>{{ step.text }}</small></span>
+    </li>
+    {%- endfor %}
+  </ol>
+  <ul class="ext-benefits ext-benefits-3">
+    {%- for b in s.benefits %}
+    <li><span class="ext-step-icon">{% include icon.liquid name=b.icon %}</span><strong>{{ b.title }}</strong><small>{{ b.text }}</small></li>
+    {%- endfor %}
+  </ul>
+  <p class="home-statement">{{ s.statement }}</p>
+  <div class="home-actions">
+    <a class="btn home-btn home-btn-primary" href="{{ s.primary.href }}" target="_blank" rel="noopener noreferrer"><span>{{ s.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+    <a class="btn home-btn home-btn-secondary" href="{{ s.secondary.href | relative_url }}"><span>{{ s.secondary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+  </div>
+</section>
