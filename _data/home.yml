@@ -222,3 +222,8 @@ modern:
         WHERE stock < minimumStock
         ORDER BY price DESC
       lang: sql
+
+# The actions reuse the hero destinations (hero.actions).
+cta:
+  title: Your Next Java Application Starts Here.
+  text: Choose your database. Embrace open standards. Build something extraordinary.
