@@ -15,23 +15,28 @@ nav_icon: jakarta-data
 
 [Jakarta Data](https://github.com/jakartaee/data) standardizes repository-oriented persistence. You declare repository interfaces, and Eclipse JNoSQL provides their implementations, so common persistence code does not have to be written by hand. Which capabilities are available depends on the Jakarta Data and Eclipse JNoSQL versions you use and on the underlying database model and provider.
 
-## Get Started in Three Steps {#getting-started}
-
+<div class="jd-layout"><div class="jd-layout-grid"><div class="jd-overview">
+<h2 id="getting-started">Get Started in Three Steps</h2>
 {% include jakarta-data-steps.liquid %}
+<h2 id="key-features">Key Features</h2>
+<p>Explore the core Jakarta Data capabilities with Eclipse JNoSQL.</p>
+{% include jakarta-data-features.liquid %}
+</div>
+{% include jakarta-data-capabilities.liquid %}
+</div></div>
 
-The steps below use a `Product` entity. You need a configured JNoSQL database provider and a CDI environment; see the [Minimum Requirements](/docs/minimum.html) and the guide for your database model ([Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html), or [Vector](/docs/vector.html)) for the dependencies and configuration.
+## Quickstart {#quickstart}
+
+The steps below use a `Product` entity. You need a configured JNoSQL database provider and a CDI environment; see the [Minimum Requirements](/docs/minimum.html) and the guide for your database model ([Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html), or [Vector](/docs/vector.html)) for the dependencies and configuration. Snippets omit the `java.*` imports (`BigDecimal`, `LocalDate`, `List`, `Optional`) for readability.
 
 ### Step 1 — Map your entity {#step-1-map-your-entity}
 
-Entities are mapped with the Jakarta NoSQL annotations `@Entity`, `@Id`, and `@Column`:
+Entities are mapped with the Jakarta NoSQL annotations `@Entity`, `@Id`, and `@Column`. Constructors and getters are limited to what the examples use:
 
 ```java
 import jakarta.nosql.Column;
 import jakarta.nosql.Entity;
 import jakarta.nosql.Id;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
 
 @Entity
 public class Product {
@@ -71,33 +76,11 @@ public class Product {
         this.expirationDate = expirationDate;
     }
 
-    public String getId() {
-        return id;
-    }
-
     public String getName() {
         return name;
     }
 
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public int getStock() {
-        return stock;
-    }
-
-    public int getMinimumStock() {
-        return minimumStock;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    public LocalDate getExpirationDate() {
-        return expirationDate;
-    }
+    // other getters omitted for brevity
 }
 ```
 
@@ -111,10 +94,9 @@ Declare an interface annotated with `@Repository`. Extending `BasicRepository` p
 import jakarta.data.repository.BasicRepository;
 import jakarta.data.repository.Repository;
 
-import java.util.List;
-
 @Repository
-public interface ProductRepository extends BasicRepository<Product, String> {
+public interface ProductRepository
+        extends BasicRepository<Product, String> {
 
     List<Product> findByCategory(String category);
 }
@@ -129,11 +111,6 @@ Inject the repository into a CDI-managed class:
 ```java
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
 
 @ApplicationScoped
 public class ProductService {
@@ -155,15 +132,6 @@ public class ProductService {
 
 Support for queries beyond lookup by identifier depends on the capabilities of the database; see [Database Capabilities](#database-capabilities).
 
-## Key Features {#key-features}
-
-Explore the core Jakarta Data capabilities with Eclipse JNoSQL.
-
-<div class="jd-layout"><div class="jd-layout-grid">
-{% include jakarta-data-features.liquid %}
-{% include jakarta-data-capabilities.liquid %}
-</div></div>
-
 ## Repositories {#repositories}
 
 A Jakarta Data repository is an interface annotated with `@Repository`. Eclipse JNoSQL provides its implementation, which removes most of the persistence boilerplate. What the repository exposes depends on what it extends:
@@ -173,6 +141,7 @@ A Jakarta Data repository is an interface annotated with `@Repository`. Eclipse 
 | [BasicRepository](#basicrepository) | `extends BasicRepository<Product, String>` | You need to save, find, and delete entities. |
 | [CrudRepository](#crudrepository) | `extends CrudRepository<Product, String>` | You also need explicit insert and update operations. |
 | [Custom repository](#custom-repositories) | Extends nothing | You want to expose only the operations your domain needs. |
+| [NoSQLRepository](#nosqlrepository) <span class="jd-badge">JNoSQL Extension</span> | `extends NoSQLRepository<Product, String>` | You also need `existsById`, `findByIdIn`, `deleteByIdIn`, `countBy` or `deleteAll`. |
 
 Repositories are built on entities mapped with the Jakarta NoSQL annotations; see [Jakarta NoSQL](/docs/jakarta-nosql.html#object-mapping) and the [Mapping Annotations](/docs/annotations.html) reference. The examples reuse the `Product` entity from [Step 1](#step-1-map-your-entity). Which operations succeed also depends on the database model; see [Database Capabilities](#database-capabilities).
 
@@ -275,6 +244,41 @@ public interface ProductCatalog {
 ```
 
 `ProductCatalog` can register and look up products but has no delete or update operation, and it does not expose `findAll`. This keeps the persistence API aligned with the domain and prevents callers from performing operations the application does not intend to support.
+
+### NoSQLRepository {#nosqlrepository}
+
+<span class="jd-badge">JNoSQL Extension</span>
+
+`NoSQLRepository<T, K>` (`org.eclipse.jnosql.mapping.NoSQLRepository`, module `jnosql-mapping-api-core`) is a general-purpose JNoSQL repository. It extends `BasicRepository` and `CrudRepository` with operations that are common to NoSQL databases and works with any JNoSQL database.
+
+| Method | Purpose |
+| --- | --- |
+| `boolean existsById(K id)` | Check whether an entity exists |
+| `Stream<T> findByIdIn(Iterable<K> ids)` | Retrieve entities by multiple identifiers |
+| `void deleteByIdIn(Iterable<K> ids)` | Delete entities by multiple identifiers |
+| `long countBy()` | Count entities |
+| `void deleteAll()` | Delete all entities |
+
+Key-Value and Wide-Column databases that cannot count or delete everything throw `UnsupportedOperationException` from `countBy()` and `deleteAll()`.
+
+```java
+import org.eclipse.jnosql.mapping.NoSQLRepository;
+
+@Repository
+public interface ProductRepository
+        extends NoSQLRepository<Product, String> {
+}
+```
+
+```java
+boolean exists = products.existsById("P-100");
+Stream<Product> some = products.findByIdIn(List.of("P-100", "P-200"));
+products.deleteByIdIn(List.of("P-100", "P-200"));
+long count = products.countBy();
+products.deleteAll();
+```
+
+To run native queries of a specific database, see [Provider-Specific Repositories](#provider-specific-repositories).
 
 ## Repository Annotations {#repository-annotations}
 
@@ -1137,66 +1141,57 @@ repository.matching(_Product.stock.minus(_Product.minimumStock).abs().greaterTha
 
 See [Jakarta Query](/docs/jakarta-query.html) for the language.
 
-## Repository Specializations {#repository-specializations}
+<a id="repository-specializations"></a>
+
+## Provider-Specific Repositories {#provider-specific-repositories}
 
 <span class="jd-badge">JNoSQL Extension</span>
 
-Jakarta Data defines standard repository abstractions. Eclipse JNoSQL also offers specialized repositories that expose capabilities of particular databases while keeping the repository-oriented programming model, so applications are not limited to the lowest common denominator. A specialization is an interface you extend instead of `BasicRepository`. Using it ties the repository to that capability, and often to that database.
+Eclipse JNoSQL provides repository interfaces for databases with their own query languages. Extend the appropriate interface and use the provider's native query annotation when a standard Jakarta Query expression is insufficient.
 
-### Reference {#specialization-reference}
+These repositories preserve the familiar Jakarta Data programming model while allowing access to database-specific query capabilities. They are different from [NoSQLRepository](#nosqlrepository), which is a general-purpose repository that works with any JNoSQL database.
 
-These interfaces are present in the Eclipse JNoSQL sources. `NoSQLRepository` is in the core mapping module, and the others are in the [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases) modules (group `org.eclipse.jnosql.databases`).
-
-| Repository interface | Database or model | Additional capabilities | Module |
+| Database | Repository | Native annotation | Module |
 | --- | --- | --- | --- |
-| `org.eclipse.jnosql.mapping.NoSQLRepository` | All NoSQL models | `deleteAll`, `countBy`, `existsById`, `findByIdIn`, `deleteByIdIn` on top of `BasicRepository` and `CrudRepository` | `jnosql-mapping-api-core` |
-| `org.eclipse.jnosql.databases.couchbase.mapping.CouchbaseRepository` | Couchbase (Document) | Native queries with `@N1QL` | `jnosql-couchbase` |
-| `org.eclipse.jnosql.databases.arangodb.mapping.ArangoDBRepository` | ArangoDB (Document) | Native queries with `@AQL` | `jnosql-arangodb` |
-| `org.eclipse.jnosql.databases.dynamodb.mapping.DynamoDBRepository` | DynamoDB | Native queries with `@PartiQL` | `jnosql-dynamodb` |
-| `org.eclipse.jnosql.databases.oracle.mapping.OracleNoSQLRepository` | Oracle NoSQL (Document) | Native queries with `@SQL` | `jnosql-oracle-nosql` |
-| `org.eclipse.jnosql.databases.orientdb.mapping.OrientDBCrudRepository` | OrientDB (Document) | Native queries with `@SQL` | `jnosql-orientdb` |
-| `org.eclipse.jnosql.databases.solr.mapping.SolrRepository` | Solr (Search engine) | Native queries with `@Solr` | `jnosql-solr` |
-| `org.eclipse.jnosql.databases.cassandra.mapping.CassandraRepository` | Cassandra (Wide-Column) | Native queries with `@CQL` | `jnosql-cassandra` |
-| `org.eclipse.jnosql.databases.scylladb.mapping.ScyllaDBRepository` | ScyllaDB (Wide-Column) | Native queries with `@CQL` | `jnosql-scylladb` |
-| `org.eclipse.jnosql.databases.neo4j.mapping.Neo4JRepository` | Neo4j (Graph) | Native queries with `@Cypher` | `jnosql-neo4j` |
-| `org.eclipse.jnosql.databases.tinkerpop.mapping.TinkerPopRepository` | Apache TinkerPop (Graph) | Native queries with `@Gremlin` | `jnosql-tinkerpop` |
+| ArangoDB | `ArangoDBRepository` | `@AQL` | `jnosql-arangodb` |
+| Cassandra | `CassandraRepository` | `@CQL` | `jnosql-cassandra` |
+| Couchbase | `CouchbaseRepository` | `@N1QL` | `jnosql-couchbase` |
+| DynamoDB | `DynamoDBRepository` | `@PartiQL` | `jnosql-dynamodb` |
+| Neo4j | `Neo4JRepository` | `@Cypher` | `jnosql-neo4j` |
+| Oracle NoSQL | `OracleNoSQLRepository` | `@SQL` | `jnosql-oracle-nosql` |
+| OrientDB | `OrientDBCrudRepository` | `@SQL` | `jnosql-orientdb` |
+| ScyllaDB | `ScyllaDBRepository` | `@CQL` | `jnosql-scylladb` |
+| Solr | `SolrRepository` | `@Solr` | `jnosql-solr` |
+| Apache TinkerPop | `TinkerPopRepository` | `@Gremlin` | `jnosql-tinkerpop` |
 
-Each provider-specific interface adds no methods of its own: it enables the provider's native query annotation on its repository methods. There is no specialized repository for Key-Value, generic Wide-Column, generic Document, Time Series or Vector databases. Their extra operations belong to templates: see [Capabilities by database model](#capabilities-by-model).
+Each interface adds no methods of its own: it enables the provider's native query annotation on its repository methods. The modules belong to [JNoSQL Databases](https://github.com/eclipse-jnosql/jnosql-databases) (group `org.eclipse.jnosql.databases`); the packages appear in the imports of the examples below.
 
-### NoSQLRepository {#nosqlrepository}
+### How to use them {#provider-repository-steps}
 
-`NoSQLRepository<T, K>` extends `BasicRepository` and `CrudRepository` with operations that are common to NoSQL databases. Key-Value and Wide-Column databases that cannot delete everything or count throw `UnsupportedOperationException` from `deleteAll()` and `countBy()`:
+1. **Add the database driver dependency.** The artifact changes with the provider; use the module from the table above. For Cassandra:
 
-```java
-import org.eclipse.jnosql.mapping.NoSQLRepository;
+    ```xml
+    <dependency>
+        <groupId>org.eclipse.jnosql.databases</groupId>
+        <artifactId>jnosql-cassandra</artifactId>
+        <version>{{ site.jnosql_databases_version }}</version>
+    </dependency>
+    ```
 
-@Repository
-public interface ProductRepository extends NoSQLRepository<Product, String> {
-}
-```
+2. **Extend the provider-specific repository** instead of `BasicRepository`.
+3. **Declare a native query** with the provider's annotation and bind parameters with `@Param`, using the parameter syntax of that query language.
 
-```java
-boolean exists = products.existsById("P-100");
-Stream<Product> some = products.findByIdIn(List.of("P-100", "P-200"));
-products.deleteByIdIn(List.of("P-100", "P-200"));
-long count = products.countBy();
-products.deleteAll();
-```
+Configure the database as described in its guide: [Document](/docs/document.html), [Wide-Column](/docs/column.html) or [Graph](/docs/graph.html). The examples follow the driver sources and tests. Each provider has its own annotation package, so import the annotation that matches your driver.
 
-### Native query repositories {#native-query-repositories}
+### ArangoDB {#provider-arangodb}
 
-Provider specializations run a query written in the database's own language, with named or positional parameters bound by `@Param`. The annotations are in the provider's `mapping` package, as in the reference table. Use the parameter syntax of the query language and of the provider, which differs between them. These examples follow the driver sources and tests:
+Query language: AQL, with `@name` parameters. See the [Document](/docs/document.html) guide.
 
 ```java
 import jakarta.data.repository.Param;
 import jakarta.data.repository.Repository;
-
-@Repository
-public interface CouchbaseProducts extends CouchbaseRepository<Product, String> {
-
-    @N1QL("select * from Product where category = $category")
-    List<Product> inCategory(@Param("category") String category);
-}
+import org.eclipse.jnosql.databases.arangodb.mapping.AQL;
+import org.eclipse.jnosql.databases.arangodb.mapping.ArangoDBRepository;
 
 @Repository
 public interface ArangoProducts extends ArangoDBRepository<Product, String> {
@@ -1204,6 +1199,55 @@ public interface ArangoProducts extends ArangoDBRepository<Product, String> {
     @AQL("FOR p IN Product FILTER p.category == @category RETURN p")
     List<Product> inCategory(@Param("category") String category);
 }
+```
+
+### Cassandra {#provider-cassandra}
+
+Query language: CQL, with `:name` parameters, using the `BankTransaction` entity of the [Wide-Column](/docs/column.html) guide.
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.cassandra.mapping.CQL;
+import org.eclipse.jnosql.databases.cassandra.mapping.CassandraRepository;
+
+@Repository
+public interface TransactionsByAccount
+        extends CassandraRepository<BankTransaction, String> {
+
+    @CQL("select * from bank_transaction where account_id = :accountId")
+    List<BankTransaction> ofAccount(
+            @Param("accountId") String accountId);
+}
+```
+
+### Couchbase {#provider-couchbase}
+
+Query language: N1QL, with `$name` parameters. See the [Document](/docs/document.html) guide.
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.couchbase.mapping.CouchbaseRepository;
+import org.eclipse.jnosql.databases.couchbase.mapping.N1QL;
+
+@Repository
+public interface CouchbaseProducts extends CouchbaseRepository<Product, String> {
+
+    @N1QL("select * from Product where category = $category")
+    List<Product> inCategory(@Param("category") String category);
+}
+```
+
+### DynamoDB {#provider-dynamodb}
+
+Query language: PartiQL, with positional `?` parameters bound with `@Param("")`. The driver supports only a subset of PartiQL. See the [Document](/docs/document.html) guide.
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.dynamodb.mapping.DynamoDBRepository;
+import org.eclipse.jnosql.databases.dynamodb.mapping.PartiQL;
 
 @Repository
 public interface DynamoProducts extends DynamoDBRepository<Product, String> {
@@ -1211,6 +1255,35 @@ public interface DynamoProducts extends DynamoDBRepository<Product, String> {
     @PartiQL("select * from Product where category = ?")
     List<Product> inCategory(@Param("") String category);
 }
+```
+
+### Neo4j {#provider-neo4j}
+
+Query language: Cypher, with `$name` parameters, using a small `Person` entity. See the [Graph](/docs/graph.html) guide.
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.neo4j.mapping.Cypher;
+import org.eclipse.jnosql.databases.neo4j.mapping.Neo4JRepository;
+
+@Repository
+public interface Contacts extends Neo4JRepository<Person, String> {
+
+    @Cypher("MATCH (p:Person) WHERE p.name = $name RETURN p")
+    List<Person> named(@Param("name") String name);
+}
+```
+
+### Oracle NoSQL {#provider-oracle-nosql}
+
+Query language: SQL, with positional `?` parameters bound with `@Param("")`. See the [Document](/docs/document.html) guide.
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.oracle.mapping.OracleNoSQLRepository;
+import org.eclipse.jnosql.databases.oracle.mapping.SQL;
 
 @Repository
 public interface OracleProducts extends OracleNoSQLRepository<Product, String> {
@@ -1218,6 +1291,17 @@ public interface OracleProducts extends OracleNoSQLRepository<Product, String> {
     @SQL("select * from Product where category = ?")
     List<Product> inCategory(@Param("") String category);
 }
+```
+
+### OrientDB {#provider-orientdb}
+
+Query language: SQL, with `:name` parameters. This `@SQL` annotation is a different type from the Oracle NoSQL one. See the [Document](/docs/document.html) guide.
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.orientdb.mapping.OrientDBCrudRepository;
+import org.eclipse.jnosql.databases.orientdb.mapping.SQL;
 
 @Repository
 public interface OrientProducts extends OrientDBCrudRepository<Product, String> {
@@ -1227,11 +1311,35 @@ public interface OrientProducts extends OrientDBCrudRepository<Product, String> 
 }
 ```
 
-`SolrRepository` uses its own `org.eclipse.jnosql.databases.solr.mapping.Param` annotation instead of the Jakarta Data one:
+### ScyllaDB {#provider-scylladb}
+
+Query language: CQL, with `:name` parameters. The `@CQL` annotation is in the ScyllaDB package, not the Cassandra one. See the [Wide-Column](/docs/column.html) guide.
 
 ```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.scylladb.mapping.CQL;
+import org.eclipse.jnosql.databases.scylladb.mapping.ScyllaDBRepository;
+
+@Repository
+public interface ScyllaTransactions
+        extends ScyllaDBRepository<BankTransaction, String> {
+
+    @CQL("select * from bank_transaction where account_id = :accountId")
+    List<BankTransaction> ofAccount(
+            @Param("accountId") String accountId);
+}
+```
+
+### Solr {#provider-solr}
+
+Query language: Solr query syntax, with `@name` parameters. `SolrRepository` uses its own `Param` annotation instead of the Jakarta Data one. See the [Document](/docs/document.html) guide.
+
+```java
+import jakarta.data.repository.Repository;
 import org.eclipse.jnosql.databases.solr.mapping.Param;
 import org.eclipse.jnosql.databases.solr.mapping.Solr;
+import org.eclipse.jnosql.databases.solr.mapping.SolrRepository;
 
 @Repository
 public interface SolrProducts extends SolrRepository<Product, String> {
@@ -1241,33 +1349,15 @@ public interface SolrProducts extends SolrRepository<Product, String> {
 }
 ```
 
-Wide-Column repositories use CQL with the `BankTransaction` entity of the [Wide-Column](/docs/column.html) guide. Each provider has its own `@CQL` annotation, in `org.eclipse.jnosql.databases.cassandra.mapping` and `org.eclipse.jnosql.databases.scylladb.mapping`; the same applies to `@SQL` for Oracle NoSQL and OrientDB:
+### Apache TinkerPop {#provider-tinkerpop}
+
+Query language: Gremlin, with `@name` parameters, using the `Person` entity. See the [Graph](/docs/graph.html) guide.
 
 ```java
-@Repository
-public interface TransactionsByAccount extends CassandraRepository<BankTransaction, String> {
-
-    @CQL("select * from bank_transaction where account_id = :accountId")
-    List<BankTransaction> ofAccount(@Param("accountId") String accountId);
-}
-
-@Repository
-public interface ScyllaTransactions extends ScyllaDBRepository<BankTransaction, String> {
-
-    @CQL("select * from bank_transaction where account_id = :accountId")
-    List<BankTransaction> ofAccount(@Param("accountId") String accountId);
-}
-```
-
-Graph repositories use the native graph languages, with a small `Person` entity:
-
-```java
-@Repository
-public interface Contacts extends Neo4JRepository<Person, String> {
-
-    @Cypher("MATCH (p:Person) WHERE p.name = $name RETURN p")
-    List<Person> named(@Param("name") String name);
-}
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.tinkerpop.mapping.Gremlin;
+import org.eclipse.jnosql.databases.tinkerpop.mapping.TinkerPopRepository;
 
 @Repository
 public interface People extends TinkerPopRepository<Person, String> {
@@ -1285,17 +1375,14 @@ List<BankTransaction> transactions = transactionsByAccount.ofAccount("account-12
 List<Person> matches = contacts.named("Ada");
 ```
 
-Add the provider module and select the database as described in each guide: [Document](/docs/document.html) (Couchbase, ArangoDB, DynamoDB, Oracle NoSQL, OrientDB, Solr), [Wide-Column](/docs/column.html) (Cassandra, ScyllaDB) and [Graph](/docs/graph.html) (Neo4j, TinkerPop). For example, for Cassandra:
+### Portability {#provider-portability}
 
-```xml
-<dependency>
-    <groupId>org.eclipse.jnosql.databases</groupId>
-    <artifactId>jnosql-cassandra</artifactId>
-    <version>{{ site.jnosql_databases_version }}</version>
-</dependency>
-```
+* Standard Jakarta Data repositories provide a portable programming model.
+* Provider-specific repositories enable native queries.
+* Native queries are tied to the selected database and its query language.
+* Vector search, temporal operations and other template-specific capabilities are not repository methods; see [Capabilities by database model](#capabilities-by-model).
 
-Native queries are specific to a provider and are not portable. Which constructs a query accepts is a matter for that database; the DynamoDB driver, for example, supports only a subset of PartiQL.
+For the standardized query capabilities of each database, see the [Jakarta Query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc).
 
 ## Capabilities by Database Model {#capabilities-by-model}
 
@@ -1332,7 +1419,7 @@ public interface BankTransactionRepository extends BasicRepository<BankTransacti
 }
 ```
 
-For a native alternative, see `CassandraRepository` in [Native query repositories](#native-query-repositories). See the [Wide-Column](/docs/column.html) guide.
+For a native alternative, see `CassandraRepository` in [Provider-Specific Repositories](#provider-specific-repositories). See the [Wide-Column](/docs/column.html) guide.
 
 ### Document {#capabilities-document}
 
@@ -1354,7 +1441,7 @@ See the [Document](/docs/document.html) guide.
 
 ### Graph {#capabilities-graph}
 
-Graph databases store entities as vertices and relationships as edges. A repository filters entities by property and persists them, while traversing relationships needs the graph API and, for some providers, native languages such as Cypher or Gremlin. Providers differ in what they offer: see `Neo4JRepository` and `TinkerPopRepository` in [Native query repositories](#native-query-repositories). Ordinary Jakarta Data queries are not graph traversals.
+Graph databases store entities as vertices and relationships as edges. A repository filters entities by property and persists them, while traversing relationships needs the graph API and, for some providers, native languages such as Cypher or Gremlin. Providers differ in what they offer: see `Neo4JRepository` and `TinkerPopRepository` in [Provider-Specific Repositories](#provider-specific-repositories). Ordinary Jakarta Data queries are not graph traversals.
 
 ```java
 @Repository
