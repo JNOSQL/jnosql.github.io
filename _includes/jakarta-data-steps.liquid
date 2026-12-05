@@ -1,4 +1,5 @@
 {%- assign steps = include.items | default: site.data.jakarta_data.steps -%}
+<div class="jd-quickstart" data-spec-steps>
 <ol class="jd-steps">
 {%- for step in steps %}
   <li class="jd-step">
@@ -10,3 +11,22 @@
   </li>
 {%- endfor %}
 </ol>
+<div class="jd-step-panels">
+{%- for step in steps %}
+  <section class="home-tab-panel jd-step-panel" id="{{ step.anchor }}" aria-label="Step {{ forloop.index }}: {{ step.title }}">
+    <div class="home-tab-layout">
+      <div class="home-tab-code">
+        {%- capture fenced %}
+```java
+{{ step.code }}```
+        {%- endcapture %}
+        {{ fenced | markdownify }}
+      </div>
+      <div class="home-tab-text">
+        {{ step.explain | markdownify }}
+      </div>
+    </div>
+  </section>
+{%- endfor %}
+</div>
+</div>
