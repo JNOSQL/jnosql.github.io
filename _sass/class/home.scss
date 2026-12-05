@@ -103,10 +103,13 @@
   gap: 10px;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
   padding: 12px 22px;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
+  text-align: center;
+  white-space: normal;
   border: 1.5px solid transparent;
   border-radius: $radius-md;
   transition:
@@ -541,6 +544,7 @@
 
 .markdown-body .home-ecosystem {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: center;
   padding: 20px 24px;
@@ -777,7 +781,7 @@
   }
 
   &[aria-selected="true"] {
-    color: $brand-blue;
+    color: $link-blue;
     border-bottom-color: $brand-blue;
   }
 }
@@ -805,5 +809,103 @@
 
   .home-tab-panel[hidden] {
     display: none;
+  }
+}
+
+// closing call to action
+.markdown-body .home-cta {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  padding: 32px 28px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(90% 140% at 100% 0%, rgba($brand-blue, 0.45) 0%, rgba($brand-blue, 0) 70%),
+    linear-gradient(135deg, $brand-navy 0%, #0f3a7d 100%);
+  border-radius: $radius-md * 2;
+
+  @container (min-width: 760px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 32px;
+    padding: 40px 44px;
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    padding: 0;
+    font-size: unquote("clamp(1.5rem, 1.2rem + 1vw, 2rem)");
+    line-height: 1.2;
+    color: #fff;
+    border: 0;
+
+    .anchor {
+      display: none;
+    }
+  }
+
+  p {
+    max-width: 36em;
+    margin: 0;
+    font-size: 1.05rem;
+    color: #dbe7ff;
+  }
+}
+
+.markdown-body .home-cta-waves {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 60%;
+  pointer-events: none;
+  fill: none;
+  stroke: rgba(#fff, 0.14);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.markdown-body .home-cta-copy,
+.markdown-body .home-cta-actions {
+  position: relative;
+}
+
+.markdown-body .home-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.markdown-body .home-btn-cta-primary {
+  color: $brand-navy;
+  background: #fff;
+
+  &:hover {
+    color: $brand-navy;
+    background: #dbe7ff;
+  }
+}
+
+.markdown-body .home-btn-cta-secondary {
+  color: #fff;
+  background: transparent;
+  border-color: rgba(#fff, 0.75);
+
+  &:hover {
+    color: #fff;
+    background: rgba(#fff, 0.12);
+    border-color: #fff;
+  }
+}
+
+.markdown-body .home-btn-cta-primary,
+.markdown-body .home-btn-cta-secondary {
+  &:focus-visible {
+    outline-color: #fff;
   }
 }
