@@ -13,7 +13,7 @@
 {%- assign social_image = "/assets/images/jnosql-social.png" | absolute_url -%}
 {%- if page.url == "/" -%}
 {%- assign social_title = title -%}
-{%- assign social_desc = "Build enterprise Java applications across six NoSQL database models with Eclipse JNoSQL, Jakarta Data, and Jakarta NoSQL." -%}
+{%- assign social_desc = description -%}
 {%- assign social_type = "website" -%}
 {%- else -%}
 {%- assign social_title = title -%}
@@ -39,6 +39,6 @@
 {% comment %} Twitter Card {% endcomment %}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ social_title }}">
-<meta name="twitter:description" content="{% if page.url == "/" %}Standards-based NoSQL persistence for modern enterprise Java applications.{% else %}{{ description }}{% endif %}">
+<meta name="twitter:description" content="{{ description }}">
 <meta name="twitter:image" content="{{ social_image }}">
 <meta name="twitter:image:alt" content="Eclipse JNoSQL official logo">
