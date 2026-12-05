@@ -1,0 +1,16 @@
+{%- assign choice = site.data.quarkus.choice -%}
+<section class="qk-choice" aria-labelledby="your-database-your-choice">
+  <div class="qk-choice-intro">
+    <span class="qk-choice-icon">{%- include icon.liquid name="database" -%}</span>
+    <div>
+      <h2 id="your-database-your-choice">{{ choice.title }}</h2>
+      <p>{{ choice.text }}</p>
+    </div>
+  </div>
+  <ul class="qk-choice-items">
+    {%- for item in choice.items %}
+    <li>{%- include icon.liquid name=item.icon -%}<strong>{{ item.title }}</strong><span>{{ item.text }}</span></li>
+    {%- endfor %}
+  </ul>
+  <p class="qk-choice-link"><a href="{{ choice.link.url }}" target="_blank" rel="noopener noreferrer">{{ choice.link.label }} {%- include icon.liquid name="arrow-right" -%}</a></p>
+</section>
