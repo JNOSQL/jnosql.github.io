@@ -17,7 +17,7 @@ nav_icon: jakarta-query
 
 The Jakarta Persistence Query Language (JPQL) has been widely used since 2006, but it is defined inside Jakarta Persistence. Jakarta Data 1.0 introduced the Jakarta Data Query Language (JDQL), a strict subset of JPQL intended for non-relational databases. Maintaining JPQL and JDQL separately became inconvenient, so Jakarta Query took over their evolution. It defines two levels: the persistence language, and the Jakarta Common Query Language (JCQL), a strict subset designed for Jakarta Data and Jakarta NoSQL providers on non-relational datastores. Developers rely on one query model instead of independently evolving languages.
 
-<div class="jd-layout jq-layout"><div class="jq-layout-grid"><div class="jq-main">
+<div class="jd-layout jq-layout">
 <h2 id="language-levels">One Specification, Two Language Levels</h2>
 {% include jakarta-query-levels.liquid %}
 <p>The Eclipse JNoSQL documentation focuses on JCQL.</p>
@@ -26,9 +26,8 @@ The Jakarta Persistence Query Language (JPQL) has been widely used since 2006, b
 {% include jakarta-query-apis.liquid %}
 <h2 id="query-key-features">Key Features</h2>
 {% include jakarta-data-features.liquid items=site.data.jakarta_query.features %}
-</div>
 {% include jakarta-query-portability.liquid %}
-</div></div>
+</div>
 
 ## Jakarta Common Query Language (JCQL) {#jakarta-common-query-language-jcql}
 
@@ -64,7 +63,7 @@ Portability has three dimensions, and a common query language guarantees only th
 
 A common language does not require every database technology to expose identical execution capabilities. Jakarta Query states that, for a non-relational database, support for conditional expressions, logical operators and arithmetic operators may differ from the language definition, and that a store which only looks up by key may support only an equality on the identifier. The Jakarta NoSQL specification states that a provider may reject operations the database cannot execute with an `UnsupportedOperationException`, and that scalar and time-based functions are generally evaluated by the database, so their behavior is not guaranteed.
 
-Eclipse JNoSQL implements Jakarta Query while respecting these database-specific limitations. It does not claim that every JCQL feature runs on every database. The [Query Portability &amp; Limitations](#query-portability) panel summarizes typical limitations per database model, and [Database Compatibility](#database-compatibility) points to the per-provider reference.
+Eclipse JNoSQL implements Jakarta Query while respecting these database-specific limitations. It does not claim that every JCQL feature runs on every database. The [Query Portability &amp; Limitations](#query-portability) section summarizes typical limitations per database model, and [Database Compatibility](#database-compatibility) points to the per-provider reference.
 
 ## Example Domain {#example-domain}
 
@@ -806,7 +805,7 @@ Query execution respects the capabilities of the underlying database. Before rel
 
 Functions applied only to literals or parameters, such as `UPPER(:name)`, are evaluated by Eclipse JNoSQL, while functions applied to stored attributes, such as `UPPER(name)`, need native database support. See [Database-independent and database-dependent functions](#function-evaluation). An operation that the database cannot execute is rejected, typically with an `UnsupportedOperationException`, and is not retried by loading and filtering entities in Java.
 
-The [Database Compatibility Reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) in JNoSQL Databases is the authoritative per-provider source. Its legend defines five states: supported (✅), supported with restrictions (⚠️), unsupported (❌), not applicable (—) and not verified (?). A ❌ for an operation such as `DELETE` refers to the native expression form, not to ordinary CRUD. For the typical limitations of each database model, see the panel at the top of the page.
+The [Database Compatibility Reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) in JNoSQL Databases is the authoritative per-provider source. Its legend defines five states: supported (✅), supported with restrictions (⚠️), unsupported (❌), not applicable (—) and not verified (?). A ❌ for an operation such as `DELETE` refers to the native expression form, not to ordinary CRUD. For the typical limitations of each database model, see [Query Portability &amp; Limitations](#query-portability).
 
 ### Availability {#availability}
 
