@@ -1,0 +1,17 @@
+{%- assign levels = site.data.jakarta_query.levels -%}
+<div class="jq-levels" role="group" aria-labelledby="language-levels">
+  <div class="jq-level jq-level--outer">
+    <div class="jq-level-head">
+      <span class="jq-level-title">{{ levels.outer.title }}</span>
+      <span class="jq-level-sub">{{ levels.outer.subtitle }}</span>
+    </div>
+    <p class="jq-level-text">{{ levels.outer.text }}</p>
+    <div class="jq-level jq-level--inner">
+      <div class="jq-level-head">
+        <span class="jq-level-title">{{ levels.inner.title }}</span>
+        <span class="jq-level-sub">{{ levels.inner.subtitle }}</span>
+      </div>
+      <p class="jq-level-text">{{ levels.inner.text }}</p>
+    </div>
+  </div>
+</div>
