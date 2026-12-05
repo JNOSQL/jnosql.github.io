@@ -1,0 +1,289 @@
+// Jakarta Data page: subtitle, three-step overview, feature cards and the
+// database capability panel. Scoped to the .jd-* classes.
+
+.markdown-body .jd-subtitle {
+  margin: -4px 0 $spacer-4;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: $text-primary;
+}
+
+.markdown-body .jd-section-title,
+.markdown-body h2#getting-started,
+.markdown-body h2#key-features {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &::before {
+    flex: none;
+    width: 4px;
+    height: 1.1em;
+    content: "";
+    background: $brand-blue;
+    border-radius: 2px;
+  }
+}
+
+// three-step overview
+.markdown-body .jd-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  margin: $spacer-4 0 $spacer-5;
+  padding: 0;
+  list-style: none;
+
+  @include tablet-up {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+  }
+
+  .jd-step {
+    position: relative;
+    margin: 0;
+    padding: 0;
+
+    // arrow to the next step
+    &:not(:last-child)::after {
+      position: absolute;
+      right: 50%;
+      bottom: -30px;
+      width: 24px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1;
+      color: $brand-blue;
+      text-align: center;
+      content: "↓" / "";
+      transform: translateX(50%);
+
+      @include tablet-up {
+        top: 50%;
+        right: -32px;
+        bottom: auto;
+        content: "→" / "";
+        transform: translateY(-50%);
+      }
+    }
+  }
+
+  .jd-step-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 16px 18px;
+    color: $text-primary;
+    text-decoration: none;
+    background: linear-gradient(180deg, #ffffff 0%, $note-bg 100%);
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.5;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $brand-blue;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus-ring;
+      outline-offset: 2px;
+    }
+  }
+
+  .jd-step-head {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+
+    .icon {
+      width: 2.4rem;
+      height: 2.4rem;
+      color: $brand-blue;
+    }
+  }
+
+  .jd-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: $text-heading;
+    background: $bg-active;
+    border-radius: 50%;
+  }
+
+  .jd-step-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: $text-heading;
+  }
+
+  .jd-step-text {
+    font-size: $fs-small;
+    line-height: 1.5;
+  }
+}
+
+// feature cards
+.markdown-body .jd-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: $spacer-3;
+  margin: $spacer-4 0;
+  padding: 0;
+  list-style: none;
+
+  .jd-feature {
+    margin: 0;
+    padding: 0;
+  }
+
+  .jd-feature-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+    height: 100%;
+    padding: 16px 18px;
+    color: $text-primary;
+    text-decoration: none;
+    background: linear-gradient(180deg, #ffffff 0%, $note-bg 100%);
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.5;
+    transition: border-color 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $brand-blue;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus-ring;
+      outline-offset: 2px;
+    }
+
+    .icon {
+      width: 2.2rem;
+      height: 2.2rem;
+      color: $brand-blue;
+    }
+  }
+
+  .jd-feature-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: $text-heading;
+  }
+
+  .jd-feature-text {
+    font-size: $fs-small;
+    line-height: 1.45;
+  }
+
+  .jd-badge {
+    margin-top: auto;
+    padding: 2px 10px;
+    font-size: $fs-caption;
+    font-weight: 700;
+    color: $link-blue-hover;
+    background: $bg-active;
+    border-radius: 999px;
+  }
+}
+
+// database capability panel; beside the cards only when the article is wide
+.jd-layout {
+  container-type: inline-size;
+}
+
+.jd-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacer-4;
+
+  @container (min-width: 900px) {
+    grid-template-columns: 1fr 300px;
+    align-items: start;
+  }
+}
+
+.markdown-body .jd-capabilities {
+  padding: 8px 18px 4px;
+  background: linear-gradient(180deg, #ffffff 0%, $bg-subtle 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  h2 {
+    margin-top: 12px;
+    font-size: 1.4rem;
+  }
+
+  .jd-capabilities-intro {
+    margin: 0 0 8px;
+    font-size: $fs-small;
+    color: $text-secondary;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid $border-color;
+  }
+
+  a {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 0;
+    color: $text-primary;
+    text-decoration: none;
+
+    &:hover .jd-capability-title,
+    &:focus-visible .jd-capability-title {
+      color: $link-blue;
+    }
+  }
+
+  .jd-capability-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    background: $bg-active;
+    border-radius: $radius-md;
+
+    .icon {
+      width: 1.6rem;
+      height: 1.6rem;
+      color: $brand-blue;
+    }
+  }
+
+  .jd-capability-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: $fs-small;
+    line-height: 1.4;
+  }
+
+  .jd-capability-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: $text-heading;
+  }
+}
