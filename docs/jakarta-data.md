@@ -15,122 +15,16 @@ nav_icon: jakarta-data
 
 [Jakarta Data](https://github.com/jakartaee/data) standardizes repository-oriented persistence. You declare repository interfaces, and Eclipse JNoSQL provides their implementations, so common persistence code does not have to be written by hand. Which capabilities are available depends on the Jakarta Data and Eclipse JNoSQL versions you use and on the underlying database model and provider.
 
-<div class="jd-layout"><div class="jd-layout-grid"><div class="jd-overview">
+<div class="jd-layout">
 <h2 id="getting-started">Get Started in Three Steps</h2>
+<span id="quickstart"></span>
+<p>The steps use a <code>Product</code> entity. You need a configured JNoSQL database provider and a CDI environment; see the <a href="/docs/minimum.html">Minimum Requirements</a> and the guide for your database model (<a href="/docs/key-value.html">Key-Value</a>, <a href="/docs/column.html">Wide-Column</a>, <a href="/docs/document.html">Document</a>, <a href="/docs/graph.html">Graph</a>, <a href="/docs/time-series.html">Time Series</a>, or <a href="/docs/vector.html">Vector</a>) for the dependencies and configuration. Snippets omit the <code>java.*</code> imports (<code>BigDecimal</code>, <code>LocalDate</code>, <code>List</code>, <code>Optional</code>) for readability.</p>
 {% include jakarta-data-steps.liquid %}
 <h2 id="key-features">Key Features</h2>
 <p>Explore the core Jakarta Data capabilities with Eclipse JNoSQL.</p>
 {% include jakarta-data-features.liquid %}
-</div>
 {% include jakarta-data-capabilities.liquid %}
-</div></div>
-
-## Quickstart {#quickstart}
-
-The steps below use a `Product` entity. You need a configured JNoSQL database provider and a CDI environment; see the [Minimum Requirements](/docs/minimum.html) and the guide for your database model ([Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html), or [Vector](/docs/vector.html)) for the dependencies and configuration. Snippets omit the `java.*` imports (`BigDecimal`, `LocalDate`, `List`, `Optional`) for readability.
-
-### Step 1 — Map your entity {#step-1-map-your-entity}
-
-Entities are mapped with the Jakarta NoSQL annotations `@Entity`, `@Id`, and `@Column`. Constructors and getters are limited to what the examples use:
-
-```java
-import jakarta.nosql.Column;
-import jakarta.nosql.Entity;
-import jakarta.nosql.Id;
-
-@Entity
-public class Product {
-
-    @Id
-    private String id;
-
-    @Column
-    private String name;
-
-    @Column
-    private BigDecimal price;
-
-    @Column
-    private int stock;
-
-    @Column
-    private int minimumStock;
-
-    @Column
-    private String category;
-
-    @Column
-    private LocalDate expirationDate;
-
-    Product() {
-    }
-
-    public Product(String id, String name, BigDecimal price, int stock,
-                   int minimumStock, String category, LocalDate expirationDate) {
-        this.id = id;
-        this.name = name;
-        this.price = price;
-        this.stock = stock;
-        this.minimumStock = minimumStock;
-        this.category = category;
-        this.expirationDate = expirationDate;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    // other getters omitted for brevity
-}
-```
-
-See [Jakarta NoSQL](/docs/jakarta-nosql.html#object-mapping) and the [Mapping Annotations](/docs/annotations.html) reference for the mapping details.
-
-### Step 2 — Create a repository {#step-2-create-a-repository}
-
-Declare an interface annotated with `@Repository`. Extending `BasicRepository` provides `save`, `findById`, and other common operations, and a method such as `findByCategory` is a derived query built from its name:
-
-```java
-import jakarta.data.repository.BasicRepository;
-import jakarta.data.repository.Repository;
-
-@Repository
-public interface ProductRepository
-        extends BasicRepository<Product, String> {
-
-    List<Product> findByCategory(String category);
-}
-```
-
-You do not write an implementation: Eclipse JNoSQL provides it automatically.
-
-### Step 3 — Inject and use {#step-3-inject-and-use}
-
-Inject the repository into a CDI-managed class:
-
-```java
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-
-@ApplicationScoped
-public class ProductService {
-
-    @Inject
-    ProductRepository repository;
-
-    public void run() {
-        Product keyboard = new Product("p-1", "Keyboard", new BigDecimal("49.90"),
-                25, 5, "peripherals", LocalDate.of(2030, 1, 1));
-
-        repository.save(keyboard);
-
-        Optional<Product> byId = repository.findById("p-1");
-        List<Product> peripherals = repository.findByCategory("peripherals");
-    }
-}
-```
-
-Support for queries beyond lookup by identifier depends on the capabilities of the database; see [Database Capabilities](#database-capabilities).
+</div>
 
 ## Repositories {#repositories}
 
@@ -180,7 +74,7 @@ Product keyboard = new Product("p-1", "Keyboard", new BigDecimal("49.90"),
 
 Product saved = repository.save(keyboard);
 Optional<Product> byId = repository.findById("p-1");
-List<String> names = repository.findAll().map(Product::getName).toList();
+List<String> names = repository.findAll().map(Product::name).toList();
 Page<Product> firstPage = repository.findAll(PageRequest.ofSize(10), Order.by(Sort.asc("name")));
 
 repository.deleteById("p-1");
