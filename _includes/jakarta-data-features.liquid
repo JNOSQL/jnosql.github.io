@@ -1,6 +1,7 @@
-<ul class="jd-features">
-{%- for feature in site.data.jakarta_data.features %}
-  <li class="jd-feature">
+{%- assign features = include.items | default: site.data.jakarta_data.features -%}
+<ul class="jd-features{% if include.grouped %} jd-features--grouped{% endif %}">
+{%- for feature in features %}
+  <li class="jd-feature{% if feature.row %} jd-feature--row{{ feature.row }}{% endif %}">
     <a class="jd-feature-link" href="#{{ feature.anchor }}">
       {%- include icon.liquid name=feature.icon -%}
       <span class="jd-feature-title">{{ feature.title }}</span>
