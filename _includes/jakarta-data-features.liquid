@@ -1,0 +1,12 @@
+<ul class="jd-features">
+{%- for feature in site.data.jakarta_data.features %}
+  <li class="jd-feature">
+    <a class="jd-feature-link" href="#{{ feature.anchor }}">
+      {%- include icon.liquid name=feature.icon -%}
+      <span class="jd-feature-title">{{ feature.title }}</span>
+      <span class="jd-feature-text">{{ feature.text }}</span>
+      {%- if feature.badge %}<span class="jd-badge">{{ feature.badge }}</span>{% endif %}
+    </a>
+  </li>
+{%- endfor %}
+</ul>
