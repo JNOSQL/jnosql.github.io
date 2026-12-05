@@ -1,0 +1,31 @@
+{%- assign models = site.data.jakarta_data.capabilities -%}
+<section class="qk-arch" aria-labelledby="built-for-modern-java">
+  <div class="qk-arch-intro">
+    <h2 id="built-for-modern-java">Built for Modern Java</h2>
+    <p>Combine Quarkus with Eclipse JNoSQL for a powerful, standards-based solution.</p>
+  </div>
+  <div class="qk-diagram">
+    <div class="qk-level qk-app"><strong>Your Java Application</strong></div>
+    <div class="qk-conn qk-conn-split" aria-hidden="true"></div>
+    <div class="qk-apis">
+      <a class="qk-card" href="{{ '/docs/jakarta-data.html' | relative_url }}">{% include icon.liquid name="jakarta-data" %}<span><strong>Jakarta Data</strong><small>Declarative repositories</small></span></a>
+      <a class="qk-card" href="{{ '/docs/jakarta-nosql.html' | relative_url }}">{% include icon.liquid name="jakarta-nosql" %}<span><strong>Jakarta NoSQL</strong><small>Mapping and persistence APIs</small></span></a>
+    </div>
+    <div class="qk-conn qk-conn-merge" aria-hidden="true"></div>
+    <div class="qk-level qk-engine">
+      <div class="qk-logos">
+        <span class="qk-logo-quarkus"><img src="{{ '/assets/images/quarkus-logo-reverse.svg' | relative_url }}" width="1280" height="195" alt="Quarkus"></span>
+        <span class="qk-plus" aria-hidden="true">+</span>
+        <svg class="qk-logo-jnosql" viewBox="220 155 1715 410" role="img" aria-label="Eclipse JNoSQL"><image href="{{ '/assets/images/jnosql-logo.png' | relative_url }}" width="2172" height="724"/></svg>
+      </div>
+      <p>JNoSQL Lite <span aria-hidden="true">·</span><span class="qk-sr"> and </span> Build-Time Processing</p>
+    </div>
+    <div class="qk-conn qk-conn-down" aria-hidden="true"></div>
+    <ul class="qk-models">
+{%- for model in models %}
+      <li><a class="qk-model" href="{{ model.url | relative_url }}">{% include icon.liquid name=model.icon %}<span>{{ model.title }}</span></a></li>
+{%- endfor %}
+    </ul>
+  </div>
+  <p class="qk-note">The diagram is conceptual, not a Java dependency hierarchy. The six cards show the JNoSQL database models; Quarkus extensions exist for many, not all, JNoSQL databases, and native compilation support varies by database. See the <a href="https://github.com/quarkiverse/quarkus-jnosql#supported-nosql-databases" target="_blank" rel="noopener noreferrer">Quarkus JNoSQL project</a> for the supported list.</p>
+</section>
