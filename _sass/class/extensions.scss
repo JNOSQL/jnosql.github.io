@@ -1,0 +1,271 @@
+// JNoSQL Extensions landing page: hero, ecosystem diagram, cards.
+// Reuses the shared home cards, buttons and icon conventions.
+
+.content-grid:has(.ext) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.article:has(.ext) {
+  max-width: none;
+}
+
+.markdown-body .ext {
+  container-type: inline-size;
+
+  a {
+    text-decoration: none;
+  }
+
+  svg.icon {
+    width: 1.5em;
+    height: 1.5em;
+    flex: none;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+}
+
+.ext-hero {
+  padding: 8px 0 24px;
+  background: radial-gradient(
+    80% 90% at 100% 0%,
+    rgba($brand-blue, 0.12) 0%,
+    rgba($brand-blue, 0) 70%
+  );
+}
+
+.markdown-body .ext-brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 18px;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: $text-heading;
+  border: 0;
+
+  svg.icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    padding-right: 14px;
+    color: $brand-blue;
+    border-right: 1.5px solid $border-strong;
+    box-sizing: content-box;
+  }
+}
+
+.markdown-body .ext-headline,
+.markdown-body .ext-tagline {
+  margin: 0;
+  font-size: unquote("clamp(2rem, 1.4rem + 2.4vw, 3rem)");
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.markdown-body .ext-headline {
+  color: $brand-navy;
+}
+
+.markdown-body .ext-tagline {
+  margin-bottom: 14px;
+  color: $brand-blue;
+}
+
+.markdown-body .ext-support {
+  max-width: 34em;
+  margin: 0 0 24px;
+  font-size: 1.0625rem;
+  color: $text-secondary;
+}
+
+// ecosystem diagram
+.ext-diagram {
+  position: relative;
+  margin: 8px 0 48px;
+  padding: 24px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+  overflow: hidden;
+}
+
+.ext-hub {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, $brand-navy 0%, $brand-blue 100%);
+  border-radius: $radius-md * 1.5;
+
+  svg.icon {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+}
+
+.ext-conn {
+  height: 24px;
+  margin: 0 auto;
+  width: 2px;
+  background: $brand-blue;
+  opacity: 0.6;
+}
+
+.markdown-body .ext-nodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.markdown-body .ext-node {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 16px 10px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+  box-shadow: $shadow-md;
+
+  .ext-node-icon {
+    color: $brand-blue;
+
+    .icon,
+    svg.icon {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  .ext-node-name {
+    font-weight: 700;
+    color: $text-heading;
+  }
+}
+
+@container (min-width: 640px) {
+  .markdown-body .ext-nodes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: relative;
+  }
+
+  // horizontal bus with one drop per card (centres at 12.5%, 37.5%, 62.5%, 87.5%)
+  .ext-conn {
+    width: auto;
+    height: 24px;
+    margin: 0 12.5%;
+    background:
+      linear-gradient($brand-blue, $brand-blue) 0 0 / 100% 2px no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 0 0 / 2px 100% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 100% 0 / 2px 100% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 33.333% 0 / 2px 100% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 66.666% 0 / 2px 100% no-repeat;
+    opacity: 0.6;
+  }
+}
+
+// discovery cards
+.markdown-body .ext-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@container (min-width: 720px) {
+  .markdown-body .ext-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .ext-card {
+  margin: 0;
+}
+
+.ext-card-link {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  height: 100%;
+  padding: 20px;
+  color: inherit;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+  box-shadow: $shadow-md;
+  transition: border-color 0.15s, transform 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $brand-blue;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-blue;
+    outline-offset: 2px;
+  }
+}
+
+.ext-card-icon {
+  color: $brand-blue;
+
+  .icon,
+  svg.icon {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
+
+.ext-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ext-card-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: $text-heading;
+}
+
+.ext-card-sub {
+  font-weight: 600;
+  color: $brand-blue;
+}
+
+.ext-card-text {
+  color: $text-secondary;
+}
+
+.ext-card-arrow {
+  color: $brand-blue;
+}
+
+.markdown-body .ext .ext-card-icon svg.icon {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.markdown-body .ext .ext-more {
+  margin-top: 56px;
+}
