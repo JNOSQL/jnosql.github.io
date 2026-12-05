@@ -7,4 +7,7 @@ nav_group: ecosystem
 nav_icon: quarkus-jnosql
 ---
 
-<h1 class="spec-heading" id="quarkus-jnosql">{% include icon.liquid name="quarkus-jnosql" %}<span>Quarkus JNoSQL</span></h1>
+<div class="qk">
+{% include quarkus-hero.liquid %}
+{% include quarkus-architecture.liquid %}
+</div>
