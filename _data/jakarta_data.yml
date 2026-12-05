@@ -44,10 +44,10 @@ features:
     icon: list-filter
     anchor: restrictions
     badge: Since Jakarta Data 1.1
-  - title: Repository Specializations
-    text: JNoSQL extensions with database-specific capabilities (e.g., vector and time series).
+  - title: Provider-Specific Repositories
+    text: Use native query languages through database-specific repository interfaces.
     icon: database-bolt
-    anchor: repository-specializations
+    anchor: provider-specific-repositories
     badge: JNoSQL Extension
 
 capabilities:
