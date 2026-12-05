@@ -493,3 +493,390 @@
     }
   }
 }
+
+// architecture diagrams (Jakarta Persistence, REST Repository)
+.markdown-body .ext-arch {
+  padding: 20px;
+  margin-bottom: 20px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .ext-level,
+.markdown-body .ext-branch-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    color: $text-secondary;
+  }
+}
+
+.markdown-body .ext-level-data {
+  color: #fff;
+  background: linear-gradient(135deg, $brand-navy 0%, $brand-blue 100%);
+  border-color: transparent;
+
+  small,
+  .ext-step-icon {
+    color: #dbe7ff;
+  }
+}
+
+.ext-vline {
+  width: 2px;
+  height: 20px;
+  margin: 0 auto;
+  background: $brand-blue;
+  opacity: 0.6;
+}
+
+.ext-split {
+  width: 2px;
+  height: 20px;
+  margin: 0 auto;
+  background: $brand-blue;
+  opacity: 0.6;
+}
+
+.markdown-body .ext-branches {
+  display: grid;
+  gap: 16px;
+}
+
+.markdown-body .ext-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: rgba($brand-blue, 0.05);
+  border: 1px dashed rgba($brand-blue, 0.4);
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .ext-mini {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    margin: 0;
+  }
+
+  a,
+  .ext-mini-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    font-weight: 600;
+    color: $text-heading;
+    text-align: center;
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: $radius-md;
+  }
+
+  a:hover,
+  a:focus-visible {
+    border-color: $brand-blue;
+  }
+
+  a:focus-visible {
+    outline: 2px solid $brand-blue;
+    outline-offset: 2px;
+  }
+
+  small {
+    font-weight: 400;
+    color: $text-secondary;
+  }
+
+  svg.icon {
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .ext-mini-3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container (min-width: 760px) {
+  .ext-split {
+    width: 50%;
+    height: 20px;
+    background:
+      linear-gradient($brand-blue, $brand-blue) 0 0 / 100% 2px no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 0 0 / 2px 100% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 100% 0 / 2px 100% no-repeat,
+      linear-gradient($brand-blue, $brand-blue) 50% 0 / 2px 10px no-repeat;
+  }
+
+  .markdown-body .ext-branches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .markdown-body .ext-mini-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// REST technology cards
+.markdown-body .ext-tech {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: $radius-md;
+  }
+
+  small {
+    color: $text-secondary;
+  }
+
+  em {
+    align-self: flex-start;
+    padding: 0 8px;
+    font-size: $fs-caption;
+    font-style: normal;
+    color: $link-blue;
+    background: rgba($brand-blue, 0.1);
+    border-radius: 999px;
+  }
+}
+
+@container (min-width: 900px) {
+  .markdown-body .ext-tech {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .markdown-body .ext-tech {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// HTTP methods
+.markdown-body .ext-method {
+  display: inline-block;
+  min-width: 4.6em;
+  padding: 2px 8px;
+  margin-right: 10px;
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+  border-radius: 6px;
+}
+
+.markdown-body .ext-method-get {
+  color: #0f6b2f;
+  background: #dff5e7;
+}
+
+.markdown-body .ext-method-post,
+.markdown-body .ext-method-put {
+  color: $link-blue;
+  background: #dbe9ff;
+}
+
+.markdown-body .ext-method-delete {
+  color: #b42318;
+  background: #fde4e1;
+}
+
+.markdown-body .ext-method-query {
+  color: #fff;
+  background: #7c3aed;
+}
+
+.markdown-body .ext-endpoints {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin: 0;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: $radius-md;
+
+    &:last-child {
+      border-color: #c4b5fd;
+      box-shadow: 0 0 0 3px rgba(#7c3aed, 0.1);
+    }
+  }
+
+  .ext-method {
+    margin-right: 0;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.ext-endpoint-text {
+  color: $text-secondary;
+}
+
+.markdown-body .ext-note {
+  margin: 10px 0 0;
+  font-size: $fs-small;
+  color: $text-secondary;
+}
+
+// HTTP QUERY showcase
+.markdown-body .ext-query {
+  padding: 20px;
+  margin-top: 28px;
+  background: linear-gradient(180deg, #fff 0%, #f6f1ff 100%);
+  border: 1px solid #d9ccfa;
+  border-radius: $radius-md * 1.5;
+
+  .ext-block-title {
+    display: flex;
+    align-items: center;
+    margin-top: 0;
+  }
+}
+
+.ext-query-scenario {
+  display: grid;
+  gap: 16px;
+}
+
+@container (min-width: 760px) {
+  .ext-query-scenario {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+  }
+}
+
+.markdown-body .ext-query-request {
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #c4b5fd;
+  border-radius: $radius-md;
+}
+
+.markdown-body .ext-query-line {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body .ext-conditions {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    padding: 8px 12px;
+    font-weight: 600;
+    color: $text-heading;
+    background: $note-bg;
+    border-radius: $radius-md;
+  }
+
+  svg.icon {
+    color: #7c3aed;
+  }
+}
+
+.markdown-body .ext-qflow {
+  display: grid;
+  gap: 22px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    margin: 0;
+  }
+
+  li + li::before {
+    content: "";
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid $brand-blue;
+    border-bottom: 2px solid $brand-blue;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+.markdown-body .ext-step-query {
+  border-color: #c4b5fd;
+
+  .ext-step-icon {
+    color: #7c3aed;
+  }
+}
+
+.markdown-body .ext-rest .ext-benefits-6 {
+  margin-bottom: 0;
+}
+
+// closing banner
+.markdown-body .ext-cta {
+  margin-top: 56px;
+
+  h2 {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  svg.icon {
+    width: 1.6em;
+    height: 1.6em;
+  }
+}
