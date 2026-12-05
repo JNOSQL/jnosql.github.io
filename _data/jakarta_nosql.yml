@@ -1,0 +1,72 @@
+# Content for the Jakarta NoSQL page cards and specialization levels.
+steps:
+  - title: Map your entity
+    text: Create a Java class using persistence annotations.
+    icon: code
+    anchor: step-1-map-your-entity
+  - title: Inject a template
+    text: Inject the appropriate template using CDI.
+    icon: plug
+    anchor: step-2-inject-a-template
+  - title: Persist and query
+    text: Insert, find, update and delete entities.
+    icon: database
+    anchor: step-3-persist-and-query
+
+features:
+  - title: Object Mapping
+    text: Entities, identifiers, columns and converters.
+    icon: at-sign
+    anchor: object-mapping
+    row: 1
+  - title: Standard Template
+    text: Common Jakarta NoSQL persistence operations.
+    icon: database
+    anchor: standard-template
+    row: 1
+  - title: Fluent API
+    text: Programmatic queries and conditions.
+    icon: list-filter
+    anchor: fluent-api
+    row: 1
+  - title: Query API
+    text: Textual queries and parameter binding.
+    icon: search
+    anchor: query-api
+    badge: Since Jakarta NoSQL 1.1
+    row: 2
+  - title: Projections
+    text: Retrieve selected attributes using @Projection.
+    icon: columns
+    anchor: projections
+    badge: Since Jakarta NoSQL 1.1
+    row: 2
+  - title: Database Model Templates
+    text: Specialized operations for the six NoSQL database models.
+    icon: jakarta-data
+    anchor: database-model-templates
+    badge: JNoSQL Specialization
+    row: 3
+  - title: Provider-Specific Templates
+    text: Native queries and vendor-specific capabilities.
+    icon: database-bolt
+    anchor: provider-specific-templates
+    badge: JNoSQL Specialization
+    row: 3
+
+levels:
+  - title: Standard Template
+    by: Jakarta NoSQL
+    icon: database
+    anchor: standard-template
+    text: Standardized persistence operations
+    operations: [Insert, Update, Find, Delete, Query]
+  - title: Database Model Templates
+    by: Eclipse JNoSQL
+    anchor: database-model-templates
+    text: Operations tailored to each database model.
+  - title: Provider-Specific Templates
+    by: Eclipse JNoSQL
+    anchor: provider-specific-templates
+    text: Native capabilities of individual database technologies.
+    providers: [MongoDB, Cassandra, Couchbase, Elasticsearch, Oracle NoSQL, Other providers]
