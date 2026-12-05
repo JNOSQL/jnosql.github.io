@@ -1,14 +1,1 @@
-<aside class="jd-capabilities" aria-labelledby="database-capabilities">
-  <h2 id="database-capabilities">Database Capabilities</h2>
-  <p class="jd-capabilities-intro">Jakarta Data provides a consistent model, but query capabilities vary by database type.</p>
-  <ul>
-{%- for model in site.data.jakarta_data.capabilities %}
-    <li>
-      <a href="{{ model.url | relative_url }}">
-        <span class="jd-capability-icon">{%- include icon.liquid name=model.icon -%}</span>
-        <span class="jd-capability-body"><span class="jd-capability-title">{{ model.title }}</span><span class="jd-capability-text">{{ model.text }}</span></span>
-      </a>
-    </li>
-{%- endfor %}
-  </ul>
-</aside>
+{% include spec-model-cards.liquid models=site.data.jakarta_data.capabilities id="database-capabilities" title="Database Capabilities" intro="Jakarta Data provides a consistent model, but query capabilities vary by database type." %}
