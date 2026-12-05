@@ -118,3 +118,86 @@ metamodel:
   secondary:
     label: Explore Jakarta Data
     href: /docs/jakarta-data.html
+
+persistence:
+  id: jakarta-persistence
+  title: Jakarta Persistence Integration
+  icon: database
+  subtitle: Different Databases. One Repository Experience.
+  text: Bring Jakarta Data to Jakarta Persistence-backed applications. Expand your database choices without abandoning your repository programming model.
+  app: { icon: java-app, title: Your Java Application, text: Your business domain. }
+  data: { icon: jakarta-data, title: Jakarta Data, text: One repository programming model. }
+  nosql: { icon: jakarta-nosql, title: Jakarta NoSQL, text: Native NoSQL integrations. }
+  jpa: { icon: database, title: Jakarta Persistence, text: Compatible persistence providers. }
+  models: [key-value, wide-column, document, graph, time-series, vector]
+  categories:
+    - { icon: columns, title: Relational, text: Traditional relational systems. }
+    - { icon: blocks, title: NewSQL, text: Modern distributed SQL systems. }
+    - { icon: plug, title: Compatible NoSQL, text: Additional persistence technologies. }
+  benefits:
+    - { icon: jakarta-data, title: Common Repository Model, text: Use a familiar Jakarta Data programming model. }
+    - { icon: layers, title: Database Flexibility, text: Choose the appropriate persistence technology for each workload. }
+    - { icon: shield, title: Open Standards, text: Build on Jakarta persistence technologies. }
+  statement: Choose the Database. Keep the Programming Model.
+  primary:
+    label: Discover Jakarta Persistence Integration
+    href: https://github.com/eclipse-jnosql/jnosql-extensions#jakarta-persistence
+
+rest:
+  id: rest-repository
+  title: REST Repository
+  icon: globe
+  subtitle: More Than CRUD. From Repositories to Powerful APIs.
+  text: Transform your Jakarta Data repositories into REST APIs. Generate resources, automatic DTO mappings and expressive dynamic searches at compile time.
+  source: { icon: jakarta-data, title: Your Jakarta Data Repository, text: Define your persistence and API contract. }
+  generation: { icon: gear, title: Compile-Time Generation, text: Write your repository. Generate the infrastructure. }
+  tech:
+    - { icon: globe, title: Jakarta REST, text: Generated HTTP resources. }
+    - { icon: arrows-horizontal, title: MapStruct, text: Automatic DTO mapping., optional: true }
+    - { icon: shield-check, title: Jakarta Security, text: Standard authorization integration., optional: true }
+    - { icon: book, title: MicroProfile OpenAPI, text: API documentation integration., optional: true }
+  http_title: From Java to HTTP
+  http_note: Representative routes for a ProductRepository. Routes can be customized.
+  endpoints:
+    - { method: GET, path: /products, text: Retrieve products. }
+    - { method: GET, path: "/products/{id}", text: Find by identifier. }
+    - { method: POST, path: /products, text: Create a product. }
+    - { method: PUT, path: "/products/{id}", text: Update a product. }
+    - { method: DELETE, path: "/products/{id}", text: Delete a product. }
+    - { method: QUERY, path: /products/search, text: Expressive dynamic search. }
+  query:
+    title: Meet HTTP QUERY
+    subtitle: Express More. Search Smarter.
+    text: Go beyond traditional URL-based filtering. Unlock powerful dynamic searches over HTTP using the Jakarta Data Restriction API.
+    note: Under active development in the project's main branch.
+    request: /products/search
+    conditions:
+      - Category = Books
+      - Price between 20 and 100
+    flow:
+      - { icon: globe, title: HTTP QUERY Request, text: A search sent to your API., purple: true }
+      - { icon: gear, title: Generated Search Infrastructure, text: Automatically translate HTTP search conditions. }
+      - { icon: filter, title: Jakarta Data Restrictions, text: Dynamic query conditions. }
+      - { icon: database, title: Your Database, text: Execute through the persistence provider. }
+  benefits_title: Beyond Generated Endpoints
+  benefits:
+    - { icon: filter, title: Dynamic Searches, text: Expressive HTTP QUERY requests. }
+    - { icon: list-ordered, title: Sorting & Limits, text: Control ordering and result size. }
+    - { icon: pages, title: Advanced Pagination, text: Offset and cursor-based navigation. }
+    - { icon: arrows-horizontal, title: Automatic DTOs, text: Control your API data contract. }
+    - { icon: shield-check, title: Standard Security, text: Jakarta authorization annotations. }
+    - { icon: bolt, title: Build-Time Generation, text: Reduce repetitive API infrastructure. }
+  statement: Less Controller Code. Less Manual Mapping. More Business Value.
+  primary:
+    label: Discover REST Repository
+    href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-rest
+
+cta:
+  title: Build More. Write Less.
+  text: Less infrastructure. More innovation. Powered by open standards.
+  primary:
+    label: Explore JNoSQL Extensions
+    href: https://github.com/eclipse-jnosql/jnosql-extensions#readme
+  secondary:
+    label: GitHub
+    href: https://github.com/eclipse-jnosql/jnosql-extensions
