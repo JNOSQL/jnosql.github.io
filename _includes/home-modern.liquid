@@ -1,0 +1,29 @@
+{%- assign modern = site.data.home.modern -%}
+<section class="home-section home-modern" aria-labelledby="home-modern-title">
+  <h2 class="home-section-title" id="home-modern-title">{{ modern.title }}</h2>
+  <p class="home-section-intro">{{ modern.subtitle }}</p>
+  <div class="home-tabs" data-home-tabs>
+    {%- for tab in modern.tabs %}
+    {%- assign lang = tab.lang | default: "java" %}
+    <section class="home-tab-panel" id="home-tab-{{ tab.id }}" data-tab-title="{{ tab.title }}" data-tab-icon="{{ tab.icon }}" aria-labelledby="home-tab-{{ tab.id }}-title">
+      <h3 class="home-tab-heading" id="home-tab-{{ tab.id }}-title">{{ tab.title }}</h3>
+      <div class="home-tab-layout">
+        <div class="home-tab-code">
+          {%- capture fenced %}
+```{{ lang }}
+{{ tab.code }}```
+          {%- endcapture %}
+          {{ fenced | markdownify }}
+        </div>
+        <div class="home-tab-text">
+          <p>{{ tab.text }}</p>
+          <a class="btn home-btn home-btn-secondary" href="{{ tab.url | relative_url }}">
+            <span>{{ tab.label }}</span>
+            {%- include icon.liquid name="arrow-right" -%}
+          </a>
+        </div>
+      </div>
+    </section>
+    {%- endfor %}
+  </div>
+</section>
