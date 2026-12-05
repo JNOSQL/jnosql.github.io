@@ -1,0 +1,40 @@
+{%- assign s = site.data.extensions.persistence -%}
+<section class="home-section ext-showcase" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
+  <h2 class="home-section-title" id="{{ s.id }}-title"><span class="ext-title-icon">{% include icon.liquid name=s.icon %}</span>{{ s.title }}</h2>
+  <p class="ext-sub">{{ s.subtitle }}</p>
+  <p class="home-section-intro">{{ s.text }}</p>
+  <div class="ext-arch" role="group" aria-label="Conceptual architecture: one Jakarta Data repository model over Jakarta NoSQL and Jakarta Persistence">
+    <div class="ext-level"><span class="ext-step-icon">{% include icon.liquid name=s.app.icon %}</span><span><strong>{{ s.app.title }}</strong><small>{{ s.app.text }}</small></span></div>
+    <div class="ext-vline" aria-hidden="true"></div>
+    <div class="ext-level ext-level-data"><span class="ext-step-icon">{% include icon.liquid name=s.data.icon %}</span><span><strong>{{ s.data.title }}</strong><small>{{ s.data.text }}</small></span></div>
+    <div class="ext-split" aria-hidden="true"></div>
+    <div class="ext-branches">
+      <div class="ext-branch ext-branch-nosql">
+        <div class="ext-branch-head"><span class="ext-step-icon">{% include icon.liquid name=s.nosql.icon %}</span><span><strong>{{ s.nosql.title }}</strong><small>{{ s.nosql.text }}</small></span></div>
+        <ul class="ext-mini ext-mini-6">
+          {%- for id in s.models %}
+          {%- assign model = site.data.home.models | where: "id", id | first %}
+          <li><a href="{{ model.url | relative_url }}">{% include icon.liquid name=model.icon %}<span>{{ model.title }}</span></a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      <div class="ext-branch ext-branch-jpa">
+        <div class="ext-branch-head"><span class="ext-step-icon">{% include icon.liquid name=s.jpa.icon %}</span><span><strong>{{ s.jpa.title }}</strong><small>{{ s.jpa.text }}</small></span></div>
+        <ul class="ext-mini ext-mini-3">
+          {%- for c in s.categories %}
+          <li><span class="ext-mini-item">{% include icon.liquid name=c.icon %}<span>{{ c.title }}</span><small>{{ c.text }}</small></span></li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <ul class="ext-benefits ext-benefits-3">
+    {%- for b in s.benefits %}
+    <li><span class="ext-step-icon">{% include icon.liquid name=b.icon %}</span><strong>{{ b.title }}</strong><small>{{ b.text }}</small></li>
+    {%- endfor %}
+  </ul>
+  <p class="home-statement">{{ s.statement }}</p>
+  <div class="home-actions">
+    <a class="btn home-btn home-btn-primary" href="{{ s.primary.href }}" target="_blank" rel="noopener noreferrer"><span>{{ s.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+  </div>
+</section>
