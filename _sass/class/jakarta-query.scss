@@ -1,0 +1,260 @@
+// Jakarta Query page: language levels diagram, API comparison cards and the
+// portability panel. Builds on the .jd-* components.
+
+.markdown-body h2#language-levels,
+.markdown-body h2#one-query-two-apis,
+.markdown-body h2#query-key-features {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &::before {
+    flex: none;
+    width: 4px;
+    height: 1.1em;
+    content: "";
+    background: $brand-blue;
+    border-radius: 2px;
+  }
+}
+
+.jq-layout .jq-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacer-4;
+
+  @container (min-width: 760px) {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: start;
+  }
+}
+
+.jq-main {
+  min-width: 0;
+  container-type: inline-size;
+
+  > h2:first-child {
+    margin-top: 0;
+  }
+
+  .jd-features {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+
+    @container (min-width: 600px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+// nested JPQL / JCQL diagram
+.markdown-body .jq-levels {
+  margin: $spacer-3 0 $spacer-4;
+}
+
+.markdown-body .jq-level {
+  padding: 14px 18px 16px;
+  border: 1.5px solid $brand-blue;
+  border-radius: $radius-md * 1.5;
+
+  &--outer {
+    background: $bg-active;
+  }
+
+  &--inner {
+    margin-top: 14px;
+    background: #ffffff;
+  }
+
+  .jq-level-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: baseline;
+  }
+
+  .jq-level-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: $text-heading;
+  }
+
+  .jq-level-sub {
+    font-size: $fs-small;
+    font-weight: 700;
+    color: $link-blue;
+  }
+
+  .jq-level-text {
+    margin: 4px 0 0;
+    font-size: $fs-small;
+    color: $text-primary;
+  }
+}
+
+// API comparison cards
+.markdown-body .jq-apis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacer-3;
+  margin: $spacer-3 0 $spacer-4;
+
+  @container (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .jq-api {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  .jq-api-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .jq-api-title {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: $text-heading;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: $link-blue;
+    }
+
+    .icon {
+      width: 1.6rem;
+      height: 1.6rem;
+      color: $brand-blue;
+    }
+  }
+
+  .jq-api-sub {
+    font-size: $fs-small;
+    color: $text-secondary;
+  }
+
+  .jq-api-code {
+    flex: 1;
+    margin: 4px 0 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #e6edf7;
+    background: $bg-code;
+    border-radius: $radius-md;
+
+    code {
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+      white-space: pre;
+      background: none;
+    }
+  }
+}
+
+// portability panel
+.markdown-body .jq-portability {
+  .jq-model {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 0;
+  }
+
+  .jq-model-link {
+    margin-top: 2px;
+    font-size: $fs-small;
+    font-weight: 700;
+    color: $link-blue;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  .jq-compat {
+    margin: 4px 0 14px;
+    padding: 12px 14px;
+    background: $bg-active;
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.5;
+
+    h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: $text-heading;
+    }
+
+    p {
+      margin: 0 0 8px;
+      font-size: $fs-small;
+    }
+  }
+
+  .jq-indicators {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jq-indicator {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    margin: 0;
+    font-size: $fs-small;
+    font-weight: 700;
+    color: $text-heading;
+
+    .icon {
+      width: 1.1rem;
+      height: 1.1rem;
+      color: $brand-blue;
+    }
+  }
+
+  .jq-compat-button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 14px;
+    font-size: $fs-small;
+    font-weight: 700;
+    color: $link-blue-hover;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid $brand-blue;
+    border-radius: $radius-md;
+
+    &:hover,
+    &:focus-visible {
+      background: $bg-subtle;
+    }
+
+    .icon {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}
