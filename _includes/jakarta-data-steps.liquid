@@ -1,5 +1,6 @@
+{%- assign steps = include.items | default: site.data.jakarta_data.steps -%}
 <ol class="jd-steps">
-{%- for step in site.data.jakarta_data.steps %}
+{%- for step in steps %}
   <li class="jd-step">
     <a class="jd-step-link" href="#{{ step.anchor }}">
       <span class="jd-step-head"><span class="jd-step-number">0{{ forloop.index }}</span>{%- include icon.liquid name=step.icon -%}</span>
