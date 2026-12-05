@@ -520,28 +520,252 @@ The query matches products whose first three characters are `USB`, ignoring case
 
 ## Scalar Expressions {#scalar-expressions}
 
-Expressions can use arithmetic operators, compare two attributes and concatenate strings with `||`.
+A scalar expression produces a single value that can take part in a comparison or an assignment. Operands are attributes, literals, parameters, functions or other scalar expressions.
+
+| Expression | Example |
+| --- | --- |
+| Attribute reference | `stock` |
+| Addition | `stock + 10` |
+| Subtraction | `stock - minimumStock` |
+| Multiplication | `price * stock` |
+| Division | `price / 2` |
+| Unary expression | `-stock`, `+stock` |
+| Concatenation | <code>category &#124;&#124; name</code> |
+| Function expression | `ABS(stock)` |
+| Parenthesized expression | `price * (stock + 10)` |
+
+All of these forms are part of the common language and are accepted by Eclipse JNoSQL. Operators such as `%` and `^`, and the `CONCAT` function, are not part of it. Whether a database can evaluate an expression over stored attributes is a separate question, answered by the [compatibility reference](#database-compatibility).
+
+### Attribute-to-attribute comparisons {#attribute-comparisons}
+
+A comparison can have a stored attribute on both sides, so the database compares the two values without the application loading the entities.
 
 ```sql
-FROM Product WHERE stock < minimumStock
-FROM Product WHERE price * stock > 1000
+FROM Product
+WHERE stock < minimumStock
 ```
+
+Returns the products whose stock is below their configured minimum, which is the list to replenish.
+
+```sql
+FROM Product
+WHERE price > stock
+```
+
+Both attributes must have comparable types. Comparing two stored values requires the database to evaluate the expression against stored data, and a database without that capability rejects the query.
+
+### Arithmetic {#arithmetic}
+
+| Operator | Meaning | Example |
+| --- | --- | --- |
+| `+` | Addition | `stock + 10` |
+| `-` | Subtraction | `stock - minimumStock` |
+| `*` | Multiplication | `price * stock` |
+| `/` | Division | `price / 2` |
+| `-` (unary) | Negation | `-stock` |
+| `+` (unary) | Identity | `+stock` |
+
+```sql
+FROM Product
+WHERE stock + 10 < minimumStock
+```
+
+Addition: for a replenishment of 10 units, matches products that would still be below their minimum stock after receiving them.
+
+```sql
+FROM Product
+WHERE stock - minimumStock > 20
+```
+
+Subtraction: matches products holding more than 20 units above their minimum.
+
+```sql
+FROM Product
+WHERE price * stock > 1000
+```
+
+Multiplication: matches products whose stock is worth more than 1000.
+
+```sql
+FROM Product
+WHERE price / 2 < :max
+```
+
+Division: compares half of the price with a bound value.
+
+```sql
+FROM Product
+WHERE -stock < -5
+```
+
+Both unary `-` and unary `+` apply to a numeric operand, and they bind tighter than any binary operator, so `price * -stock` means `price * (-stock)`.
+
+The operands of `+`, `-`, `*` and `/` must be numeric. The specification leaves the precise numeric behavior to the database and the Java type: precision, overflow, the treatment of integer division and the handling of null operands are not guaranteed to be identical across databases. An expression over a wrapper-typed attribute is null when an operand is null.
+
+### Precedence and parentheses {#expression-precedence}
+
+Binary operators are left-associative. From highest to lowest precedence:
+
+| Level | Operators |
+| --- | --- |
+| 1 | Unary `+` and `-` |
+| 2 | `*` and `/` |
+| 3 | `+` and `-` |
+| 4 | <code>&#124;&#124;</code> |
+
+Parentheses override this order.
+
+```sql
+FROM Product
+WHERE price * stock + 10 > 1000
+```
+
+Without parentheses the multiplication runs first: the stock value plus 10.
+
+```sql
+FROM Product
+WHERE price * (stock + 10) > 1000
+```
+
+With parentheses the addition runs first: the price multiplied by the stock plus 10 units.
+
+These parentheses group scalar values. Grouping conditions with `AND` and `OR` is described in [Boolean expressions](#boolean-expressions).
+
+### String concatenation {#string-concatenation}
+
+The concatenation operator is `||`. The language has no `CONCAT` function.
+
+```sql
+FROM Product
+WHERE category || name = :value
+```
+
+```sql
+FROM Product
+WHERE category || ' - ' || name = :value
+```
+
+The second query joins the category, a separator and the name. Any number of operands can be chained, and an operand can be an attribute, a string literal, a bound parameter or a function such as `UPPER`. The operands must be strings, and the expression is a string. `name || stock` is not valid, even though the parser alone does not report it.
+
+Concatenating stored attributes requires the database to compute the value. This is different from building a query string in Java: the operator runs inside the query, against stored data, and a bound parameter is never turned into query text.
+
+### Combining functions and expressions {#combining-expressions}
+
+Functions and operators nest. See [Standard Functions](#standard-functions) for the functions themselves.
+
+```sql
+FROM Product
+WHERE ABS(stock - minimumStock) > 10
+```
+
+Matches products whose stock is more than 10 units away from their target level, above or below.
+
+```sql
+FROM Product
+WHERE LENGTH(name) * 2 > 40
+```
+
+Functions can also be operands of arithmetic. Each nested stored-value expression adds a requirement for the database.
 
 ## Temporal Expressions {#temporal-expressions}
 
-`LOCAL DATE`, `LOCAL TIME` and `LOCAL DATETIME` evaluate to the current date, time and date-time of the database server.
+Temporal expressions refer to the current date or time, so the application does not need to build a literal value.
+
+| Expression | Java temporal type |
+| --- | --- |
+| `LOCAL DATE` | `LocalDate` |
+| `LOCAL TIME` | `LocalTime` |
+| `LOCAL DATETIME` | `LocalDateTime` |
+
+They are local values without a time zone, not instants. `CURRENT_DATE`, `CURRENT_TIME` and `NOW` are not part of the language.
 
 ```sql
-FROM Product WHERE expirationDate < LOCAL DATE
+FROM Product
+WHERE expirationDate < LOCAL DATE
 ```
+
+Returns the products whose expiration date is earlier than the current local date, that is, the expired products.
+
+`Product` has no time-based attribute, so the next two examples use attributes of other entities.
+
+```sql
+FROM Shift
+WHERE startTime < LOCAL TIME
+```
+
+Matches shifts whose `LocalTime` start time has already passed today.
+
+```sql
+FROM Event
+WHERE endsAt < LOCAL DATETIME
+```
+
+Matches events whose `LocalDateTime` end has passed.
+
+**Resolution.** The specification defines these expressions as the current value on the database server. Eclipse JNoSQL resolves them differently: it reads the clock of the application, in the default time zone of the JVM, before the query is sent, and the database receives an ordinary value. The database server clock and time zone are not consulted. One query uses a single instant for all its temporal expressions, so `LOCAL DATE` and `LOCAL DATETIME` in the same query never refer to different moments. Applications and database servers in different time zones can therefore disagree about what "today" means.
+
+**Compatibility.** The compared attribute must be of the matching Java temporal type: a `LocalDate` attribute with `LOCAL DATE`, a `LocalTime` attribute with `LOCAL TIME` and a `LocalDateTime` attribute with `LOCAL DATETIME`. The comparison itself is executed by the database against the stored values, and the way temporal values are stored depends on the provider.
 
 ## Calculated Updates {#calculated-updates}
 
-An `UPDATE` can compute new values from attributes, expressions and functions. Support for calculated updates varies by provider.
+A fixed-value update assigns a literal or a bound value. A calculated update computes the new value from the stored one.
+
+| Form | Example | Needs native execution |
+| --- | --- | --- |
+| Fixed value | `SET stock = :stock` | No |
+| Arithmetic on the stored value | `SET stock = stock - 1` | Yes |
+| Function on the stored value | `SET name = UPPER(name)` | Yes |
+| Concatenation with the stored value | <code>SET name = name &#124;&#124; '!'</code> | Yes |
 
 ```sql
-UPDATE Product SET stock = stock - 1 WHERE id = :id
+UPDATE Product
+SET stock = :stock
+WHERE id = :id
 ```
+
+```sql
+UPDATE Product
+SET stock = stock - 1
+WHERE id = :id
+```
+
+Attributes are referenced by name in `SET` and `WHERE`; `id` names the identifier attribute, and `ID(THIS)` is the equivalent explicit form. The calculated form is executed by the database against the stored value, instead of the application reading the entity, changing it and saving it.
+
+```sql
+UPDATE Product
+SET stock = stock - 1
+WHERE id = :id AND stock > 0
+```
+
+The extra condition prevents the decrement when no stock remains, so the stock never becomes negative.
+
+```sql
+UPDATE Product
+SET price = price * :factor
+WHERE category = :category
+```
+
+With `:factor` bound to `1.1`, every product of the category receives a 10% price increase.
+
+```sql
+UPDATE Product
+SET name = UPPER(name)
+WHERE category = :category
+```
+
+Functions are accepted in assignments, so the names of the matching products are converted to uppercase.
+
+```sql
+UPDATE Product
+SET stock = stock - 1, minimumStock = minimumStock + 1
+WHERE id = :id
+```
+
+A `SET` clause can hold several comma-separated assignments. The order in which assignments that read attributes changed by the same update are applied is not defined, and support for several calculated assignments depends on the provider.
+
+**Execution and guarantees.** Native execution avoids an application-level read-modify-write sequence, but atomicity, transactions and concurrency behavior are those of the underlying database and are not guaranteed to be the same everywhere. A calculated update is not described as atomic or concurrency-safe by the language.
+
+**Unsupported updates.** When a database cannot compute an assignment, the update is rejected with an `UnsupportedOperationException` before any entity is changed. There is no fallback that loads entities and modifies them in Java. An assignment with only literals, parameters or functions of them, such as `SET name = UPPER(:name)`, does not depend on stored data and is evaluated by Eclipse JNoSQL. The [compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) lists which databases support calculated updates.
 
 ## Database Compatibility {#database-compatibility}
 
