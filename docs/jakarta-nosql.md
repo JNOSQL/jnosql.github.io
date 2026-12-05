@@ -52,6 +52,15 @@ public class Product {
     @Column
     private int stock;
 
+    @Column
+    private int minimumStock;
+
+    @Column
+    private String category;
+
+    @Column
+    private LocalDate expirationDate;
+
     Product() {
     }
 
@@ -507,27 +516,190 @@ The fluent APIs above are Jakarta NoSQL and Eclipse JNoSQL Java APIs, distinct f
 
 <span class="jd-badge">Since Jakarta NoSQL 1.1</span>
 
-`Template.query` runs a textual query written in the Jakarta Common Query Language. The entity is inferred from the query string, and parameters are bound by name or position:
+The Query API executes textual queries, written in the Jakarta Common Query Language (JCQL), through a `Template`. Working with it has four steps: **create** the query with `query` or `typedQuery`, **bind** parameter values, **execute** it, and **retrieve** the results. Both types are in the `jakarta.nosql` package.
+
+> **Version note:** the Query API and `@Projection` belong to Jakarta NoSQL 1.1, which is still published as milestones (`1.1.0-M3`, `1.1.0-M4`). Eclipse JNoSQL implements them in milestone builds such as `1.2.0-M2` and `2.0.0-M1`, or in a snapshot build. The final Eclipse JNoSQL `1.2.0` is built on Jakarta NoSQL 1.0 and does not include them. The specification version and the Eclipse JNoSQL version are different numbers.
+
+| API | Purpose |
+| --- | --- |
+| `Template.query(String)` | Creates a `Query` |
+| `Template.typedQuery(String, Class<T>)` | Creates a `TypedQuery<T>` for an entity or a [projection](#projections) type |
+| `Query` | Binds parameters and executes a textual query |
+| `TypedQuery<T>` | A `Query` whose results have the declared Java type `T` |
+| `bind(String, Object)` | Binds a named parameter; the name is written without the colon |
+| `bind(int, Object)` | Binds a positional parameter, starting at 1 |
+| `result()` | Returns all matches as a `List` |
+| `singleResult()` | Returns one match as an `Optional` |
+| `stream()` | Returns the matches as a `Stream` |
+| `executeUpdate()` | Executes an `UPDATE` or `DELETE` query and returns nothing |
+
+A `Query` is mutable and is not thread-safe: do not share one instance between threads.
+
+### SELECT queries {#select-queries}
+
+`query` returns a `Query`. The type of the result list is chosen by the caller:
 
 ```java
 List<Product> products = template
-        .query("SELECT * FROM Product WHERE price > :min")
-        .bind("min", new BigDecimal("100.00"))
-        .result();
-
-List<Product> cheap = template
-        .typedQuery("SELECT * FROM Product WHERE price < :max", Product.class)
-        .bind("max", new BigDecimal("10.00"))
+        .query("FROM Product WHERE category = 'peripherals'")
         .result();
 ```
 
-`typedQuery` returns a `TypedQuery<Product>`, so no result type has to be inferred by the caller. A database that cannot execute dynamic queries throws `UnsupportedOperationException`. For the query language itself, see [Jakarta Query](/docs/jakarta-query.html).
+`typedQuery` declares the result type up front and returns a `TypedQuery<Product>`:
+
+```java
+List<Product> products = template
+        .typedQuery("FROM Product WHERE category = 'peripherals'", Product.class)
+        .result();
+```
+
+Prefer `typedQuery` whenever the result is an entity or a projection: the compiler checks the result type, and Eclipse JNoSQL rejects a query whose `FROM` entity does not match the declared type. For an entity type, the `FROM` clause is optional: `typedQuery("WHERE stock = 0", Product.class)` selects from `Product`.
+
+### Query parameters {#query-parameters}
+
+Always bind values instead of concatenating user input into the query string. Bound values are never parsed as query text, which avoids injection and quoting errors, and leaves the query string constant.
+
+Named parameters start with a colon in the query and are bound without it:
+
+```java
+List<Product> products = template
+        .typedQuery("FROM Product WHERE category = :category AND price <= :maxPrice", Product.class)
+        .bind("category", "peripherals")
+        .bind("maxPrice", new BigDecimal("100.00"))
+        .result();
+```
+
+Positional parameters are written `?1`, `?2`, and so on, and the position passed to `bind` starts at 1. A position lower than 1 throws `IllegalArgumentException`:
+
+```java
+List<Product> products = template
+        .typedQuery("FROM Product WHERE category = ?1 AND price <= ?2", Product.class)
+        .bind(1, "peripherals")
+        .bind(2, new BigDecimal("100.00"))
+        .result();
+```
+
+Use one style per query. Eclipse JNoSQL happens to accept both together, but the specification does not define it. Executing a query with an unbound parameter fails.
+
+Separating the query text from its arguments lets the same definition run with different values. Create the query, bind, execute, and then rebind it from the same thread:
+
+```java
+var query = template.typedQuery("FROM Product WHERE category = :category", Product.class);
+
+List<Product> peripherals = query.bind("category", "peripherals").result();
+List<Product> audio = query.bind("category", "audio").result();
+```
+
+This keeps the query definition in one place. The API makes no promise about statement caching or other database-side optimization.
+
+### Result retrieval {#result-retrieval}
+
+| Method | Returns | When there is no match |
+| --- | --- | --- |
+| `result()` | `List<T>` | An empty list |
+| `singleResult()` | `Optional<T>` | `Optional.empty()` |
+| `stream()` | `Stream<T>` | An empty stream |
+
+```java
+Optional<Product> product = template
+        .typedQuery("FROM Product WHERE name = :name", Product.class)
+        .bind("name", "Keyboard")
+        .singleResult();
+
+product.ifPresentOrElse(
+        found -> System.out.println(found.getName()),
+        () -> System.out.println("No product named Keyboard"));
+```
+
+When more than one entity matches, the specification leaves `singleResult()` provider-specific. Eclipse JNoSQL throws `jakarta.data.exceptions.NonUniqueResultException`:
+
+```java
+try {
+    template.typedQuery("FROM Product WHERE category = :category", Product.class)
+            .bind("category", "peripherals")
+            .singleResult();
+} catch (NonUniqueResultException exception) {
+    // more than one product is in the category
+}
+```
+
+A `Stream` may hold database resources, so close it:
+
+```java
+try (Stream<Product> products = template
+        .typedQuery("FROM Product WHERE stock > 0", Product.class)
+        .stream()) {
+    long expensive = products.filter(p -> p.getPrice().compareTo(BigDecimal.TEN) > 0).count();
+}
+```
+
+`result()`, `singleResult()` and `stream()` are for `SELECT` queries only. They throw `UnsupportedOperationException` on an `UPDATE` or `DELETE`.
+
+### UPDATE and DELETE {#update-and-delete}
+
+Textual mutations run with `executeUpdate()`, which returns `void` and throws `UnsupportedOperationException` when called on a `SELECT`:
+
+```java
+// Update a price
+template.query("UPDATE Product SET price = :price WHERE id = :id")
+        .bind("price", new BigDecimal("89.90"))
+        .bind("id", "keyboard-1")
+        .executeUpdate();
+
+// Decrease the stock (a calculated update)
+template.query("UPDATE Product SET stock = stock - :quantity WHERE id = :id")
+        .bind("quantity", 2)
+        .bind("id", "keyboard-1")
+        .executeUpdate();
+
+// Delete discontinued products
+template.query("DELETE FROM Product WHERE category = :category")
+        .bind("category", "discontinued")
+        .executeUpdate();
+```
+
+The statement returns no count, and under eventual consistency the change may not be visible immediately. Calculated updates such as `stock - :quantity` depend on what the underlying database can express, and mutation and transaction semantics are not identical across providers.
+
+### Query expressions {#query-expressions}
+
+JCQL goes beyond simple comparisons. A few representative expressions on `Product`:
+
+```java
+// Attribute-to-attribute comparison
+template.typedQuery("FROM Product WHERE stock < minimumStock", Product.class).result();
+
+// Standard function
+template.typedQuery("FROM Product WHERE UPPER(name) = :name", Product.class)
+        .bind("name", "KEYBOARD")
+        .result();
+
+// Arithmetic expression
+template.typedQuery("FROM Product WHERE price * stock > :minimum", Product.class)
+        .bind("minimum", new BigDecimal("1000"))
+        .result();
+
+// Temporal expression
+template.typedQuery("FROM Product WHERE expirationDate < LOCAL DATE", Product.class).result();
+```
+
+Expressions that a database cannot evaluate natively are not guaranteed to work, so check the capabilities of your database. The complete function list, grammar and capabilities are in [Jakarta Query](/docs/jakarta-query.html).
+
+Not every database accepts dynamic queries. A provider that cannot run them throws `UnsupportedOperationException`, and a pure Key-Value store is generally limited to identifier-based access; see [Database limitations](#database-abstraction).
 
 ## Projections {#projections}
 
 <span class="jd-badge">Since Jakarta NoSQL 1.1</span>
 
-`@Projection` declares a Java type, usually a record, that holds only selected attributes of an entity instead of the whole entity:
+A projection retrieves selected attributes instead of requiring the whole entity, for example a product catalog that shows only the name and price. It is declared with `@Projection` on a Java record and read with `typedQuery`.
+
+| API | Purpose |
+| --- | --- |
+| `@Projection` | Marks a record as a read-only query result type |
+| `@Projection(from = Product.class)` | Names the entity, so the query may omit `FROM` |
+| `@Column("path")` | Maps a record component to a differently named or nested attribute |
+| `typedQuery(String, Class<T>)` | Executes the query and maps each result to the projection |
+
+### Projection definition {#projection-definition}
 
 ```java
 import jakarta.nosql.Projection;
@@ -537,7 +709,49 @@ public record ProductSummary(String name, BigDecimal price) {
 }
 ```
 
-The `from` attribute names the entity the projection reads. For retrieving projections through a repository, see the examples in [Jakarta Data](/docs/jakarta-data.html#query-modifier-annotations).
+Record components are matched to entity attributes by name. Without `from`, the query must state its `FROM` entity, as in `FROM Product`.
+
+### Selecting attributes {#selecting-attributes}
+
+A single attribute uses a record with one component:
+
+```java
+@Projection(from = Product.class)
+public record ProductName(String name) {
+}
+
+List<ProductName> names = template
+        .typedQuery("SELECT name FROM Product", ProductName.class)
+        .result();
+```
+
+Several attributes map to the record, in the order they are selected:
+
+```java
+List<ProductSummary> catalog = template
+        .typedQuery("SELECT name, price FROM Product", ProductSummary.class)
+        .result();
+```
+
+Projections accept parameters and conditions like any other query:
+
+```java
+List<ProductSummary> affordable = template
+        .typedQuery("SELECT name, price FROM Product WHERE category = :category AND price <= :maxPrice",
+                ProductSummary.class)
+        .bind("category", "peripherals")
+        .bind("maxPrice", new BigDecimal("100.00"))
+        .result();
+```
+
+### Projection limitations {#projection-limitations}
+
+- With an explicit `SELECT` list, the number of selected attributes must equal the number of record components; otherwise Eclipse JNoSQL throws `IllegalArgumentException`.
+- `typedQuery` accepts only entities and `@Projection` records; a type such as `String` is rejected with `IllegalArgumentException`.
+- A projection is a read-only query result, not a persistent entity: it cannot be inserted, updated or deleted.
+- Support for selecting individual attributes varies by database, and a provider may still retrieve the full entity internally, so a projection does not always reduce database I/O.
+
+For repository methods that return projections, see [Jakarta Data](/docs/jakarta-data.html#query-modifier-annotations).
 
 ## Database Model Templates {#database-model-templates}
 
