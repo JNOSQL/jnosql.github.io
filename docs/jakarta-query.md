@@ -142,7 +142,7 @@ ORDER BY price DESC, name ASC
 FROM Product ORDER BY ID(THIS)
 ```
 
-Without `ORDER BY` the order is undefined. Sorting capabilities depend on the database: a database that cannot sort natively may reject the query or sort in Java, and the specification does not require either. Write `ASC` and `DESC` in upper case; the current Eclipse JNoSQL parser only recognizes an upper-case `DESC`.
+Without `ORDER BY` the order is undefined. Sorting capabilities depend on the database: a database that cannot sort natively may reject the query or sort in Java, and the specification does not require either. Write `ASC` and `DESC` in upper case. The Eclipse JNoSQL parser accepts a lower-case `desc` but only recognizes the upper-case `DESC`, so a lower-case direction silently sorts in ascending order.
 
 ### Updating entities {#updating-entities}
 
@@ -179,10 +179,23 @@ JCQL has no `LIMIT`, `OFFSET` or `SKIP` clause. Limits and pagination are suppli
 | --- | --- | --- |
 | Jakarta Data | `Limit`, `PageRequest` and `@First` method parameters or annotations | [Special Parameters](/docs/jakarta-data.html#special-limit), [Pagination](/docs/jakarta-data.html#pagination) |
 | Jakarta NoSQL | `skip` and `limit` on the Fluent API | [Sorting and limits](/docs/jakarta-nosql.html#sorting-and-limits) |
+| Jakarta NoSQL `Query` and `TypedQuery` | None. They only bind parameters and return results with `result`, `stream` and `singleResult` | [Query API](/docs/jakarta-nosql.html#query-api) |
 
-### Outside the common language {#outside-jcql}
+Textual `LIMIT`, `SKIP` and `OFFSET` are not a JNoSQL Specialization: the Eclipse JNoSQL parser rejects `FROM Product LIMIT 10` and `FROM Product SKIP 20 LIMIT 10` with a `QueryException`, in both the `main` and `1.x.x` branches. This is a limit of the implementation as well as of JCQL, so the limit must come from the API that runs the query.
 
-The following belong to the Jakarta Persistence persistence language, not to JCQL, and are not part of this reference: joins, aliases, `GROUP BY`, `HAVING`, `DISTINCT`, aggregate functions other than `COUNT(THIS)`, `NULLS FIRST` and `NULLS LAST`, and labels on selected items (`AS`). The Eclipse JNoSQL parser rejects them, as it does `LIMIT`, `SELECT *` and `SELECT THIS`.
+### Standard Language and JNoSQL Specializations {#outside-jcql}
+
+JCQL is a common subset of the Jakarta Persistence query language (JPQL). Joins, aliases, `GROUP BY`, `HAVING`, `DISTINCT`, aggregate functions other than `COUNT(THIS)`, `NULLS FIRST`, `NULLS LAST` and labels on selected items (`AS`) belong to the persistence language and are outside the common language. The Eclipse JNoSQL parser does not accept them either, nor `SELECT *`, `SELECT THIS`, `!=`, `==` and `LIMIT`.
+
+Eclipse JNoSQL accepts a few forms that JCQL does not define. They are JNoSQL Specializations: they work with Eclipse JNoSQL, but a query that uses them is not portable to another Jakarta Query implementation.
+
+| Capability | Standard JCQL | JNoSQL support | Example |
+| --- | --- | --- | --- |
+| Double-quoted strings | Single quotes only | Parsed as string literals | `WHERE name = "Keyboard"` |
+| Collection parameter in `IN` | A parenthesized list | Parsed; the bound collection supplies the items | `WHERE category IN :categories` |
+| Parameter as a `LIKE` pattern | A string literal | Parsed and bound at execution | `WHERE name LIKE :pattern` |
+
+These forms were checked against the parser in the `main` and `1.x.x` branches, where they behave the same. Parser acceptance does not guarantee execution: whether a database can evaluate the resulting condition is answered by the [compatibility reference](#database-compatibility).
 
 ## Parameters and Literals {#parameters-and-literals}
 
@@ -259,7 +272,7 @@ Conditional expressions decide which entities match a query. They appear in the 
 | `IS NULL` | Null comparison | `expirationDate IS NULL` |
 | `IS NOT NULL` | Non-null comparison | `expirationDate IS NOT NULL` |
 
-`!=` and `==` are not part of the language. Databases that cannot express a condition natively, such as a key-value store that only looks up the identifier, may reject it.
+`!=` and `==` are not part of the language, and the Eclipse JNoSQL parser rejects them; write `<>` for inequality. Databases that cannot express a condition natively, such as a key-value store that only looks up the identifier, may reject it.
 
 ### Comparisons {#comparisons}
 
