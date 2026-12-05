@@ -123,3 +123,102 @@ databases:
     text: Explore around 50 NoSQL database technologies across six database models, including graph databases accessible through Apache TinkerPop.
     label: Explore supported databases
     url: /docs/supported_dbs.html
+
+apps:
+  title: Built for Today's Applications
+  items:
+    - title: Cloud-Native
+      icon: cloud
+      text: Build persistence layers for scalable and distributed environments.
+    - title: Microservices
+      icon: blocks
+      text: Choose the right persistence technology for each service and domain.
+    - title: AI & RAG
+      icon: ai
+      text: Combine operational and vector data for semantic search and retrieval-augmented generation.
+    - title: Real-Time Systems
+      icon: activity
+      text: Work with temporal data, events and high-volume workloads through time-series and distributed databases.
+
+standards:
+  title: Built on Open Standards. Driven by Community.
+  intro: Jakarta EE is the evolution of Java EE. Eclipse JNoSQL brings standardized NoSQL persistence to modern enterprise and cloud-native Java applications.
+  specs_lead: Eclipse JNoSQL implements three complementary Jakarta specifications.
+  specs:
+    - title: Jakarta Data
+      icon: jakarta-data
+      url: /docs/jakarta-data.html
+    - title: Jakarta NoSQL
+      icon: jakarta-nosql
+      url: /docs/jakarta-nosql.html
+    - title: Jakarta Query
+      icon: jakarta-query
+      url: /docs/jakarta-query.html
+  environments: It works in CDI-based applications on Jakarta EE runtimes and on compatible Java SE runtimes, so a full application server is not required for every use case.
+  actions:
+    - title: Learn
+      text: Explore the documentation.
+      icon: book
+      url: /docs/introduction.html
+    - title: Contribute
+      text: Shape the project.
+      icon: git-pull-request
+      url: https://github.com/eclipse-jnosql/jnosql/blob/main/CONTRIBUTING.adoc
+    - title: Connect
+      text: Join the community.
+      icon: users
+      url: https://accounts.eclipse.org/mailing-list/jnosql-dev
+
+modern:
+  title: Modern Java. Less code.
+  subtitle: Focus on your business domain, not persistence boilerplate.
+  tabs:
+    - id: data
+      title: Jakarta Data
+      icon: jakarta-data
+      text: Define what you need and let JNoSQL handle the persistence implementation. Reduce boilerplate and focus on your business domain.
+      label: Explore Jakarta Data
+      url: /docs/jakarta-data.html
+      code: |
+        import jakarta.data.repository.BasicRepository;
+        import jakarta.data.repository.Repository;
+        import java.util.List;
+
+        @Repository
+        public interface ProductRepository
+                extends BasicRepository<Product, String> {
+
+            List<Product> findByCategory(String category);
+        }
+    - id: nosql
+      title: Jakarta NoSQL
+      icon: jakarta-nosql
+      text: Persist your domain objects through standardized APIs while retaining access to database-specific capabilities.
+      label: Explore Jakarta NoSQL
+      url: /docs/jakarta-nosql.html
+      code: |
+        import jakarta.enterprise.context.ApplicationScoped;
+        import jakarta.inject.Inject;
+        import jakarta.nosql.Template;
+
+        @ApplicationScoped
+        public class ProductService {
+
+            @Inject
+            Template template;
+
+            public void register(Product product) {
+                template.insert(product);
+            }
+        }
+    - id: query
+      title: Jakarta Query
+      icon: jakarta-query
+      text: Express business conditions using a common query language across Jakarta persistence APIs. Query capabilities, such as comparing two attributes, depend on the database.
+      label: Explore Jakarta Query
+      url: /docs/jakarta-query.html
+      code: |
+        FROM Product
+        WHERE stock < minimumStock
+        ORDER BY price DESC
+      lang: sql
