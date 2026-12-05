@@ -7,5 +7,7 @@
   label: Database Models
 - id: specifications
   label: Specifications
+- id: ecosystem
+  label: Ecosystem
 - id: reference
   label: Reference
