@@ -25,36 +25,42 @@ models:
   - id: key-value
     title: Key-Value
     icon: key
+    uses: Caching, sessions and fast lookups
     url: /docs/key-value.html
     x: 50
     y: 9
   - id: wide-column
     title: Wide-Column
     icon: columns
+    uses: Distributed and high-volume workloads
     url: /docs/column.html
     x: 88
     y: 30
   - id: document
     title: Document
     icon: file
+    uses: Flexible data and product catalogs
     url: /docs/document.html
     x: 88
     y: 70
   - id: vector
     title: Vector
     icon: vector
+    uses: AI, semantic search and similarity
     url: /docs/vector.html
     x: 50
     y: 91
   - id: time-series
     title: Time Series
     icon: chart
+    uses: Metrics, events and temporal data
     url: /docs/time-series.html
     x: 12
     y: 70
   - id: graph
     title: Graph
     icon: graph
+    uses: Connected data and relationships
     url: /docs/graph.html
     x: 12
     y: 30
@@ -74,3 +80,46 @@ metrics:
     label: NoSQL databases
   - value: "100%"
     label: Open source
+
+why:
+  title: Why Eclipse JNoSQL?
+  items:
+    - title: Open Standards
+      icon: shield
+      text: Built on Jakarta Data, Jakarta NoSQL and Jakarta Query, reducing dependency on proprietary persistence programming models.
+    - title: Developer Productivity
+      icon: rocket
+      text: Spend less time on persistence boilerplate and more on business value, with declarative repositories, standardized mapping and intuitive APIs.
+    - title: Polyglot Persistence
+      icon: layers
+      text: Choose the right database for each workload without learning a completely different programming model.
+    - title: Modern Java
+      icon: code
+      text: Use CDI, modern language features and declarative repositories to build expressive enterprise applications.
+
+philosophy:
+  title: Our Philosophy
+  intro: Different problems require different data models. Your persistence framework should embrace those differences, not hide them.
+  items:
+    - title: Standardize
+      icon: shield-check
+      summary: Common operations and programming contracts.
+      text: Standardized persistence APIs keep everyday code consistent and familiar across databases.
+    - title: Specialize
+      icon: layers
+      summary: Capabilities unique to database models and providers.
+      text: When standardized APIs are not enough, native database capabilities remain within reach.
+    - title: Empower
+      icon: git-branch
+      summary: Architects and developers to make their own choices.
+      text: Select database technologies based on business and architectural requirements.
+  statement: Standardize what is common. Specialize what makes each database unique.
+
+databases:
+  title: The Right Database for the Right Problem
+  order: [key-value, wide-column, document, graph, time-series, vector]
+  ecosystem:
+    title: A broad NoSQL ecosystem
+    text: Explore around 50 NoSQL database technologies across six database models, including graph databases accessible through Apache TinkerPop.
+    label: Explore supported databases
+    url: /docs/supported_dbs.html
