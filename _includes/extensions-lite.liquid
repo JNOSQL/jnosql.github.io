@@ -1,0 +1,34 @@
+{%- assign s = site.data.extensions.lite -%}
+<section class="home-section ext-showcase" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
+  <h2 class="home-section-title" id="{{ s.id }}-title"><span class="ext-title-icon">{% include icon.liquid name=s.icon %}</span>{{ s.title }}</h2>
+  <p class="ext-sub">{{ s.subtitle }}</p>
+  <p class="home-section-intro">{{ s.text }}</p>
+  <div class="ext-compare">
+    {%- assign keys = "traditional,compiled" | split: "," %}
+    {%- for key in keys %}
+    {%- assign col = s[key] %}
+    <div class="ext-flow {% if key == 'compiled' %}ext-flow-lite{% endif %}">
+      <h3>{{ col.title }}</h3>
+      <ol>
+        {%- for step in col.steps %}
+        <li class="ext-step">
+          <span class="ext-step-icon">{% include icon.liquid name=step.icon %}</span>
+          <span><strong>{{ step.title }}</strong>{% if step.text %}<small>{{ step.text }}</small>{% endif %}</span>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+    {%- endfor %}
+  </div>
+  <h3 class="ext-block-title">{{ s.benefits_title }}</h3>
+  <ul class="ext-benefits ext-benefits-6">
+    {%- for b in s.benefits %}
+    <li><span class="ext-step-icon">{% include icon.liquid name=b.icon %}</span><strong>{{ b.title }}</strong><small>{{ b.text }}</small></li>
+    {%- endfor %}
+  </ul>
+  <p class="home-statement">{{ s.statement }}</p>
+  <div class="home-actions">
+    <a class="btn home-btn home-btn-primary" href="{{ s.primary.href }}" target="_blank" rel="noopener noreferrer"><span>{{ s.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+    <a class="btn home-btn home-btn-secondary" href="{{ s.secondary.href | relative_url }}"><span>{{ s.secondary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+  </div>
+</section>
