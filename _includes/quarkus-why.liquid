@@ -1,0 +1,13 @@
+{%- assign why = site.data.quarkus.why -%}
+<section class="home-section qk-why" aria-labelledby="why-quarkus-jnosql">
+  <h2 class="home-section-title" id="why-quarkus-jnosql">{{ why.title }}</h2>
+  <ul class="home-cards qk-benefits">
+    {%- for item in why.items %}
+    <li class="home-card">
+      <span class="home-card-icon">{%- include icon.liquid name=item.icon -%}</span>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.text }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
