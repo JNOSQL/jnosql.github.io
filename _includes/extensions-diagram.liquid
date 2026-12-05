@@ -1,0 +1,12 @@
+<figure class="ext-diagram" aria-label="JNoSQL Extensions provide four independent capabilities">
+  <div class="ext-hub">{% include icon.liquid name="jnosql-extensions" %}<span>JNoSQL Extensions</span></div>
+  <div class="ext-conn" aria-hidden="true"></div>
+  <ul class="ext-nodes">
+    {%- for item in site.data.extensions.extensions.items %}
+    <li class="ext-node">
+      <span class="ext-node-icon">{% include icon.liquid name=item.icon %}</span>
+      <span class="ext-node-name">{{ item.short }}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+</figure>
