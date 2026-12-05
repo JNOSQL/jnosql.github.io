@@ -69,27 +69,27 @@ models:
   - title: Key-Value
     icon: key
     url: /docs/key-value.html
-    text: Primarily identifier-based access. Arbitrary attribute filtering, sorting and aggregation are generally unavailable.
+    text: Access is primarily identifier-based, so arbitrary attribute filtering may be unavailable. Sorting, aggregation and conditional mutations are often restricted.
   - title: Wide-Column
     icon: columns
     url: /docs/column.html
-    text: Queries depend on partition keys, clustering columns and secondary indexes. Filtering and ordering may be restricted.
+    text: Queries typically depend on partition keys, clustering columns and secondary indexes, which can restrict filtering and ordering. Scalar functions depend on the provider.
   - title: Document
     icon: file
     url: /docs/document.html
-    text: Rich attribute filtering and expressions. Function support, indexing and calculated updates vary by provider.
+    text: Attribute-based filtering is typically richer, and indexing affects what runs efficiently. Functions, scalar expressions and calculated updates vary by provider.
   - title: Graph
     icon: graph
     url: /docs/graph.html
-    text: Property-based filtering. Graph traversal and advanced relationship queries may require native APIs.
+    text: Filtering is property-based, and scalar expressions vary by provider. Traversal and relationship-oriented operations may require specialized APIs.
   - title: Time Series
     icon: chart
     url: /docs/time-series.html
-    text: Time-oriented filtering and expressions. Updates and deletes may be restricted by the storage model.
+    text: Time-oriented filtering and temporal queries are typical, but support varies. Updates and deletes may be restricted, and functions and scalar expressions depend on the provider.
   - title: Vector
     icon: vector
     url: /docs/vector.html
-    text: Metadata filtering with limited scalar expressions. Similarity search requires specialized APIs.
+    text: Filtering is typically on metadata, and arithmetic and scalar expressions may be restricted. Similarity search uses specialized vector APIs.
 
 compatibility:
   title: Database Compatibility Reference
