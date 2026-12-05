@@ -50,3 +50,71 @@ philosophy:
     - icon: rocket
       title: Accelerate
       text: Focus on delivering business value.
+
+lite:
+  id: jnosql-lite
+  title: JNoSQL Lite
+  icon: bolt
+  subtitle: Build Smarter. Run Lighter.
+  text: Why spend runtime resources on work that can be done during compilation? Generate persistence mapping at build time and embrace lightweight, cloud-native Java architectures.
+  traditional:
+    title: Traditional Mapping
+    steps:
+      - { icon: file, title: Java Entities }
+      - { icon: search, title: Runtime Reflection, text: Inspect entity metadata. }
+      - { icon: sliders, title: Runtime Mapping, text: Runtime processing. }
+  compiled:
+    title: JNoSQL Lite
+    steps:
+      - { icon: file, title: Java Entities }
+      - { icon: gear, title: Annotation Processor, text: Generate during compilation. }
+      - { icon: code, title: Generated Java Implementation, text: Build-time processing. }
+  benefits_title: Why JNoSQL Lite?
+  benefits:
+    - { icon: rocket, title: Startup Efficiency, text: Reduce runtime mapping initialization. }
+    - { icon: layers, title: Lightweight Runtime, text: Reduce reliance on reflection. }
+    - { icon: cpu, title: Native-Friendly, text: Designed for ahead-of-time compilation environments. }
+    - { icon: cloud, title: Cloud-Native, text: Resource-conscious persistence architecture. }
+    - { icon: shield-check, title: Earlier Validation, text: Discover supported mapping issues during compilation. }
+    - { icon: code, title: Familiar APIs, text: Keep the familiar Jakarta programming model. }
+  statement: Do More at Build Time. Do Less at Runtime.
+  primary:
+    label: Discover JNoSQL Lite
+    href: https://github.com/eclipse-jnosql/jnosql-extensions#jnosql-lite
+  secondary:
+    label: Explore Quarkus Integration
+    href: /docs/quarkus-jnosql.html
+
+metamodel:
+  id: static-metamodel
+  title: JNoSQL Static Metamodel
+  icon: shield-check
+  subtitle: Let the Compiler Help You.
+  text: Replace magic strings with type-safe attribute references. Catch mistakes earlier and refactor your domain model with greater confidence.
+  compare:
+    - kind: plain
+      title: String-Based
+      code: |
+        Sort.desc("price");
+      text: Attribute names are not validated by the Java compiler.
+    - kind: safe
+      title: Type-Safe
+      code: |
+        _Product.price.desc();
+      text: Attribute references are checked at compile time.
+  flow_title: From Your Domain to Type-Safe Expressions
+  flow:
+    - { icon: file, title: Product.java, text: Your domain model. }
+    - { icon: gear, title: Annotation Processor, text: Compile-time generation. }
+    - { icon: code, title: _Product.java, text: Generated metamodel. }
+  benefits:
+    - { icon: shield-check, title: Compile-Time Safety, text: Detect incorrect attribute references earlier. }
+    - { icon: git-branch, title: Safer Refactoring, text: Evolve your domain model with confidence. }
+    - { icon: search, title: IDE Assistance, text: Explore attributes through code completion. }
+  statement: Less Guesswork. More Confidence.
+  primary:
+    label: Discover Static Metamodel
+    href: https://github.com/eclipse-jnosql/jnosql-extensions#jnosql-static-metamodel
+  secondary:
+    label: Explore Jakarta Data
+    href: /docs/jakarta-data.html
