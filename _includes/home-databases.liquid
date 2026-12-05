@@ -1,0 +1,29 @@
+{%- assign databases = site.data.home.databases -%}
+<section class="home-section home-databases" aria-labelledby="home-databases-title">
+  <h2 class="home-section-title" id="home-databases-title">{{ databases.title }}</h2>
+  <div class="home-databases-layout">
+    <ul class="home-model-cards">
+      {%- for id in databases.order -%}
+        {%- assign model = site.data.home.models | where: "id", id | first %}
+      <li>
+        <a class="home-model-card" href="{{ model.url | relative_url }}">
+          {%- include icon.liquid name=model.icon -%}
+          <span class="home-model-card-title">{{ model.title }}</span>
+          <span class="home-model-card-text">{{ model.uses }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+    <aside class="home-ecosystem" aria-labelledby="home-ecosystem-title">
+      <span class="home-ecosystem-icon">{%- include icon.liquid name="database" -%}</span>
+      <div>
+        <h3 id="home-ecosystem-title">{{ databases.ecosystem.title }}</h3>
+        <p>{{ databases.ecosystem.text }}</p>
+        <a class="btn home-btn home-btn-secondary" href="{{ databases.ecosystem.url | relative_url }}">
+          <span>{{ databases.ecosystem.label }}</span>
+          {%- include icon.liquid name="arrow-right" -%}
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
