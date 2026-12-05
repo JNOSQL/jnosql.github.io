@@ -37,4 +37,7 @@ exclude:
   - webpack.config.js
   - jekyll-rtd-theme.gemspec
   - new-home.png
+  - home.png
   - jakarta-data.png
+  - jakarta-nosql.png
+  - jakarta-query.png
