@@ -1,0 +1,44 @@
+{%- assign hero = site.data.home.hero -%}
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero-copy">
+    <p class="home-eyebrow">
+      {%- for item in hero.eyebrow -%}
+        <span>{{ item }}</span>{% unless forloop.last %}<span class="home-eyebrow-dot" aria-hidden="true">·</span>{% endunless %}
+      {%- endfor -%}
+    </p>
+    <h1 id="home-title">{{ hero.title }}</h1>
+    <p class="home-slogan">{{ hero.slogan }}</p>
+    <p class="home-tagline">{{ hero.tagline }}</p>
+    <p class="home-lead">{{ hero.description }}</p>
+    <div class="home-actions">
+      {%- for action in hero.actions -%}
+        <a class="btn home-btn home-btn-{{ action.style }}" href="{{ action.url | relative_url }}"
+          {%- if action.url contains 'https://' %} target="_blank" rel="noopener noreferrer"{% endif -%}>
+          {%- if action.style == "secondary" -%}{%- include icon.liquid name=action.icon -%}{%- endif -%}
+          <span>{{ action.label }}</span>
+          {%- if action.style == "primary" -%}{%- include icon.liquid name=action.icon -%}{%- endif -%}
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="home-hero-visual">
+    <div class="home-models" role="group" aria-label="Six NoSQL database models around Eclipse JNoSQL">
+      <svg class="home-models-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        {%- for model in site.data.home.models -%}
+          <line x1="50" y1="50" x2="{{ model.x }}" y2="{{ model.y }}"></line>
+        {%- endfor -%}
+      </svg>
+      <div class="home-models-center">
+        <img src="{{ '/assets/images/jnosql-column.png' | relative_url }}" width="192" height="196" alt="Eclipse JNoSQL">
+        <span>JNoSQL</span>
+      </div>
+      {%- for model in site.data.home.models %}
+      <a class="home-model home-model-{{ model.id }}" href="{{ model.url | relative_url }}" style="--x: {{ model.x }}%; --y: {{ model.y }}%;">
+        {%- include icon.liquid name=model.icon -%}
+        <span>{{ model.title }}</span>
+      </a>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
