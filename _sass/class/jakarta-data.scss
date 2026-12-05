@@ -11,6 +11,8 @@
 .markdown-body .jd-section-title,
 .markdown-body h2#getting-started,
 .markdown-body h2#key-features,
+.markdown-body h2#database-capabilities,
+.markdown-body h2#query-portability,
 .markdown-body h2#template-levels {
   display: flex;
   align-items: center;
@@ -31,11 +33,11 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 36px;
-  margin: $spacer-4 0 $spacer-5;
+  margin: $spacer-4 0 $spacer-4;
   padding: 0;
   list-style: none;
 
-  @include tablet-up {
+  @container (min-width: 620px) {
     grid-template-columns: repeat(3, 1fr);
     gap: 40px;
   }
@@ -59,7 +61,7 @@
       content: "↓" / "";
       transform: translateX(50%);
 
-      @include tablet-up {
+      @container (min-width: 620px) {
         top: 50%;
         right: -32px;
         bottom: auto;
@@ -89,6 +91,13 @@
     &:focus-visible {
       outline: 2px solid $focus-ring;
       outline-offset: 2px;
+    }
+
+    // active step of the interactive quickstart
+    &[aria-selected="true"] {
+      background: $bg-active;
+      border-color: $brand-blue;
+      box-shadow: inset 0 -4px 0 $brand-blue;
     }
   }
 
@@ -209,104 +218,70 @@
   }
 }
 
-// database capability panel; beside the cards only when the article is wide
+// the article width drives the responsive grids of the specification pages
 .jd-layout {
   container-type: inline-size;
 }
 
-.jd-layout-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacer-4;
-
-  @container (min-width: 720px) {
-    grid-template-columns: minmax(0, 1fr) 280px;
-    align-items: start;
-  }
+// quickstart panels: all steps stay stacked until the script makes them tabs
+.markdown-body .jd-step-panel + .jd-step-panel {
+  margin-top: 24px;
 }
 
-// compact the overview when the capability panel sits beside it
-@container (min-width: 720px) and (max-width: 1099px) {
-  .jd-overview .jd-steps {
-    gap: 26px;
-
-    .jd-step-link {
-      padding: 12px;
-    }
-
-    .jd-step-head .icon,
-    .jd-step-number {
-      width: 2rem;
-      height: 2rem;
-    }
-
-    .jd-step-title {
-      font-size: 1rem;
-    }
-
-    .jd-step-text {
-      font-size: $fs-caption;
-    }
-
-    .jd-step:not(:last-child)::after {
-      right: -22px;
-      width: 18px;
-      font-size: 1.1rem;
-    }
+.markdown-body .jd-quickstart.is-enhanced {
+  .jd-step-panel[hidden] {
+    display: none;
   }
-}
 
-.jd-overview {
-  min-width: 0;
-
-  > h2:first-child {
+  .jd-step-panel + .jd-step-panel {
     margin-top: 0;
   }
 }
 
+.markdown-body .jd-step-panel {
+  scroll-margin-top: calc(#{$header-height} + 16px);
+}
+
 .markdown-body .jd-capabilities {
-  padding: 8px 18px 4px;
-  background: linear-gradient(180deg, #ffffff 0%, $bg-subtle 100%);
-  border: 1px solid $border-color;
-  border-radius: $radius-md * 1.5;
+  margin: $spacer-5 0 $spacer-4;
 
   h2 {
-    margin: 12px 0 4px;
-    padding: 0;
-    font-size: 1.4rem;
-    line-height: 1.3;
+    margin-top: 0;
   }
 
   .jd-capabilities-intro {
-    margin: 0 0 8px;
-    font-size: $fs-small;
+    margin: 0 0 $spacer-3;
     color: $text-secondary;
   }
 
-  ul {
+  // six database-model cards: one column, two on tablets, three on wide articles
+  .jd-model-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $spacer-3;
     margin: 0;
     padding: 0;
     list-style: none;
+
+    @container (min-width: 520px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @container (min-width: 860px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
-  li {
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid $border-color;
-  }
-
-  a {
+  .jd-model-card {
     display: flex;
     gap: 14px;
-    align-items: center;
-    padding: 12px 0;
-    color: $text-primary;
-    text-decoration: none;
-
-    &:hover .jd-capability-title,
-    &:focus-visible .jd-capability-title {
-      color: $link-blue;
-    }
+    align-items: flex-start;
+    min-width: 0;
+    margin: 0;
+    padding: 16px 18px;
+    background: linear-gradient(180deg, #ffffff 0%, $note-bg 100%);
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.5;
   }
 
   .jd-capability-icon {
@@ -329,16 +304,29 @@
   .jd-capability-body {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     min-width: 0;
     font-size: $fs-small;
-    line-height: 1.4;
+    line-height: 1.5;
   }
 
   .jd-capability-title {
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: $text-heading;
+  }
+
+  .jq-model-link {
+    margin-top: auto;
+    padding-top: 2px;
+    font-weight: 700;
+    color: $link-blue;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
   }
 }
 
@@ -453,15 +441,15 @@
 }
 
 .markdown-body .jd-levels {
-  padding: 8px 16px 16px;
+  margin: $spacer-5 0 $spacer-4;
+  padding: 8px 20px 20px;
   background: linear-gradient(180deg, #ffffff 0%, $bg-subtle 100%);
   border: 1px solid $border-color;
   border-radius: $radius-md * 1.5;
 
   h2 {
-    margin: 12px 0 14px;
+    margin: 12px 0 18px;
     padding: 0;
-    font-size: 1.3rem;
     line-height: 1.3;
   }
 
@@ -472,33 +460,50 @@
     list-style: none;
   }
 
+  // vertical by default, horizontal once the article is wide enough
+  ol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+
+    @container (min-width: 800px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 44px;
+    }
+  }
+
   .jd-level {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 0 0 34px;
-    padding: 12px;
+    margin: 0;
+    padding: 16px 14px;
     text-align: center;
     background: $bg-active;
     border: 1px solid $border-color;
     border-radius: $radius-md * 1.5;
 
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    // vertical arrow to the next level
+    // arrow to the next level of specialization
     &:not(:last-child)::after {
       position: absolute;
-      bottom: -30px;
+      bottom: -34px;
       left: 50%;
-      font-size: 1.4rem;
+      font-size: 1.6rem;
       font-weight: 700;
       line-height: 1;
       color: $brand-blue;
       content: "↓" / "";
       transform: translateX(-50%);
+
+      @container (min-width: 800px) {
+        top: 50%;
+        right: -36px;
+        bottom: auto;
+        left: auto;
+        content: "→" / "";
+        transform: translateY(-50%);
+      }
     }
 
     p {
@@ -545,6 +550,7 @@
     font-size: $fs-small;
     font-weight: 600;
     color: $text-heading;
+    flex: none;
 
     li {
       margin: 0;
@@ -574,17 +580,18 @@
 
     a {
       display: flex;
-      gap: 4px;
+      gap: 8px;
       align-items: center;
       justify-content: center;
-      min-height: 2.4rem;
-      padding: 6px 4px;
-      font-size: $fs-caption;
+      height: 100%;
+      min-height: 2.8rem;
+      padding: 6px 8px;
+      font-size: $fs-small;
       font-weight: 700;
+      line-height: 1.25;
       color: $text-heading;
       text-align: center;
       text-decoration: none;
-      overflow-wrap: anywhere;
       background: #ffffff;
       border: 1px solid $border-color;
       border-radius: $radius-md;
@@ -596,19 +603,18 @@
     }
   }
 
+  // database-model chips keep one size and never break their labels
   .jd-level-models {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  .jd-level-models a {
-    flex-direction: column;
-    font-size: 0.75rem;
-    overflow-wrap: normal;
-    min-height: 3.6rem;
+    a {
+      white-space: nowrap;
+    }
 
     .icon {
-      width: 1.4rem;
-      height: 1.4rem;
+      flex: none;
+      width: 1.3rem;
+      height: 1.3rem;
       color: $brand-blue;
     }
   }
