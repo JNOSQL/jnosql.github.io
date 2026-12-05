@@ -1,0 +1,11 @@
+{%- assign hero = site.data.extensions.hero -%}
+<section class="ext-hero" aria-labelledby="jnosql-extensions">
+  <h1 class="ext-brand" id="jnosql-extensions">{% include icon.liquid name="jnosql-extensions" %}<span>JNoSQL Extensions</span></h1>
+  <p class="ext-headline">{{ hero.headline }}</p>
+  <p class="ext-tagline">{{ hero.tagline }}</p>
+  <p class="ext-support">{{ hero.support }}</p>
+  <div class="home-actions">
+    <a class="btn home-btn home-btn-primary" href="{{ hero.primary.href }}"><span>{{ hero.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+    <a class="btn home-btn home-btn-secondary" href="{{ hero.secondary.href }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name="github" %}<span>{{ hero.secondary.label }}</span></a>
+  </div>
+</section>
