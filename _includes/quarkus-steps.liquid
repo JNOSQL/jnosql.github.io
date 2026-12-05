@@ -1,0 +1,16 @@
+{%- assign steps = site.data.quarkus.steps -%}
+<section class="home-section qk-steps" aria-labelledby="zero-to-nosql-in-three-steps">
+  <h2 class="home-section-title" id="zero-to-nosql-in-three-steps">{{ steps.title }}</h2>
+  <ol class="qk-step-list">
+    {%- for item in steps.items %}
+    <li class="qk-step">
+      <a href="{% if item.external %}{{ item.url }}" target="_blank" rel="noopener noreferrer{% else %}{{ item.url }}{% endif %}">
+        <span class="qk-step-head"><span class="qk-step-num">{{ forloop.index | prepend: '0' }}</span>{%- include icon.liquid name=item.icon -%}</span>
+        <strong>{{ item.title }}</strong>
+        <span class="qk-step-text">{{ item.text }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ol>
+  <p class="qk-steps-action"><a class="btn home-btn home-btn-primary" href="{{ steps.action.url }}" target="_blank" rel="noopener noreferrer"><span>{{ steps.action.label }}</span>{% include icon.liquid name="arrow-right" %}</a></p>
+</section>
