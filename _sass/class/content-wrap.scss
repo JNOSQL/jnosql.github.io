@@ -169,40 +169,6 @@
   }
 }
 
-// compact page navigation below the wide breakpoint
-.toc-inline {
-  margin: 0 0 24px;
-  background: $bg-subtle;
-  border: 1px solid $border-color;
-  border-radius: $radius-md;
-
-  @include wide-up {
-    display: none;
-  }
-
-  summary {
-    padding: 10px 14px;
-    font-size: $fs-small;
-    font-weight: 600;
-    color: $text-heading;
-    cursor: pointer;
-  }
-
-  ol {
-    padding: 0 14px 12px 34px;
-    margin: 0;
-    font-size: $fs-small;
-  }
-
-  li {
-    padding: 2px 0;
-  }
-
-  &[hidden] {
-    display: none;
-  }
-}
-
 .page-nav {
   display: flex;
   flex-wrap: wrap;
