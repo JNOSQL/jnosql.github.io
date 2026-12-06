@@ -184,91 +184,6 @@ function setupAnchors() {
   });
 }
 
-/* "On this page" with scroll spy */
-function setupToc() {
-  const body = document.querySelector(".markdown-body");
-  const panels = document.querySelectorAll(".page-toc, .toc-inline");
-  if (!body || panels.length === 0) return;
-
-  const heads = [...body.querySelectorAll("h2[id], h3[id]")].filter(
-    (h) => !h.closest(".toasts")
-  );
-  if (heads.length < 2) return;
-
-  const label = (h) => {
-    const c = h.cloneNode(true);
-    c.querySelectorAll(".anchor").forEach((n) => n.remove());
-    return c.textContent.trim();
-  };
-
-  let html = "";
-  let open = false;
-  heads.forEach((h) => {
-    const sub = h.tagName === "H3";
-    if (sub && !open) {
-      html += "<ol>";
-      open = true;
-    } else if (!sub && open) {
-      html += "</ol></li>";
-      open = false;
-    } else if (!sub && html) {
-      html += "</li>";
-    }
-    html += `<li><a href="#${h.id}">${label(h).replace(/</g, "&lt;")}</a>`;
-    if (sub) html += "</li>";
-  });
-  if (open) html += "</ol></li>";
-  else html += "</li>";
-
-  panels.forEach((p) => {
-    p.querySelector("ol").innerHTML = html;
-    p.hidden = false;
-  });
-
-  const links = [...document.querySelectorAll(".page-toc a")];
-  const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
-  let current = null;
-
-  function update() {
-    let active = heads[0];
-    for (const h of heads) {
-      if (h.getBoundingClientRect().top <= 120) active = h;
-    }
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-      active = heads[heads.length - 1];
-    }
-    if (active === current) return;
-    current = active;
-    links.forEach((a) => {
-      a.classList.remove("is-active");
-      a.removeAttribute("aria-current");
-    });
-    const link = byId.get(active.id);
-    if (link) {
-      link.classList.add("is-active");
-      link.setAttribute("aria-current", "location");
-      const box = link.closest(".page-aside");
-      if (box && box.scrollHeight > box.clientHeight) {
-        const r = link.getBoundingClientRect();
-        const b = box.getBoundingClientRect();
-        if (r.top < b.top || r.bottom > b.bottom) link.scrollIntoView({ block: "nearest" });
-      }
-    }
-  }
-
-  let ticking = false;
-  window.addEventListener("scroll", () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      update();
-    });
-  }, { passive: true });
-  window.addEventListener("resize", update);
-  update();
-}
-
 /* code blocks: header with language label and copy button */
 function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
@@ -499,7 +414,6 @@ setupCodeBlocks();
 setupHomeTabs();
 setupSpecSteps();
 setupTables();
-setupToc();
 restore();
 highlight();
 
