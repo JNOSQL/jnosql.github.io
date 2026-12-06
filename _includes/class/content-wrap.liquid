@@ -20,12 +20,6 @@
             {%- if page.title and page.nav_group and has_h1 == false -%}
                 <h1 class="page-title" itemprop="headline">{{ page.title }}</h1>
             {%- endif -%}
-            {%- if page.nav_group -%}
-            <details class="toc-inline" hidden>
-                <summary>On this page</summary>
-                <ol></ol>
-            </details>
-            {%- endif -%}
             <div class="markdown-body" itemprop="articleBody">
                 {{ content }}
             </div>
@@ -36,11 +30,7 @@
             {% include extra/footer.html %}
         </main>
         {%- if page.nav_group -%}
-        <aside class="page-aside" aria-label="On this page">
-            <nav class="page-toc" aria-labelledby="toc-title" hidden>
-                <h2 class="toc-title" id="toc-title">On this page</h2>
-                <ol></ol>
-            </nav>
+        <aside class="page-aside" aria-label="Page navigation">
             {% include class/_page-links.liquid %}
         </aside>
         {%- endif -%}
