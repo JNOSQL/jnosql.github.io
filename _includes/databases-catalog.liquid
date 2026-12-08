@@ -1,0 +1,62 @@
+{%- assign data = site.data.databases -%}
+<section class="db-section" aria-labelledby="db-catalog-title">
+  <h2 class="sr-only" id="db-catalog-title">Database integrations</h2>
+  <ul class="db-catalog" id="db-catalog" data-view="grid">
+    {%- assign sorted = data.integrations | sort_natural: "name" -%}
+    {%- for db in sorted -%}
+      {%- assign model_ids = "" -%}
+      {%- assign model_count = 0 -%}
+      {%- for entry in data.models -%}
+        {%- if db.docs[entry.id] -%}
+          {%- assign model_ids = model_ids | append: entry.id | append: " " -%}
+          {%- assign model_count = model_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor %}
+    <li class="db-item" data-models="{{ model_ids | strip }}" data-search="{{ db.name | downcase }} {{ db.id }} {{ db.aliases | join: ' ' | downcase }}">
+      <article class="db-card{% if db.description %} db-card-featured{% endif %}" aria-labelledby="db-{{ db.id }}">
+        <div class="db-logo"><img src="{{ '/img/logos/' | append: db.logo | relative_url }}" alt="{{ db.name }} logo" loading="lazy" decoding="async"></div>
+        <div class="db-body">
+          <h3 class="db-name" id="db-{{ db.id }}">{{ db.name }}</h3>
+          <ul class="db-models" aria-label="Supported database models">
+            {%- for entry in data.models -%}
+              {%- if db.docs[entry.id] -%}
+                {%- assign model = site.data.home.models | where: "id", entry.id | first %}
+            <li>{% include icon.liquid name=model.icon %}<span>{{ model.title }}</span></li>
+              {%- endif -%}
+            {%- endfor %}
+          </ul>
+          {%- if db.description %}
+          <p class="db-note">{{ db.description }}</p>
+          {%- endif %}
+        </div>
+        <ul class="db-links">
+          <li class="db-docs">
+            {%- if model_count == 1 -%}
+              {%- assign only = model_ids | strip -%}
+            <a href="{{ data.docs_base }}#{{ db.docs[only] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ db.name }} documentation">{% include icon.liquid name="book" %}<span>Documentation</span></a>
+            {%- else %}
+            <span class="db-docs-label">{% include icon.liquid name="book" %}<span>Documentation</span></span>
+            <ul class="db-docs-models">
+              {%- for entry in data.models -%}
+                {%- if db.docs[entry.id] -%}
+                  {%- assign model = site.data.home.models | where: "id", entry.id | first %}
+              <li><a href="{{ data.docs_base }}#{{ db.docs[entry.id] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ db.name }} documentation for {{ model.title }}">{{ model.title }}</a></li>
+                {%- endif -%}
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+          </li>
+          <li><a href="{{ data.javadoc_base }}/{{ db.javadoc }}/{{ site.jnosql_databases_version }}" target="_blank" rel="noopener noreferrer" aria-label="{{ db.name }} Javadoc">{% include icon.liquid name="code" %}<span>Javadoc</span></a></li>
+          <li><a href="{{ db.website }}" target="_blank" rel="noopener noreferrer" aria-label="{{ db.website_label | default: 'Official website' }}: {{ db.name }}">{% include icon.liquid name="globe" %}<span>{{ db.website_label | default: "Official website" }}</span></a></li>
+        </ul>
+      </article>
+    </li>
+    {%- endfor %}
+  </ul>
+  <div class="db-empty" id="db-empty" hidden>
+    {%- include icon.liquid name="search" -%}
+    <h3>No matching integrations</h3>
+    <p>Try a different database name or database model.</p>
+    <button type="button" class="btn home-btn home-btn-secondary" data-db-clear>Clear filters</button>
+  </div>
+</section>
