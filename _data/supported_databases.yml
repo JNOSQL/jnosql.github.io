@@ -1,0 +1,38 @@
+# Copy for docs/supported_dbs.md. The catalog itself lives in databases.yml.
+hero:
+  title: Supported Databases
+  headline: Your Database. Your Choice.
+  text: Explore the Eclipse JNoSQL ecosystem across six NoSQL database models.
+
+# The models figure is calculated from databases.yml. The databases figure
+# describes ecosystem breadth, including graph databases reached through Apache
+# TinkerPop; it is not a count of JNoSQL drivers. The homepage in home.yml
+# rounds the same ecosystem as about 50.
+metrics:
+  databases:
+    value: "50+"
+    spoken: More than 50
+    label: Databases
+  open_source:
+    value: "100%"
+    label: Open Source
+
+models:
+  title: Explore by Database Model
+
+finder:
+  title: Find Your Integration
+  placeholder: Search MongoDB, Cassandra, Redis...
+  all_models: All database models
+
+reference:
+  title: Understand Database Capabilities
+  text: Explore query portability, supported operations and database-specific capabilities before choosing an integration.
+  label: Explore Query Compatibility
+  url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
+
+cta:
+  title: Your Next Database Integration Starts Here.
+  text: Explore configuration, Java examples and specialized database capabilities.
+  label: Explore Database Drivers
+  url: https://github.com/eclipse-jnosql/jnosql-databases
