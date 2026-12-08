@@ -1,0 +1,41 @@
+{%- assign page_data = site.data.supported_databases -%}
+{%- assign models = site.data.databases.models -%}
+<div class="db-banner">
+  <section class="db-hero" aria-labelledby="supported-databases">
+    <h1 class="db-brand" id="supported-databases">{% include icon.liquid name="database" %}<span>{{ page_data.hero.title }}</span></h1>
+    <p class="db-headline">{{ page_data.hero.headline }}</p>
+    <p class="db-support">{{ page_data.hero.text }}</p>
+  </section>
+
+  <div class="db-orbit" role="group" aria-label="Six NoSQL database models around a central database">
+    <svg class="db-orbit-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <ellipse cx="50" cy="50" rx="36" ry="36"></ellipse>
+    </svg>
+    <svg class="db-orbit-core" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-database"></use></svg>
+    {%- for entry in models -%}
+      {%- assign model = site.data.home.models | where: "id", entry.id | first %}
+    <span class="db-orbit-tile db-orbit-{{ model.id }}" title="{{ model.title }}">{% include icon.liquid name=model.icon %}<span class="sr-only">{{ model.title }}</span></span>
+    {%- endfor %}
+  </div>
+
+  <section class="db-metrics" aria-label="Supported databases at a glance">
+    <ul>
+      <li>
+        {%- include icon.liquid name="layers" -%}
+        <span class="db-metric-text"><span class="db-metric-value">{{ models.size }}</span><span class="db-metric-label">Database Models</span></span>
+      </li>
+      <li>
+        {%- include icon.liquid name="database" -%}
+        <span class="db-metric-text">
+          <span class="db-metric-value" aria-hidden="true">{{ page_data.metrics.databases.value }}</span>
+          <span class="sr-only">{{ page_data.metrics.databases.spoken }}</span>
+          <span class="db-metric-label">{{ page_data.metrics.databases.label }}</span>
+        </span>
+      </li>
+      <li>
+        {%- include icon.liquid name="lock-open" -%}
+        <span class="db-metric-text"><span class="db-metric-value">{{ page_data.metrics.open_source.value }}</span><span class="db-metric-label">{{ page_data.metrics.open_source.label }}</span></span>
+      </li>
+    </ul>
+  </section>
+</div>
