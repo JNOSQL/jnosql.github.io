@@ -1,0 +1,248 @@
+# Catalog behind docs/supported_dbs.md. Each database integration appears once,
+# even when it supports several database models; the number of integrations
+# per model is calculated from the docs keys below.
+#
+# Model titles, icons and pages come from the models list in home.yml.
+# Logos are files in img/logos/. Javadoc is the jnosql-databases artifact,
+# resolved with site.jnosql_databases_version. Each docs entry is an anchor in
+# docs_base, one per supported model. Aliases are extra search terms.
+docs_base: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/README.adoc
+javadoc_base: https://javadocs.dev/org.eclipse.jnosql.databases
+
+# Canonical order. anchor keeps the heading id the page used before the redesign.
+models:
+  - id: key-value
+  - id: wide-column
+    anchor: column
+  - id: document
+  - id: graph
+  - id: time-series
+  - id: vector
+
+integrations:
+  - id: arangodb
+    name: ArangoDB
+    logo: ArangoDB.png
+    website: https://arangodb.com/
+    javadoc: jnosql-arangodb
+    docs:
+      key-value: arangodb-key-value
+      document: arangodb-document
+      graph: arangodb-graph
+
+  - id: couchbase
+    name: Couchbase
+    logo: couchbase.svg
+    website: https://www.couchbase.com/
+    javadoc: jnosql-couchbase
+    docs:
+      key-value: couchbase-key-value
+      document: couchbase-document
+
+  - id: dynamodb
+    name: DynamoDB
+    logo: dynamodb.svg
+    website: https://aws.amazon.com/dynamodb/
+    javadoc: jnosql-dynamodb
+    aliases: [amazon, aws]
+    docs:
+      key-value: dynamodb-key-value
+      document: dynamodb-document
+
+  - id: hazelcast
+    name: Hazelcast
+    logo: hazelcast.svg
+    website: https://hazelcast.com/
+    javadoc: jnosql-hazelcast
+    docs:
+      key-value: hazelcast
+
+  - id: infinispan
+    name: Infinispan
+    logo: infinispan.svg
+    website: https://infinispan.org/
+    javadoc: jnosql-infinispan
+    docs:
+      key-value: infinispan
+
+  - id: memcached
+    name: Memcached
+    logo: memcached.png
+    website: https://memcached.org/
+    javadoc: jnosql-memcached
+    docs:
+      key-value: memcached
+
+  - id: oracle-nosql
+    name: Oracle NoSQL
+    logo: oracle.png
+    website: https://www.oracle.com/database/nosql/
+    javadoc: jnosql-oracle-nosql
+    aliases: [oracle]
+    docs:
+      key-value: oracle-nosql-key-value
+      document: oracle-nosql-document
+
+  - id: redis
+    name: Redis
+    logo: redis.png
+    website: https://redis.io/
+    javadoc: jnosql-redis
+    docs:
+      key-value: redis
+
+  - id: riak
+    name: Riak
+    logo: riak.png
+    website: https://riak.com/
+    javadoc: jnosql-riak
+    docs:
+      key-value: riak
+
+  - id: valkey
+    name: Valkey
+    logo: valkey.png
+    website: https://valkey.io/
+    javadoc: jnosql-valkey
+    docs:
+      key-value: valkey
+
+  - id: cassandra
+    name: Apache Cassandra
+    logo: cassandra.png
+    website: https://cassandra.apache.org/
+    javadoc: jnosql-cassandra
+    docs:
+      wide-column: cassandra
+
+  - id: scylladb
+    name: ScyllaDB
+    logo: scylladb.png
+    website: https://www.scylladb.com/
+    javadoc: jnosql-scylladb
+    docs:
+      wide-column: scylladb
+
+  - id: hbase
+    name: Apache HBase
+    logo: hbase.png
+    website: https://hbase.apache.org/
+    javadoc: jnosql-hbase
+    docs:
+      wide-column: hbase
+
+  - id: couchdb
+    name: Apache CouchDB
+    logo: couchdb.png
+    website: https://couchdb.apache.org/
+    javadoc: jnosql-couchdb
+    docs:
+      document: couchdb
+
+  - id: elasticsearch
+    name: Elasticsearch
+    logo: elastic.svg
+    website: https://www.elastic.co/elasticsearch
+    javadoc: jnosql-elasticsearch
+    aliases: [elastic]
+    docs:
+      document: elasticsearch
+
+  - id: mongodb
+    name: MongoDB
+    logo: mongodb.png
+    website: https://www.mongodb.com/
+    javadoc: jnosql-mongodb
+    docs:
+      document: mongodb
+
+  - id: orientdb
+    name: OrientDB
+    logo: orientdb.png
+    website: https://orientdb.dev/
+    javadoc: jnosql-orientdb
+    docs:
+      document: orientdb
+
+  - id: ravendb
+    name: RavenDB
+    logo: ravendb.png
+    website: https://ravendb.net/
+    javadoc: jnosql-ravendb
+    docs:
+      document: ravendb
+
+  - id: solr
+    name: Apache Solr
+    logo: solr.svg
+    website: https://solr.apache.org/
+    javadoc: jnosql-solr
+    docs:
+      document: solr
+
+  - id: tinkerpop
+    name: Apache TinkerPop
+    logo: apache-tinkerpop.png
+    website: https://tinkerpop.apache.org/
+    website_label: Explore ecosystem
+    description: One integration. Multiple graph databases.
+    javadoc: jnosql-tinkerpop
+    aliases: [gremlin]
+    docs:
+      graph: tinkerpop-integration
+
+  - id: neo4j
+    name: Neo4j
+    logo: neo4j.png
+    website: https://neo4j.com/
+    javadoc: jnosql-neo4j
+    docs:
+      graph: neo4j
+
+  - id: influxdb
+    name: InfluxDB
+    logo: influxdb.png
+    website: https://www.influxdata.com/
+    javadoc: jnosql-influxdb
+    docs:
+      time-series: influxdb
+
+  - id: iotdb
+    name: Apache IoTDB
+    logo: apache-io-tbd.png
+    website: https://iotdb.apache.org/
+    javadoc: jnosql-iotdb
+    docs:
+      time-series: apache-iotdb
+
+  - id: questdb
+    name: QuestDB
+    logo: questdb.png
+    website: https://questdb.com/
+    javadoc: jnosql-questdb
+    docs:
+      time-series: questdb
+
+  - id: qdrant
+    name: Qdrant
+    logo: qdrant.png
+    website: https://qdrant.tech/
+    javadoc: jnosql-qdrant
+    docs:
+      vector: qdrant
+
+  - id: milvus
+    name: Milvus
+    logo: milvus.png
+    website: https://milvus.io/
+    javadoc: jnosql-milvus
+    docs:
+      vector: milvus
+
+  - id: weaviate
+    name: Weaviate
+    logo: weaviate.png
+    website: https://weaviate.io/
+    javadoc: jnosql-weaviate
+    docs:
+      vector: weaviate
