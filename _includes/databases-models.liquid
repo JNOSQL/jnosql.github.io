@@ -1,0 +1,21 @@
+{%- assign page_data = site.data.supported_databases -%}
+{%- assign integrations = site.data.databases.integrations -%}
+<section class="db-section" aria-labelledby="db-models-title">
+  <h2 class="db-title" id="db-models-title">{{ page_data.models.title }}</h2>
+  <ul class="db-models-grid">
+    {%- for entry in site.data.databases.models -%}
+      {%- assign model = site.data.home.models | where: "id", entry.id | first -%}
+      {%- assign count = 0 -%}
+      {%- for db in integrations -%}
+        {%- if db.docs[entry.id] -%}{%- assign count = count | plus: 1 -%}{%- endif -%}
+      {%- endfor %}
+    <li>
+      <button type="button" class="db-model-card" id="{{ entry.anchor | default: entry.id }}" data-model="{{ entry.id }}" aria-pressed="false" disabled>
+        {%- include icon.liquid name=model.icon -%}
+        <span class="db-model-name">{{ model.title }}</span>
+        <span class="db-model-count">{{ count }} integration{% if count != 1 %}s{% endif %}</span>
+      </button>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
