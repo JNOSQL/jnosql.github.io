@@ -1,0 +1,857 @@
+// Supported Databases page: hero, model filters and the integration catalog.
+// Logos are the vendor assets in img/logos/; icons come from icons.liquid.
+
+.content-grid:has(.db) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.article:has(.db) {
+  max-width: none;
+}
+
+.markdown-body .db {
+  container-type: inline-size;
+
+  a {
+    text-decoration: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  svg.icon {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  li + li {
+    margin-top: 0;
+  }
+}
+
+// hero banner: copy, model orbit and metrics share one panel
+.markdown-body .db-banner {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "hero"
+    "orbit"
+    "metrics";
+  gap: 20px 24px;
+  align-items: center;
+  padding: 24px 20px;
+  margin-bottom: 40px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba($brand-blue, 0.16) 0%, rgba($brand-blue, 0) 70%),
+    linear-gradient(135deg, $note-bg 0%, #fff 70%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 2;
+
+  &::before {
+    position: absolute;
+    inset: auto 0 0;
+    height: 55%;
+    pointer-events: none;
+    content: "";
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 200' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%230a84ff' stroke-opacity='.18' stroke-width='1.5'%3E%3Cpath d='M0 120C150 60 260 170 430 110S700 30 900 100'/%3E%3Cpath d='M0 150C150 90 260 200 430 140S700 60 900 130'/%3E%3Cpath d='M0 180C150 120 260 230 430 170S700 90 900 160'/%3E%3C/g%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+  }
+
+  > * {
+    position: relative;
+    min-width: 0;
+  }
+
+  @container (min-width: 820px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    grid-template-areas:
+      "hero orbit"
+      "metrics orbit";
+    padding: 28px 32px;
+  }
+}
+
+.markdown-body .db-hero {
+  grid-area: hero;
+}
+
+.markdown-body .db-brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 18px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: $text-heading;
+  border: 0;
+
+  svg.icon {
+    width: 2rem;
+    height: 2rem;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .db-headline {
+  margin: 0 0 12px;
+  font-size: unquote("clamp(2rem, 1.3rem + 2.6vw, 3rem)");
+  font-weight: 800;
+  line-height: 1.1;
+  color: $text-heading;
+}
+
+.markdown-body .db-support {
+  max-width: 24em;
+  margin: 0;
+  font-size: unquote("clamp(1.1rem, 1rem + 0.6vw, 1.35rem)");
+  font-weight: 600;
+  line-height: 1.35;
+  color: $brand-blue;
+}
+
+// orbit illustration
+.markdown-body .db-orbit {
+  position: relative;
+  grid-area: orbit;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+.markdown-body .db-orbit-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  ellipse {
+    fill: none;
+    stroke: rgba($brand-blue, 0.5);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1 6;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.markdown-body .db-orbit-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42%;
+  height: 42%;
+  stroke: $brand-blue;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: rgba($brand-blue, 0.2);
+  transform: translate(-50%, -50%);
+}
+
+.markdown-body .db-orbit-tile {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  place-items: center;
+  width: 20%;
+  aspect-ratio: 1;
+  color: $brand-blue;
+  background: $bg-page;
+  border: 1px solid $border-color;
+  border-radius: 22%;
+  box-shadow: $shadow-md;
+  transform: translate(-50%, -50%);
+
+  svg.icon {
+    width: 56%;
+    height: 56%;
+  }
+}
+
+$db-orbit-positions: (
+  "key-value": (30%, 19%),
+  "wide-column": (70%, 19%),
+  "document": (86%, 52%),
+  "vector": (70%, 82%),
+  "time-series": (30%, 82%),
+  "graph": (14%, 52%),
+);
+
+@each $id, $pos in $db-orbit-positions {
+  .markdown-body .db-orbit-#{$id} {
+    --x: #{nth($pos, 1)};
+    --y: #{nth($pos, 2)};
+  }
+}
+
+// metrics
+.markdown-body .db-metrics {
+  grid-area: metrics;
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+    padding: 12px 8px;
+    text-align: center;
+    background: rgba(#fff, 0.9);
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 1.4;
+    box-shadow: $shadow-sm;
+
+    svg.icon {
+      width: 1.8rem;
+      height: 1.8rem;
+      color: $brand-blue;
+    }
+
+    @container (min-width: 560px) {
+      flex-direction: row;
+      gap: 14px;
+      justify-content: center;
+      padding: 14px 16px;
+      text-align: left;
+    }
+  }
+}
+
+.markdown-body .db-metric-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.markdown-body .db-metric-value {
+  font-size: unquote("clamp(1.5rem, 1.2rem + 1vw, 2rem)");
+  font-weight: 800;
+  line-height: 1.1;
+  color: $text-heading;
+}
+
+.markdown-body .db-metric-label {
+  font-size: $fs-small;
+  line-height: 1.3;
+  color: $text-primary;
+}
+
+// sections
+.markdown-body .db-section {
+  margin-bottom: 40px;
+}
+
+.markdown-body .db-finder {
+  margin-bottom: 0;
+}
+
+.markdown-body .db-title {
+  padding: 0;
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: $text-heading;
+  border: 0;
+
+  .anchor {
+    display: none;
+  }
+}
+
+// database-model cards
+.markdown-body .db-models-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @container (max-width: 299px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container (min-width: 520px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .db-model-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 18px 8px;
+  font: inherit;
+  color: $text-heading;
+  text-align: center;
+  cursor: pointer;
+  background: $bg-page;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.4;
+  box-shadow: $shadow-sm;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+
+  svg.icon {
+    width: 2rem;
+    height: 2rem;
+    color: $brand-blue;
+  }
+
+  &:disabled {
+    color: $text-heading;
+    cursor: default;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $brand-blue;
+    box-shadow: 0 6px 18px rgba($brand-blue, 0.16);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"] {
+    background: $bg-active;
+    border-color: $brand-blue;
+    box-shadow: inset 0 0 0 1px $brand-blue;
+
+    &::after {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      color: #fff;
+      content: "\2713";
+      background: $brand-blue;
+      border-radius: 50%;
+    }
+  }
+}
+
+.markdown-body .db-model-name {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.markdown-body .db-model-count {
+  font-size: $fs-small;
+  font-weight: 600;
+  color: $link-blue;
+}
+
+// catalog controls
+.markdown-body .db-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  @container (min-width: 760px) {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 280px) auto;
+  }
+}
+
+.markdown-body .db-search {
+  position: relative;
+
+  svg.icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    width: 1.2rem;
+    height: 1.2rem;
+    color: $text-heading;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+}
+
+.markdown-body .db-search input,
+.markdown-body .db-select select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: $text-primary;
+  background-color: $bg-page;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  box-shadow: none;
+
+  &:focus {
+    border-color: $brand-blue;
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
+  }
+}
+
+.markdown-body .db-search input {
+  padding-left: 44px;
+}
+
+.markdown-body .db-select select {
+  padding-right: 40px;
+  appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b2a5b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+}
+
+.markdown-body .db-view {
+  display: inline-flex;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+}
+
+.markdown-body .db-view-option {
+  position: relative;
+  display: flex;
+  margin: 0;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-width: 86px;
+    height: 44px;
+    padding: 0 16px;
+    font-weight: 600;
+    color: $text-heading;
+    background: $bg-page;
+  }
+
+  input:checked + span {
+    color: #fff;
+    background: $brand-navy;
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid $focus-ring;
+    outline-offset: -3px;
+  }
+
+  input:checked:focus-visible + span {
+    outline-color: #fff;
+  }
+}
+
+.markdown-body .db-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 14px 0 20px;
+}
+
+.markdown-body .db-count {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: $text-primary;
+}
+
+.markdown-body .db-clear {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: $fs-small;
+  font-weight: 600;
+  color: $link-blue;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: $radius-sm;
+
+  &:hover {
+    color: $link-blue-hover;
+    background: $bg-active;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 1px;
+  }
+}
+
+// integration catalog (grid by default, list through data-view)
+.markdown-body .db-catalog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+
+  @container (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container (min-width: 1280px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .db-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 18px 18px 14px;
+  background: $bg-page;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.4;
+  box-shadow: $shadow-sm;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: $border-strong;
+    box-shadow: $shadow-md;
+  }
+}
+
+.markdown-body .db-card-featured {
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border-color: rgba($brand-blue, 0.4);
+}
+
+.markdown-body .db-logo {
+  display: flex;
+  align-items: center;
+  height: 60px;
+
+  img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 170px;
+    max-height: 56px;
+    object-fit: contain;
+    background: transparent;
+  }
+}
+
+.markdown-body .db-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.markdown-body .db-name {
+  padding: 0;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: $text-heading;
+  border: 0;
+}
+
+.markdown-body .db-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  li {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: $fs-caption;
+    font-weight: 600;
+    line-height: 1.3;
+    color: $text-heading;
+    background: $bg-subtle;
+    border: 1px solid $border-color;
+    border-radius: $radius-md * 0.8;
+  }
+
+  svg.icon {
+    width: 1rem;
+    height: 1rem;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .db-note {
+  padding: 10px 12px;
+  margin: 0;
+  font-size: $fs-small;
+  font-weight: 700;
+  line-height: 1.4;
+  color: $text-heading;
+  background: rgba($brand-blue, 0.1);
+  border-radius: $radius-md * 0.8;
+}
+
+.markdown-body .db-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding-top: 12px;
+  margin-top: auto;
+  font-size: $fs-caption;
+  font-weight: 600;
+  border-top: 1px solid $border-color;
+
+  a {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    color: $link-blue;
+    border-radius: $radius-sm;
+
+    &:hover {
+      color: $link-blue-hover;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus-ring;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.markdown-body .db-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.markdown-body .db-docs-label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: $link-blue;
+}
+
+.markdown-body .db-docs-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+
+  li + li::before {
+    padding: 0 6px;
+    color: $text-secondary;
+    content: "\00b7";
+  }
+}
+
+// list view
+.markdown-body .db-catalog[data-view="list"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+
+  .db-card {
+    display: grid;
+    grid-template-areas:
+      "logo body"
+      "links links";
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 10px 16px;
+    align-items: center;
+    padding: 12px 16px;
+
+    @container (min-width: 760px) {
+      grid-template-areas: "logo body links";
+      grid-template-columns: 140px minmax(0, 1fr) auto;
+      gap: 20px;
+    }
+  }
+
+  .db-logo {
+    grid-area: logo;
+    height: 44px;
+
+    img {
+      max-width: 120px;
+      max-height: 40px;
+    }
+  }
+
+  .db-body {
+    grid-area: body;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+  }
+
+  .db-name {
+    font-size: 1rem;
+  }
+
+  .db-note {
+    flex-basis: 100%;
+  }
+
+  .db-links {
+    grid-area: links;
+    justify-content: flex-start;
+    padding-top: 10px;
+    margin-top: 0;
+
+    @container (min-width: 760px) {
+      justify-content: flex-end;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+}
+
+// empty state
+.markdown-body .db-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 40px 20px;
+  text-align: center;
+  background: $bg-subtle;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md * 1.4;
+
+  > svg.icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    color: $brand-blue;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: $text-heading;
+  }
+
+  p {
+    margin: 0 0 8px;
+    color: $text-secondary;
+  }
+}
+
+// query compatibility reference
+.markdown-body .db-reference {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 22px;
+  background: linear-gradient(135deg, $note-bg 0%, #fff 80%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.6;
+
+  @container (min-width: 760px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 22px;
+    padding: 20px 28px;
+  }
+
+  p {
+    max-width: 44em;
+    margin: 0;
+    color: $text-primary;
+  }
+}
+
+.markdown-body .db-reference-icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: $brand-blue;
+  background: $bg-page;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.2;
+  box-shadow: $shadow-sm;
+
+  svg.icon {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}
+
+.markdown-body .db-reference-title {
+  padding: 0;
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: $text-heading;
+  border: 0;
+
+  .anchor {
+    display: none;
+  }
+}
+
+.markdown-body .db-cta {
+  margin-bottom: 8px;
+}
