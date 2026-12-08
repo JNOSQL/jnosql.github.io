@@ -408,12 +408,104 @@ function setupSpecSteps() {
   });
 }
 
+/* supported databases: search, model filter and grid/list view over the rendered catalog */
+function setupDatabaseCatalog() {
+  const catalog = document.getElementById("db-catalog");
+  const controls = document.getElementById("db-controls");
+  if (!catalog || !controls) return;
+
+  const search = document.getElementById("db-search");
+  const select = document.getElementById("db-model");
+  const count = document.getElementById("db-count");
+  const empty = document.getElementById("db-empty");
+  const finder = document.getElementById("db-finder");
+  const clearButtons = document.querySelectorAll("#db-clear, [data-db-clear]");
+  const cards = [...document.querySelectorAll(".db-model-card")];
+  const items = [...catalog.querySelectorAll(".db-item")];
+  const state = { query: "", model: "", view: "grid" };
+
+  const normalize = (text) => text.trim().toLowerCase();
+
+  function render() {
+    const query = normalize(state.query);
+    let shown = 0;
+    items.forEach((item) => {
+      const matchesModel =
+        !state.model || item.dataset.models.split(" ").includes(state.model);
+      const matchesText = !query || item.dataset.search.includes(query);
+      const visible = matchesModel && matchesText;
+      item.hidden = !visible;
+      if (visible) shown += 1;
+    });
+
+    const active = Boolean(state.model || query);
+    count.textContent =
+      shown === 0
+        ? "No integrations found"
+        : `${shown} integration${shown === 1 ? "" : "s"} found`;
+    empty.hidden = shown !== 0;
+    catalog.hidden = shown === 0;
+    document.getElementById("db-clear").hidden = !active;
+    select.value = state.model;
+    cards.forEach((card) =>
+      card.setAttribute("aria-pressed", String(card.dataset.model === state.model))
+    );
+    catalog.dataset.view = state.view;
+  }
+
+  search.addEventListener("input", () => {
+    state.query = search.value;
+    render();
+  });
+
+  select.addEventListener("change", () => {
+    state.model = select.value;
+    render();
+  });
+
+  controls.addEventListener("submit", (e) => e.preventDefault());
+  controls.querySelectorAll("input[name='db-view']").forEach((radio) =>
+    radio.addEventListener("change", () => {
+      state.view = radio.value;
+      render();
+    })
+  );
+
+  cards.forEach((card) => {
+    card.disabled = false;
+    card.addEventListener("click", () => {
+      const selecting = state.model !== card.dataset.model;
+      state.model = selecting ? card.dataset.model : "";
+      render();
+      if (selecting) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        finder.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+    });
+  });
+
+  clearButtons.forEach((button) =>
+    button.addEventListener("click", () => {
+      state.query = "";
+      state.model = "";
+      search.value = "";
+      render();
+      // the focused button is hidden once filters are cleared
+      if (document.activeElement === document.body) search.focus();
+    })
+  );
+
+  controls.hidden = false;
+  render();
+}
+
 setupDrawer();
 setupAnchors();
 setupCodeBlocks();
 setupHomeTabs();
 setupSpecSteps();
 setupTables();
+setupDatabaseCatalog();
 restore();
 highlight();
 
