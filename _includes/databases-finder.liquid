@@ -1,0 +1,36 @@
+{%- assign page_data = site.data.supported_databases -%}
+<section class="db-section db-finder" id="db-finder" aria-labelledby="db-finder-title">
+  <h2 class="db-title" id="db-finder-title">{{ page_data.finder.title }}</h2>
+  <form class="db-controls" id="db-controls" role="search" aria-label="Filter database integrations" hidden>
+    <div class="db-search">
+      {%- include icon.liquid name="search" -%}
+      <label class="sr-only" for="db-search">Search database integrations by name</label>
+      <input id="db-search" type="search" placeholder="{{ page_data.finder.placeholder }}" autocomplete="off" spellcheck="false" aria-controls="db-catalog">
+    </div>
+    <div class="db-select">
+      <label class="sr-only" for="db-model">Filter by database model</label>
+      <select id="db-model" aria-controls="db-catalog">
+        <option value="">{{ page_data.finder.all_models }}</option>
+        {%- for entry in site.data.databases.models -%}
+          {%- assign model = site.data.home.models | where: "id", entry.id | first %}
+        <option value="{{ entry.id }}">{{ model.title }}</option>
+        {%- endfor %}
+      </select>
+    </div>
+    <fieldset class="db-view">
+      <legend class="sr-only">Catalog view</legend>
+      <label class="db-view-option">
+        <input type="radio" name="db-view" value="grid" checked>
+        <span>{% include icon.liquid name="grid" %}Grid</span>
+      </label>
+      <label class="db-view-option">
+        <input type="radio" name="db-view" value="list">
+        <span>{% include icon.liquid name="list" %}List</span>
+      </label>
+    </fieldset>
+  </form>
+  <div class="db-status">
+    <p class="db-count" id="db-count" role="status" aria-live="polite">{{ site.data.databases.integrations.size }} integration{% if site.data.databases.integrations.size != 1 %}s{% endif %} found</p>
+    <button type="button" class="db-clear" id="db-clear" hidden>{% include icon.liquid name="x-circle" %}<span>Clear filters</span></button>
+  </div>
+</section>
