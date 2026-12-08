@@ -1,0 +1,31 @@
+{%- assign ref = site.data.supported_databases.reference -%}
+{%- assign cta = site.data.supported_databases.cta -%}
+<section class="db-section db-reference" aria-labelledby="db-reference-title">
+  <span class="db-reference-icon">{%- include icon.liquid name="list-filter" -%}</span>
+  <div class="db-reference-copy">
+    <h2 class="db-reference-title" id="db-reference-title">{{ ref.title }}</h2>
+    <p>{{ ref.text }}</p>
+  </div>
+  <a class="btn home-btn home-btn-secondary" href="{{ ref.url }}" target="_blank" rel="noopener noreferrer">
+    <span>{{ ref.label }}</span>
+    {%- include icon.liquid name="external-link" -%}
+  </a>
+</section>
+
+<section class="home-cta db-cta" aria-labelledby="db-cta-title">
+  <svg class="home-cta-waves" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 120C150 60 260 170 430 110S700 30 900 100"></path>
+    <path d="M0 150C150 90 260 200 430 140S700 60 900 130"></path>
+    <path d="M0 180C150 120 260 230 430 170S700 90 900 160"></path>
+  </svg>
+  <div class="home-cta-copy">
+    <h2 id="db-cta-title">{{ cta.title }}</h2>
+    <p>{{ cta.text }}</p>
+  </div>
+  <div class="home-cta-actions">
+    <a class="btn home-btn home-btn-cta-primary" href="{{ cta.url }}" target="_blank" rel="noopener noreferrer">
+      <span>{{ cta.label }}</span>
+      {%- include icon.liquid name="arrow-right" -%}
+    </a>
+  </div>
+</section>
