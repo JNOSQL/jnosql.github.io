@@ -1,0 +1,18 @@
+{%- assign ordinals = site.data.minimum_requirements.ordinals -%}
+<figure class="mr-ordinals">
+  <figcaption class="sr-only">Default MicroProfile Config source ordinals; the higher ordinal takes precedence.</figcaption>
+  <ul class="mr-bars">
+  {%- for source in ordinals %}
+    <li class="mr-bar">
+      <span class="mr-bar-name">{{ source.name }}</span>
+      <span class="mr-bar-track" aria-hidden="true"><span class="mr-bar-fill" style="--ordinal: {{ source.value }}"></span></span>
+      <span class="mr-bar-value">{{ source.value }}</span>
+    </li>
+  {%- endfor %}
+  </ul>
+  <div class="mr-resolved">
+    {%- include icon.liquid name="check" -%}
+    <strong>Resolved Configuration</strong>
+    <span>Higher ordinal takes precedence.</span>
+  </div>
+</figure>
