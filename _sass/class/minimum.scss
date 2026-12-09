@@ -1,0 +1,768 @@
+// Minimum Requirements page: hero, requirement cards, CDI diagram, runtime
+// selector, directory tree, configuration ordinals and JSON comparison.
+// Builds on the .jd-features, .jd-steps and .home-cta components.
+
+.content-grid:has(.mr) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.article:has(.mr) {
+  max-width: none;
+}
+
+.markdown-body .mr {
+  container-type: inline-size;
+
+  svg.icon {
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  :where(ul) {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  :where(li + li) {
+    margin-top: 0;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}
+
+// hero
+.markdown-body .mr-hero {
+  position: relative;
+  padding: 24px 20px;
+  margin-bottom: 40px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba($brand-blue, 0.16) 0%, rgba($brand-blue, 0) 70%),
+    linear-gradient(135deg, $note-bg 0%, #fff 70%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 2;
+
+  &::before {
+    position: absolute;
+    inset: auto 0 0;
+    height: 55%;
+    pointer-events: none;
+    content: "";
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 200' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%230a84ff' stroke-opacity='.18' stroke-width='1.5'%3E%3Cpath d='M0 120C150 60 260 170 430 110S700 30 900 100'/%3E%3Cpath d='M0 150C150 90 260 200 430 140S700 60 900 130'/%3E%3Cpath d='M0 180C150 120 260 230 430 170S700 90 900 160'/%3E%3C/g%3E%3C/svg%3E")
+      center / 100% 100% no-repeat;
+  }
+
+  > * {
+    position: relative;
+  }
+
+  @container (min-width: 700px) {
+    padding: 28px 32px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.markdown-body .mr-brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: $brand-blue;
+  border: 0;
+
+  svg.icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+.markdown-body .mr-hero .mr-headline {
+  font-size: unquote("clamp(2rem, 1.3rem + 2.6vw, 3rem)");
+  font-weight: 800;
+  line-height: 1.1;
+  color: $text-heading;
+}
+
+.markdown-body .mr-hero .mr-subtitle {
+  margin-top: 6px;
+  font-size: unquote("clamp(1.2rem, 1rem + 0.9vw, 1.6rem)");
+  font-weight: 700;
+  line-height: 1.25;
+  color: $brand-blue;
+}
+
+.markdown-body .mr-hero .mr-lead {
+  margin-top: 10px;
+  color: $text-primary;
+}
+
+// sections
+.markdown-body .mr-section {
+  margin-bottom: 48px;
+
+  > h2 {
+    margin: 0 0 12px;
+  }
+
+  > h2:not(:first-child),
+  > span:first-child + h2 {
+    margin-top: 0;
+  }
+
+  > h3 {
+    margin: 32px 0 10px;
+  }
+}
+
+.markdown-body .mr-section > h2,
+.markdown-body .mr-section > span + h2 {
+  scroll-margin-top: calc(#{$header-height} + 16px);
+}
+
+.markdown-body .mr-section h3 {
+  scroll-margin-top: calc(#{$header-height} + 16px);
+}
+
+.markdown-body .mr-tagline {
+  margin: -4px 0 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: $brand-blue;
+}
+
+// section icons: the two-tone accent bar used by the specification pages
+.markdown-body .mr-section > h2 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+
+  &::before {
+    flex: none;
+    width: 4px;
+    height: 1.1em;
+    content: "";
+    background: $brand-blue;
+    border-radius: 2px;
+  }
+}
+
+// technology requirement cards
+.markdown-body .mr-requirements {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 0 0 20px;
+
+  @container (min-width: 420px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .mr-requirement-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 14px 16px;
+  color: $text-primary;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+  transition: border-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $brand-blue;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+}
+
+.markdown-body .mr-requirement-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+
+  .icon {
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .mr-requirement-name {
+  font-weight: 700;
+  line-height: 1.2;
+  color: $text-heading;
+}
+
+.markdown-body .mr-requirement-version {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: $text-heading;
+}
+
+.markdown-body .mr-requirement-role {
+  font-size: $fs-small;
+}
+
+// feature navigation cards: five in a row when the width allows
+.markdown-body .mr .jd-features {
+  grid-template-columns: 1fr;
+
+  @container (min-width: 420px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .jd-feature-more {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: auto;
+    font-size: $fs-small;
+    font-weight: 700;
+    color: $link-blue;
+
+    .icon {
+      width: 1em;
+      height: 1em;
+    }
+  }
+}
+
+// CDI conceptual diagram
+.markdown-body .mr-diagram {
+  padding: 22px 16px;
+  margin: 20px 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .mr-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.markdown-body .mr-node {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  font-weight: 700;
+  color: $text-heading;
+  text-align: center;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.2;
+  box-shadow: $shadow-sm;
+
+  .icon {
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .mr-node--app {
+  width: min(100%, 340px);
+}
+
+.markdown-body .mr-node--core {
+  flex-direction: column;
+  gap: 2px;
+  width: min(100%, 380px);
+  color: #fff;
+  background: linear-gradient(135deg, $brand-navy 0%, #0f3a7d 100%);
+  border-color: $brand-navy;
+
+  strong {
+    font-size: 1.2rem;
+  }
+
+  span {
+    font-size: $fs-small;
+    font-weight: 400;
+    color: #dbe7ff;
+  }
+}
+
+.markdown-body .mr-arrow {
+  position: relative;
+  width: 2px;
+  height: 28px;
+  background: $brand-blue;
+
+  &::after {
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    content: "";
+    border: solid $brand-blue;
+    border-width: 0 2px 2px 0;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+.markdown-body .mr-fork {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  width: 100%;
+  max-width: 640px;
+  padding-top: 28px;
+
+  // trunk from the CDI box
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 14px;
+    content: "";
+    background: $brand-blue;
+  }
+
+  .mr-node {
+    position: relative;
+    justify-content: flex-start;
+    text-align: left;
+
+    // branch into each specification
+    &::before {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      width: 2px;
+      height: 14px;
+      content: "";
+      background: $brand-blue;
+    }
+
+    // arrow head into each specification
+    &::after {
+      position: absolute;
+      bottom: calc(100% - 1px);
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      content: "";
+      border: solid $brand-blue;
+      border-width: 0 2px 2px 0;
+      transform: translateX(-50%) rotate(45deg);
+    }
+  }
+
+  @container (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+
+    // horizontal bar joining the two branches (column centres)
+    &::after {
+      position: absolute;
+      top: 14px;
+      right: calc(25% - 8px);
+      left: calc(25% - 8px);
+      height: 2px;
+      content: "";
+      background: $brand-blue;
+    }
+
+    &::before {
+      height: 14px;
+    }
+  }
+}
+
+.markdown-body .mr-node-text {
+  display: flex;
+  flex-direction: column;
+
+  span {
+    font-size: $fs-small;
+    font-weight: 400;
+    color: $text-primary;
+  }
+}
+
+.markdown-body .mr-capabilities {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 0 0 24px;
+
+  @container (min-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .mr-capability {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 4px 4px;
+
+  svg.icon {
+    margin-top: 2px;
+    color: $brand-blue;
+  }
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  strong {
+    line-height: 1.25;
+    color: $text-heading;
+  }
+
+  span span {
+    font-size: $fs-small;
+    line-height: 1.4;
+  }
+}
+
+// runtime selector
+.markdown-body .mr-runtime {
+  padding: 20px 18px;
+  margin: 12px 0 20px;
+  background: linear-gradient(180deg, $note-bg 0%, #fff 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 2;
+
+  > p {
+    margin: 0 0 16px;
+  }
+
+  .jd-quickstart,
+  .jd-steps {
+    margin-bottom: 0;
+  }
+}
+
+.markdown-body .jd-steps--choice {
+  gap: 14px;
+  margin: 0 0 16px;
+
+  @container (min-width: 620px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .jd-step::after {
+    display: none;
+  }
+
+  .jd-step-link {
+    flex-direction: column;
+    background: #fff;
+  }
+}
+
+.markdown-body .jd-step-file {
+  margin: 0;
+  padding: 8px 14px;
+  font-family: $font-mono;
+  font-size: $fs-small;
+  color: #c9d6f0;
+  background: $bg-code-header;
+  border-radius: $radius-md $radius-md 0 0;
+
+  + div.highlighter-rouge {
+    border-radius: 0 0 $radius-md $radius-md;
+  }
+}
+
+.markdown-body .home-tab-layout.home-tab-layout--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// beans.xml directory tree
+.markdown-body .mr-tree {
+  display: block;
+  padding: 14px 18px;
+  margin: 16px 0 12px;
+  font-family: $font-mono;
+  font-size: $fs-small;
+  background: $note-bg;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  li {
+    display: block;
+    padding: 2px 0;
+    color: $text-heading;
+
+    > .icon {
+      display: inline-block;
+      margin-right: 8px;
+      color: $brand-blue;
+      vertical-align: middle;
+    }
+
+    ul {
+      padding-left: 22px;
+      margin: 2px 0 0 10px;
+      border-left: 1px solid $border-color;
+    }
+  }
+}
+
+// configuration ordinals
+.markdown-body .mr-ordinals {
+  padding: 18px 18px 20px;
+  margin: 16px 0;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .mr-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "name value"
+    "track track";
+  gap: 6px 12px;
+  align-items: center;
+  padding: 8px 0;
+
+  @container (min-width: 620px) {
+    grid-template-columns: 200px minmax(0, 1fr) 3rem;
+    grid-template-areas: "name track value";
+    gap: 16px;
+  }
+}
+
+.markdown-body .mr-bar-name {
+  grid-area: name;
+  font-weight: 700;
+  color: $text-heading;
+}
+
+.markdown-body .mr-bar-track {
+  grid-area: track;
+  height: 14px;
+  overflow: hidden;
+  background: $bg-active;
+  border-radius: 999px;
+}
+
+.markdown-body .mr-bar-fill {
+  display: block;
+  width: unquote("calc(var(--ordinal) / 4 * 1%)");
+  height: 100%;
+  background: $brand-blue;
+  border-radius: 999px;
+}
+
+.markdown-body .mr-bar:nth-child(2) .mr-bar-fill {
+  opacity: 0.8;
+}
+
+.markdown-body .mr-bar:nth-child(3) .mr-bar-fill {
+  opacity: 0.55;
+}
+
+.markdown-body .mr-bar-value {
+  grid-area: value;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: $brand-blue;
+  text-align: right;
+}
+
+.markdown-body .mr-resolved {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  padding: 14px 18px;
+  margin-top: 14px;
+  color: $text-primary;
+  text-align: center;
+  background: $bg-active;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  .icon {
+    color: $brand-blue;
+  }
+
+  strong {
+    font-size: 1.15rem;
+    color: $text-heading;
+  }
+}
+
+// JSON comparison
+.markdown-body .mr-json {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 16px 0 20px;
+
+  @container (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .mr-json-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 20px 18px;
+  text-align: center;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  p {
+    margin: 0;
+  }
+}
+
+.markdown-body .mr-json-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+
+  svg.icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .mr-json-title {
+  padding: 0;
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: $text-heading;
+  border: 0;
+
+  .anchor {
+    display: none;
+  }
+}
+
+.markdown-body .mr-json-role {
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.markdown-body .mr-json-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+
+  > .icon {
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .mr-chip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 14px;
+  font-weight: 700;
+  color: $text-heading;
+  background: $bg-active;
+  border-radius: 999px;
+
+  .icon {
+    width: 1.2em;
+    height: 1.2em;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .mr-json-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: auto;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $link-blue;
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+
+  .icon {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+// closing call to action: three internal links
+.markdown-body .mr-cta {
+  grid-template-columns: minmax(0, 1fr);
+
+  .home-btn {
+    gap: 10px;
+  }
+
+  .home-btn .icon {
+    width: 1.25em;
+    height: 1.25em;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+}
