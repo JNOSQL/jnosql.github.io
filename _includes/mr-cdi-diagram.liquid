@@ -1,0 +1,22 @@
+{%- assign cdi = site.data.minimum_requirements.cdi -%}
+<figure class="mr-diagram" aria-labelledby="mr-diagram-caption">
+  <figcaption class="sr-only" id="mr-diagram-caption">Conceptual diagram: {{ cdi.app }} uses {{ cdi.container }} for {{ cdi.container_text }}, and {{ cdi.container }} makes the {% for spec in cdi.specs %}{{ spec.title }} {{ spec.text | downcase }}{% unless forloop.last %} and the {% endunless %}{% endfor %} available.</figcaption>
+  <div class="mr-flow" aria-hidden="true">
+    <div class="mr-node mr-node--app">{% include icon.liquid name="java-app" %}<span>{{ cdi.app }}</span></div>
+    <span class="mr-arrow"></span>
+    <div class="mr-node mr-node--core"><strong>{{ cdi.container }}</strong><span>{{ cdi.container_text }}</span></div>
+    <div class="mr-fork">
+      {%- for spec in cdi.specs %}
+      <div class="mr-node mr-node--spec">{% include icon.liquid name=spec.icon %}<span class="mr-node-text"><strong>{{ spec.title }}</strong><span>{{ spec.text }}</span></span></div>
+      {%- endfor %}
+    </div>
+  </div>
+</figure>
+<ul class="mr-capabilities">
+{%- for cap in cdi.capabilities %}
+  <li class="mr-capability">
+    {%- include icon.liquid name=cap.icon -%}
+    <span><strong>{{ cap.title }}</strong><span>{{ cap.text }}</span></span>
+  </li>
+{%- endfor %}
+</ul>
