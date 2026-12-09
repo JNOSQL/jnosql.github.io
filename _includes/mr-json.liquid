@@ -1,0 +1,17 @@
+<div class="mr-json">
+{%- for spec in site.data.minimum_requirements.json %}
+  <article class="mr-json-card">
+    <header class="mr-json-head">
+      {%- include icon.liquid name=spec.icon -%}
+      <div><h3 class="mr-json-title">{{ spec.title }}</h3><p class="mr-json-role">{{ spec.role }}</p></div>
+    </header>
+    <p class="mr-json-flow" aria-label="{{ spec.from }} to {{ spec.to }} and back">
+      <span class="mr-chip">{% include icon.liquid name=spec.from_icon %}{{ spec.from }}</span>
+      {%- include icon.liquid name="arrows-horizontal" -%}
+      <span class="mr-chip">{% include icon.liquid name=spec.to_icon %}{{ spec.to }}</span>
+    </p>
+    <p class="mr-json-text">{{ spec.text }}</p>
+    <a class="mr-json-link" href="{{ spec.url }}" target="_blank" rel="noopener noreferrer">{{ spec.label }}{% include icon.liquid name="external-link" %}</a>
+  </article>
+{%- endfor %}
+</div>
