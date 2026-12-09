@@ -348,7 +348,7 @@ function setupSpecSteps() {
     if (tabs.length < 2 || panels.some((panel) => !panel)) return;
 
     list.setAttribute("role", "tablist");
-    list.setAttribute("aria-label", "Quickstart steps");
+    list.setAttribute("aria-label", root.dataset.label || "Quickstart steps");
     list.querySelectorAll("li").forEach((item) => item.setAttribute("role", "presentation"));
 
     tabs.forEach((tab, i) => {
