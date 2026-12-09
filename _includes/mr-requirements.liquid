@@ -1,0 +1,14 @@
+<ul class="mr-requirements">
+{%- for tech in site.data.minimum_requirements.requirements.items %}
+  <li class="mr-requirement">
+    <a class="mr-requirement-link" href="{{ tech.url }}" target="_blank" rel="noopener noreferrer">
+      <span class="mr-requirement-head">
+        {%- include icon.liquid name=tech.icon -%}
+        <span class="mr-requirement-name">{{ tech.name }}</span>
+        <span class="mr-requirement-version"><span class="sr-only">Minimum version </span>{{ tech.version }}</span>
+      </span>
+      <span class="mr-requirement-role">{{ tech.role }}</span>
+    </a>
+  </li>
+{%- endfor %}
+</ul>
