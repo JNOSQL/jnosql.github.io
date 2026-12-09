@@ -6,6 +6,7 @@
       {%- include icon.liquid name=feature.icon -%}
       <span class="jd-feature-title">{{ feature.title }}</span>
       <span class="jd-feature-text">{{ feature.text }}</span>
+      {%- if include.more %}<span class="jd-feature-more">{{ include.more }}{% include icon.liquid name="arrow-right" %}</span>{% endif -%}
       {%- if feature.badge %}<span class="jd-badge">{{ feature.badge }}</span>{% endif %}
     </a>
   </li>
