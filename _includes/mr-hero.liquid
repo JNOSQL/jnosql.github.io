@@ -1,0 +1,7 @@
+{%- assign hero = site.data.minimum_requirements.hero -%}
+<section class="mr-hero" aria-labelledby="mr-title">
+  <h1 class="mr-brand" id="mr-title">{% include icon.liquid name="checklist" %}<span>{{ hero.title }}</span></h1>
+  <p class="mr-headline">{{ hero.headline }}</p>
+  <p class="mr-subtitle">{{ hero.subtitle }}</p>
+  <p class="mr-lead">{{ hero.text }}</p>
+</section>
