@@ -1,0 +1,19 @@
+{%- comment -%} Params: content (page data with integrations), model (id from databases.yml models). {%- endcomment -%}
+{%- assign catalog = site.data.databases -%}
+{%- assign copy = include.content.integrations -%}
+{%- assign sorted = catalog.integrations | sort_natural: "name" -%}
+{%- assign total = 0 -%}
+{%- for db in sorted %}{% if db.docs[include.model] %}{% assign total = total | plus: 1 %}{% endif %}{% endfor -%}
+<section class="dm-section" aria-labelledby="dm-integrations-title">
+  <div class="dm-section-head">
+    <h2 id="dm-integrations-title">{{ copy.title }}</h2>
+    <p class="dm-count">{{ total }} integration{% if total != 1 %}s{% endif %}</p>
+  </div>
+  <p class="dm-intro">{{ copy.text }}</p>
+  <ul class="dm-integrations">
+  {%- for db in sorted %}{% if db.docs[include.model] %}
+    <li><a class="dm-integration" href="{{ copy.url | relative_url }}#db-{{ db.id }}"><img src="{{ '/img/logos/' | append: db.logo | relative_url }}" alt=""><span>{{ db.name }}</span></a></li>
+  {%- endif %}{% endfor %}
+  </ul>
+  <a class="dm-catalog-link" href="{{ copy.url | relative_url }}">{% include icon.liquid name="database" %}<span>{{ copy.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+</section>
