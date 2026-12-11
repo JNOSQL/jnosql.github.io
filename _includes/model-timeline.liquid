@@ -1,0 +1,17 @@
+{%- comment -%} Static lifetime timeline. Params: timeline (label, ttl, max, ticks, available, expired, boundary). {%- endcomment -%}
+{%- assign t = include.timeline -%}
+{%- assign split = t.ttl | times: 100.0 | divided_by: t.max -%}
+<figure class="dm-timeline" role="group" aria-label="{{ t.label }}" style="--dm-split: {{ split }}%">
+  <div class="dm-timeline-track" aria-hidden="true">
+    <div class="dm-timeline-boundary"><span>{{ t.boundary }}</span></div>
+    <div class="dm-timeline-bar">
+      <span class="dm-timeline-available">{{ t.available }}</span>
+      <span class="dm-timeline-expired">{{ t.expired }}</span>
+    </div>
+  </div>
+  <ol class="dm-timeline-ticks" aria-hidden="true">
+  {%- for tick in t.ticks %}
+    <li style="left: {{ tick | times: 100.0 | divided_by: t.max }}%">{{ tick }}s</li>
+  {%- endfor %}
+  </ol>
+</figure>
