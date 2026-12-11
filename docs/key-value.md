@@ -7,6 +7,12 @@ nav_group: models
 nav_icon: key
 ---
 
+<div class="dm">
+{% include model-hero.liquid content=site.data.key_value %}
+{% include model-concept.liquid content=site.data.key_value %}
+{% include model-workloads.liquid content=site.data.key_value %}
+</div>
+
 ## 1. Introduction to Key-Value NoSQL Databases
 
 A Key-Value database associates a unique key with a value. Applications typically store, retrieve, and remove values through their keys rather than relying on rich queries over relationships or arbitrary fields. This simplicity makes data access straightforward, lookups by identifier efficient, and independent records easy to model. Depending on the database and workload, it can also offer high throughput, low latency, and a good fit for distributed applications.
