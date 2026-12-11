@@ -45,3 +45,80 @@ workloads:
     - title: Application State
       text: Store preferences, feature flags and temporary information.
       icon: gear
+
+integrations:
+  title: Supported Integrations
+  text: Choose the database that best fits your application requirements.
+  label: Explore Supported Databases
+  url: /docs/supported_dbs.html
+
+quickstart:
+  title: Get Started in Three Steps
+  text: Start working with Key-Value databases using Jakarta NoSQL and Eclipse JNoSQL.
+  steps:
+    - title: Map Your Entity
+      text: Define the key and value.
+      icon: at-sign
+      anchor: kv-step-1-map-your-entity
+      code: |
+        @Entity
+        public class UserSession {
+
+            @Id
+            private String id;
+
+            @Column
+            private String username;
+        }
+    - title: Inject a Template
+      text: Obtain the persistence component.
+      icon: plug
+      anchor: kv-step-2-inject-a-template
+      code: |
+        @Inject
+        KeyValueTemplate template;
+    - title: Store & Retrieve
+      text: Access values by key.
+      icon: key
+      anchor: kv-step-3-store-and-retrieve
+      code: |
+        // "session" is a UserSession created by your application,
+        // for example with the id "session:101".
+        template.put(session);
+
+        Optional<UserSession> found =
+                template.get("session:101", UserSession.class);
+
+capabilities:
+  title: Explore Key Capabilities
+  items:
+    - title: Object Mapping
+      text: Map Java entities and identifiers.
+      icon: at-sign
+      anchor: 7-set-up-a-class-with-annotations
+      row: 1
+    - title: KeyValueTemplate
+      text: Specialized key-based operations.
+      icon: key
+      anchor: 8-working-with-keyvaluetemplate
+      row: 1
+    - title: Expiration & TTL
+      text: Control the lifetime of stored values.
+      icon: clock
+      anchor: 8-working-with-keyvaluetemplate
+      row: 1
+    - title: Serialization
+      text: JSON, binary and native representations.
+      icon: braces
+      anchor: 6-serialization-and-provider-differences
+      row: 1
+    - title: Jakarta Data
+      text: Declarative persistence repositories.
+      icon: jakarta-data
+      anchor: 9-using-jakarta-data-repositories
+      row: 1
+    - title: Portability & Limitations
+      text: Understand database-specific behavior.
+      icon: arrows-horizontal
+      anchor: portability-considerations
+      row: 1
