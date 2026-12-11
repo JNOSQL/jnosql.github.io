@@ -23,6 +23,41 @@ nav_icon: key
 <h2 id="kv-capabilities-title">{{ site.data.key_value.capabilities.title }}</h2>
 {% include jakarta-data-features.liquid items=site.data.key_value.capabilities.items grouped=true more="Explore more" %}
 </section>
+
+<section class="dm-section" aria-labelledby="serialization">
+<h2 id="serialization">{{ site.data.key_value.serialization.title }}</h2>
+<p class="dm-subtitle">{{ site.data.key_value.serialization.subtitle }}</p>
+<p class="dm-intro">{{ site.data.key_value.serialization.text }}</p>
+{% include model-diagram.liquid diagram=site.data.key_value.serialization.diagram %}
+<h3 class="dm-subhead" id="architectural-considerations">{{ site.data.key_value.serialization.considerations_title }}</h3>
+{% include model-cards.liquid items=site.data.key_value.serialization.considerations columns=6 %}
+<p class="dm-intro">{{ site.data.key_value.serialization.portability }} See the <a href="#6-serialization-and-provider-differences">serialization details</a> below and the <a href="{{ site.data.key_value.serialization.link.url }}">{{ site.data.key_value.serialization.link.label | downcase }}</a>.</p>
+</section>
+
+<section class="dm-section" aria-labelledby="expiration-and-time-to-live">
+<h2 id="expiration-and-time-to-live">{{ site.data.key_value.expiration.title }}</h2>
+<p class="dm-subtitle">{{ site.data.key_value.expiration.subtitle }}</p>
+<p class="dm-intro">{{ site.data.key_value.expiration.text }}</p>
+{% include model-timeline.liquid timeline=site.data.key_value.expiration.timeline %}
+{% include model-cards.liquid items=site.data.key_value.expiration.stages %}
+<p class="dm-intro">{{ site.data.key_value.expiration.note }}</p>
+{{ site.data.key_value.expiration.api | markdownify }}
+{%- capture ttl_code %}
+```java
+template.put(session, Duration.ofSeconds(60));
+```
+{%- endcapture %}
+{{ ttl_code | markdownify }}
+</section>
+
+<section class="dm-section" aria-labelledby="understand-the-trade-offs">
+<h2 id="understand-the-trade-offs">{{ site.data.key_value.tradeoffs.title }}</h2>
+<p class="dm-subtitle">{{ site.data.key_value.tradeoffs.subtitle }}</p>
+<p class="dm-intro">{{ site.data.key_value.tradeoffs.text }}</p>
+{% include model-tradeoffs.liquid groups=site.data.key_value.tradeoffs.groups %}
+</section>
+
+{% include databases-reference.liquid ref=site.data.key_value.query_reference id="understand-query-compatibility" cta=false %}
 </div>
 
 ## 1. Introduction to Key-Value NoSQL Databases
