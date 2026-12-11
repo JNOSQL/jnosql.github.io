@@ -1,0 +1,8 @@
+{%- assign hero = include.content.hero -%}
+{%- assign model = site.data.home.models | where: "id", include.content.model | first -%}
+<section class="dm-hero" aria-labelledby="dm-title">
+  <h1 class="dm-brand" id="dm-title">{% include icon.liquid name=model.icon %}<span>{{ hero.label }}</span></h1>
+  <p class="dm-headline">{{ hero.headline }}</p>
+  <p class="dm-subtitle">{{ hero.subtitle }}</p>
+  <p class="dm-lead">{{ hero.text }}</p>
+</section>
