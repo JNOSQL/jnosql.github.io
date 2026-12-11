@@ -1,0 +1,20 @@
+{%- comment -%} Vertical flow of nodes ending in representation cards. Params: diagram (label, nodes, outputs, note). {%- endcomment -%}
+{%- assign diagram = include.diagram -%}
+<figure class="dm-diagram" role="group" aria-label="{{ diagram.label }}">
+  <ol class="dm-flow">
+  {%- for node in diagram.nodes %}
+    <li class="dm-node{% if node.accent %} dm-node--accent{% endif %}" aria-hidden="true">{% include icon.liquid name=node.icon %}<span><strong>{{ node.title }}</strong><span>{{ node.text }}</span></span></li>
+  {%- endfor %}
+  </ol>
+  <ul class="dm-outputs" aria-hidden="true">
+  {%- for out in diagram.outputs %}
+    <li class="dm-output">
+      <span class="dm-output-head">{% include icon.liquid name=out.icon %}<span><strong>{{ out.title }}</strong><span>{{ out.text }}</span></span></span>
+      <div class="dm-sample">{{ out.sample | escape | replace: '  ', '&nbsp;&nbsp;' | newline_to_br | replace: '<br />', '<br>' | strip_newlines }}</div>
+    </li>
+  {%- endfor %}
+  </ul>
+  {%- if diagram.note %}
+  <figcaption class="dm-note">{{ diagram.note }}</figcaption>
+  {%- endif %}
+</figure>
