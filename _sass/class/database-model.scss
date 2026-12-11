@@ -1,0 +1,281 @@
+// Database-model pages: compact hero, concept diagram, small cards and
+// workload cards. Content comes from _data/<model>.yml; icons from icons.liquid.
+
+.content-grid:has(.dm) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.article:has(.dm) {
+  max-width: none;
+}
+
+.markdown-body .dm {
+  container-type: inline-size;
+
+  svg.icon {
+    flex: none;
+    width: 1.5em;
+    height: 1.5em;
+    color: $brand-blue;
+    stroke: currentcolor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  :where(ul) {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  :where(li + li) {
+    margin-top: 0;
+  }
+}
+
+.markdown-body .dm-hero {
+  position: relative;
+  padding: 24px 20px;
+  margin-bottom: 40px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba($brand-blue, 0.16) 0%, rgba($brand-blue, 0) 70%),
+    linear-gradient(135deg, $note-bg 0%, #fff 70%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 2;
+
+  @container (min-width: 700px) {
+    padding: 28px 32px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.markdown-body .dm-brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: $brand-blue;
+  border: 0;
+
+  svg.icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+.markdown-body .dm-hero .dm-headline {
+  font-size: unquote("clamp(2rem, 1.3rem + 2.6vw, 3rem)");
+  font-weight: 800;
+  line-height: 1.1;
+  color: $text-heading;
+}
+
+.markdown-body .dm-hero .dm-subtitle {
+  margin-top: 6px;
+  font-size: unquote("clamp(1.2rem, 1rem + 0.9vw, 1.6rem)");
+  font-weight: 700;
+  color: $brand-blue;
+}
+
+.markdown-body .dm-hero .dm-lead {
+  margin-top: 10px;
+  color: $text-primary;
+}
+
+.markdown-body .dm-section {
+  margin-bottom: 40px;
+
+  > h2 {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 0 0 8px;
+
+    &::before {
+      flex: none;
+      width: 4px;
+      height: 1.1em;
+      content: "";
+      background: $brand-blue;
+      border-radius: 2px;
+    }
+  }
+}
+
+.markdown-body .dm-intro {
+  margin: 0 0 16px;
+}
+
+// key to value diagram
+.markdown-body .dm-pairs {
+  display: grid;
+  gap: 12px;
+  padding: 18px 16px;
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-pairs-head,
+.markdown-body .dm-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) 28px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+
+  @container (min-width: 700px) {
+    grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr);
+    padding: 0 12%;
+  }
+}
+
+.markdown-body .dm-pairs-head {
+  font-weight: 800;
+  color: $brand-blue;
+  text-align: center;
+}
+
+.markdown-body .dm-key {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  min-width: 0;
+
+  svg.icon {
+    @container (max-width: 520px) {
+      display: none;
+    }
+  }
+
+  code {
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+    color: $text-heading;
+    background: none;
+  }
+}
+
+.markdown-body .dm-value {
+  padding: 8px 10px;
+  overflow-wrap: break-word;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(135deg, $brand-navy 0%, #0f3a7d 100%);
+  border-radius: $radius-md;
+}
+
+.markdown-body .dm-link {
+  position: relative;
+  height: 2px;
+  background: $brand-blue;
+
+  &::after {
+    position: absolute;
+    top: -3px;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    content: "";
+    border: solid $brand-blue;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+  }
+}
+
+// compact cards and workload cards
+.markdown-body .dm-cards,
+.markdown-body .dm-workloads {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.markdown-body .dm-cards {
+  @container (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-workloads {
+  @container (min-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-card,
+.markdown-body .dm-workload {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-card {
+  align-items: center;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    color: $text-heading;
+  }
+
+  span span {
+    font-size: $fs-small;
+  }
+}
+
+.markdown-body .dm-workload {
+  flex-direction: column;
+
+  svg.icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  h3 {
+    padding: 0;
+    margin: 0;
+    font-size: 1.1rem;
+    color: $text-heading;
+    border: 0;
+
+    .anchor {
+      display: none;
+    }
+  }
+
+  p {
+    margin: 0;
+    font-size: $fs-small;
+    line-height: 1.5;
+  }
+}
