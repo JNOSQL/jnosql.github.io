@@ -1,12 +1,14 @@
-{%- assign cta = site.data.minimum_requirements.cta -%}
-<section class="home-cta mr-cta" aria-labelledby="mr-cta-title">
+{%- comment -%} Optional: cta (title, text, links) and id (heading id); defaults to the Minimum Requirements banner. {%- endcomment -%}
+{%- assign cta = include.cta | default: site.data.minimum_requirements.cta -%}
+{%- assign cta_id = include.id | default: "mr-cta-title" -%}
+<section class="home-cta mr-cta" aria-labelledby="{{ cta_id }}">
   <svg class="home-cta-waves" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path d="M0 120C150 60 260 170 430 110S700 30 900 100"></path>
     <path d="M0 150C150 90 260 200 430 140S700 60 900 130"></path>
     <path d="M0 180C150 120 260 230 430 170S700 90 900 160"></path>
   </svg>
   <div class="home-cta-copy">
-    <h2 id="mr-cta-title">{{ cta.title }}</h2>
+    <h2 id="{{ cta_id }}">{{ cta.title }}</h2>
     <p>{{ cta.text }}</p>
   </div>
   <div class="home-cta-actions">
