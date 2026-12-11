@@ -1,0 +1,9 @@
+{%- assign workloads = include.content.workloads -%}
+<section class="dm-section" aria-labelledby="dm-workloads-title">
+  <h2 id="dm-workloads-title">{{ workloads.title }}</h2>
+  <ul class="dm-workloads">
+  {%- for item in workloads.items %}
+    <li class="dm-workload">{% include icon.liquid name=item.icon %}<h3>{{ item.title }}</h3><p>{{ item.text }}</p></li>
+  {%- endfor %}
+  </ul>
+</section>
