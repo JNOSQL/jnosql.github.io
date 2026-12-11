@@ -95,12 +95,12 @@ capabilities:
     - title: Object Mapping
       text: Map Java entities and identifiers.
       icon: at-sign
-      anchor: 7-set-up-a-class-with-annotations
+      anchor: entity-mapping
       row: 1
     - title: KeyValueTemplate
       text: Specialized key-based operations.
       icon: key
-      anchor: 8-working-with-keyvaluetemplate
+      anchor: working-with-keyvaluetemplate
       row: 1
     - title: Expiration & TTL
       text: Control the lifetime of stored values.
@@ -115,12 +115,12 @@ capabilities:
     - title: Jakarta Data
       text: Declarative persistence repositories.
       icon: jakarta-data
-      anchor: 9-using-jakarta-data-repositories
+      anchor: jakarta-data-repositories
       row: 1
     - title: Portability & Limitations
       text: Understand database-specific behavior.
       icon: arrows-horizontal
-      anchor: portability-considerations
+      anchor: provider-differences-and-limitations
       row: 1
 
 serialization:
@@ -235,3 +235,17 @@ query_reference:
   text: Query capabilities vary across database integrations. Jakarta Query portability depends on the selected integration and on the capabilities of the persistence model.
   label: Explore Query Compatibility
   url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
+
+cta:
+  title: Ready to Build with Key-Value?
+  text: Choose your database and start building with Eclipse JNoSQL.
+  links:
+    - label: Supported Databases
+      icon: database
+      url: /docs/supported_dbs.html
+    - label: Jakarta Data
+      icon: jakarta-data
+      url: /docs/jakarta-data.html
+    - label: Jakarta NoSQL
+      icon: jakarta-nosql
+      url: /docs/jakarta-nosql.html
