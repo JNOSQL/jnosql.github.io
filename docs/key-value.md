@@ -31,7 +31,12 @@ nav_icon: key
 {% include model-diagram.liquid diagram=site.data.key_value.serialization.diagram %}
 <h3 class="dm-subhead" id="architectural-considerations">{{ site.data.key_value.serialization.considerations_title }}</h3>
 {% include model-cards.liquid items=site.data.key_value.serialization.considerations columns=6 %}
-<p class="dm-intro">{{ site.data.key_value.serialization.portability }} See the <a href="#6-serialization-and-provider-differences">serialization details</a> below and the <a href="{{ site.data.key_value.serialization.link.url }}">{{ site.data.key_value.serialization.link.label | downcase }}</a>.</p>
+<p class="dm-intro">{{ site.data.key_value.serialization.portability }}</p>
+<span id="6-serialization-and-provider-differences"></span>
+<h3 class="dm-subhead" id="mapping-and-provider-serialization">Mapping and Provider Serialization</h3>
+<p class="dm-intro">Storing a Java object requires representing it in a format that the database and its integration can handle. The responsibility is shared between two layers.</p>
+<p class="dm-intro"><strong>Java mapping.</strong> JNoSQL maps the Java entity and its identifier according to the Jakarta NoSQL mapping rules. The <code>@Id</code> attribute becomes the key, and the entity is handed to the database integration as the value.</p>
+<p class="dm-intro"><strong>Provider serialization.</strong> The integration represents the value in the form required to communicate with and persist data in the selected database. Depending on the provider, this can involve JSON-B, the native client's serialization, or other provider-specific mechanisms. The current integrations are not uniform: for instance, the Redis and Riak integrations store values as JSON produced with JSON-B, while others, such as Infinispan and Hazelcast, pass the value to their native client, which applies its own serialization rules. Do not assume that every provider supports every format; check the <a href="{{ site.data.key_value.serialization.link.url }}">documentation of your integration</a>.</p>
 </section>
 
 <section class="dm-section" aria-labelledby="expiration-and-time-to-live">
@@ -60,47 +65,17 @@ template.put(session, Duration.ofSeconds(60));
 {% include databases-reference.liquid ref=site.data.key_value.query_reference id="understand-query-compatibility" cta=false %}
 </div>
 
-## 1. Introduction to Key-Value NoSQL Databases
+## Technical Guide {#technical-guide}
 
-A Key-Value database associates a unique key with a value. Applications typically store, retrieve, and remove values through their keys rather than relying on rich queries over relationships or arbitrary fields. This simplicity makes data access straightforward, lookups by identifier efficient, and independent records easy to model. Depending on the database and workload, it can also offer high throughput, low latency, and a good fit for distributed applications.
+The reference documentation for building with Key-Value databases: dependencies, configuration, mapping, templates, repositories and provider differences.
 
-The model has trade-offs. Querying arbitrary attributes may be unavailable or provider-specific, and complex relationships generally require application-level modeling or a different database model. Transaction guarantees and expiration behavior depend on the selected database, and performance and scalability depend on the actual provider, its configuration, and the workload. A Key-Value database is not automatically faster or more scalable than other models.
+### Requirements & Dependencies {#requirements-and-dependencies}
 
-Typical use cases include:
+<span id="2-minimum-requirements"></span><span id="4-adding-the-eclipse-jnosql-dependency"></span>
 
-* Caching
-* User sessions
-* Shopping carts
-* Application state
-* Feature flags
-* Fast identifier-based lookups
+Make sure your application meets the common [Minimum Requirements](/docs/minimum.html) of Eclipse JNoSQL™. The Key-Value API has no additional platform requirements, although the database integration you choose may declare its own.
 
-## 2. Minimum Requirements
-
-Before you start, make sure your application meets the common [Minimum Requirements](/docs/minimum.html) of Eclipse JNoSQL™. The Key-Value API has no additional platform requirements, although the database integration you choose may declare its own.
-
-## 3. Choosing a Key-Value NoSQL Database
-
-Eclipse JNoSQL supports multiple Key-Value databases through provider integrations, so you can choose the one that best matches your application requirements, such as:
-
-* Latency and throughput
-* Persistence and durability
-* Clustering and availability
-* Memory consumption
-* Expiration and TTL support
-* Serialization and storage format
-* Operational complexity
-* Deployment environment
-
-Providers that implement the same JNoSQL abstractions let you preserve much of your Java persistence model, including entities, templates, and repositories. This does not make databases completely interchangeable: providers differ in operational characteristics and supported capabilities.
-
-### Supported Databases
-
-[Explore the supported Key-Value databases](https://github.com/eclipse-jnosql/jnosql-databases) to find available integrations, dependencies, configuration options, and provider-specific capabilities. The same information is summarized on the [Supported Databases](/docs/supported_dbs.html) page.
-
-## 4. Adding the Eclipse JNoSQL™ Dependency
-
-To use a specific Key-Value database, add the corresponding integration to your project. For example, to use Redis, add the following Maven dependency to your `pom.xml`:
+To use a specific Key-Value database, add the corresponding integration to your project. Artifact names are listed in the [Supported Databases](/docs/supported_dbs.html) catalog and the driver documentation. For example, to use Redis, add the following Maven dependency to your `pom.xml`:
 
 ```xml
 <dependency>
@@ -110,11 +85,13 @@ To use a specific Key-Value database, add the corresponding integration to your 
 </dependency>
 ```
 
-## 5. Configuring Database Credentials
+### Database Configuration {#database-configuration}
+
+<span id="5-configuring-database-credentials"></span>
 
 After adding the dependency, configure the connection settings of your database, such as the database name, host, port, and any required authentication. Settings are read through [MicroProfile Config](https://microprofile.io/microprofile-config/), so they can be overridden by the environment.
 
-The available properties are provider-specific; consult the [jnosql-databases repository](https://github.com/eclipse-jnosql/jnosql-databases) for the database you chose. For example, for Redis:
+The available properties are provider-specific; consult the [jnosql-databases repository](https://github.com/eclipse-jnosql/jnosql-databases) for the database you chose. The following properties are for Redis and are not universal:
 
 ```properties
 jnosql.keyvalue.database=developers
@@ -124,43 +101,21 @@ jnosql.redis.host=localhost
 
 When more than one Key-Value driver is on the classpath, also set `jnosql.keyvalue.provider` to select the provider class.
 
-## 6. Serialization and Provider Differences
+### Entity Mapping {#entity-mapping}
 
-Storing a Java object in a Key-Value database requires representing it in a format that the underlying database and its integration can handle. The responsibility is shared between two layers.
+<span id="7-set-up-a-class-with-annotations"></span>
 
-**Java Mapping**
-
-JNoSQL maps the Java entity and its identifier according to the Jakarta NoSQL mapping rules. The `@Id` attribute becomes the key, and the entity is handed to the database integration as the value.
-
-**Provider Serialization**
-
-The database integration represents the value in the form required to communicate with and persist data in the selected database. Depending on the provider, this can involve JSON-B, the native client's serialization, or other provider-specific mechanisms.
-
-The current integrations are not uniform. For instance, the Redis and Riak integrations store values as JSON produced with JSON-B, while others, such as Infinispan and Hazelcast, pass the value to their native client, which applies its own serialization rules. Do not assume that every provider supports every format; check the documentation and configuration of your integration.
-
-### Portability Considerations
-
-Switching providers can require changes to:
-
-* Connection configuration
-* Provider dependencies
-* Serialization settings
-* Stored data representations
-* Provider-specific capabilities
-
-Even when the Java code stays the same, existing stored data may need migration or transformation. The main benefit is reducing unnecessary coupling, not guaranteeing identical physical storage or behavior.
-
-## 7. Set up a class with annotations
+Entities are plain Java classes mapped with the Jakarta NoSQL annotations `@Entity`, `@Id` and `@Column`. The `@Id` attribute is the unique key under which the value is stored, and the `@Column` attributes are the persistable attributes. See the [Mapping Annotations](/docs/annotations.html) reference for every supported annotation.
 
 ```java
 @Entity
 public class UserSession {
 
   @Id
-  private String sessionId;
+  private String id;
 
   @Column
-  private String userName;
+  private String username;
 
   @Column
   private Instant createdAt;
@@ -169,22 +124,18 @@ public class UserSession {
 }
 ```
 
-The `@Entity` annotation marks the class as an entity, and `@Id` indicates the attribute used as the key.
+### Working with KeyValueTemplate {#working-with-keyvaluetemplate}
 
-## 8. Working with KeyValueTemplate
+<span id="8-working-with-keyvaluetemplate"></span>
 
-Jakarta NoSQL provides a general persistence abstraction, `jakarta.nosql.Template`. Eclipse JNoSQL provides `KeyValueTemplate`, which extends `Template` for Key-Value storage.
+Jakarta NoSQL provides a general persistence abstraction, `jakarta.nosql.Template`. Eclipse JNoSQL provides `org.eclipse.jnosql.mapping.keyvalue.KeyValueTemplate`, which extends `Template` for Key-Value storage.
 
-**Template**
+**Template** provides the persistence operations shared across NoSQL models, such as `insert`, `update`, `delete`, `find`, and queries.
 
-Provides the persistence operations shared across NoSQL models, such as `insert`, `update`, `delete`, `find`, and queries.
+**KeyValueTemplate** extends `Template` with operations suited to Key-Value storage:
 
-**KeyValueTemplate**
-
-Extends `Template` with operations suited to Key-Value storage:
-
-* `put` — stores an entity, optionally with a time to live (`Duration`).
-* `get` — retrieves one or more entities by key.
+* `put` — stores an entity under the key of its `@Id` attribute, replacing any existing value, and returns the saved entity. It also accepts an `Iterable` of entities and a `Duration` time to live (see [Expiration & Time to Live](#expiration-and-time-to-live)).
+* `get` — retrieves an `Optional` entity by key and type, or an `Iterable` of entities for several keys.
 * `deleteByKey` / `deleteByKeys` — removes entities by identifier.
 
 Inject it with CDI:
@@ -195,7 +146,7 @@ KeyValueTemplate template;
 ```
 
 ```java
-UserSession session = new UserSession("s-1", "alice", Instant.now());
+UserSession session = new UserSession("session:101", "alice", Instant.now());
 
 // Store an entity
 template.put(session);
@@ -204,17 +155,19 @@ template.put(session);
 template.put(session, Duration.ofMinutes(30));
 
 // Retrieve an entity by key
-Optional<UserSession> found = template.get("s-1", UserSession.class);
+Optional<UserSession> found = template.get("session:101", UserSession.class);
 
 // Delete an entity by key
-template.deleteByKey("s-1");
+template.deleteByKey("session:101");
 ```
 
-Because `KeyValueTemplate` is a `Template`, the common operations (for example `find(UserSession.class, "s-1")`) remain available.
+Because `KeyValueTemplate` is a `Template`, the common operations (for example `find(UserSession.class, "session:101")`) remain available. Operations the provider cannot execute throw `UnsupportedOperationException`. A pure Key-Value database supports identifier-based access rather than arbitrary attribute filtering, so its fluent query API rejects `and`, `or`, `not`, text predicates, sorting, `skip` and `limit`. See [Jakarta NoSQL](/docs/jakarta-nosql.html) for the template programming model.
 
-## 9. Using Jakarta Data repositories
+### Jakarta Data Repositories {#jakarta-data-repositories}
 
-For common operations you can also declare a [Jakarta Data](https://github.com/jakartaee/data) repository and let Eclipse JNoSQL provide the implementation:
+<span id="9-using-jakarta-data-repositories"></span>
+
+For identifier-based access you can also declare a [Jakarta Data](/docs/jakarta-data.html) repository and let Eclipse JNoSQL provide the implementation:
 
 ```java
 @Repository
@@ -226,13 +179,44 @@ public interface UserSessionRepository extends BasicRepository<UserSession, Stri
 UserSessionRepository repository;
 
 // Save an entity
-repository.save(new UserSession("s-1", "alice", Instant.now()));
+repository.save(new UserSession("session:101", "alice", Instant.now()));
 
 // Retrieve an entity by key
-Optional<UserSession> found = repository.findById("s-1");
+Optional<UserSession> found = repository.findById("session:101");
 
 // Delete an entity by key
-repository.deleteById("s-1");
+repository.deleteById("session:101");
 ```
 
-Note: Keep in mind that Key-Value databases have limitations on querying by fields other than the identifier.
+Not every repository operation, derived query or Jakarta Query expression is available on every Key-Value integration. Querying by fields other than the identifier is limited, and unsupported operations fail with `UnsupportedOperationException`. See the [query compatibility reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc).
+
+### Provider Differences & Limitations {#provider-differences-and-limitations}
+
+<span id="1-introduction-to-key-value-nosql-databases"></span><span id="3-choosing-a-key-value-nosql-database"></span><span id="supported-databases"></span><span id="portability-considerations"></span>
+
+Eclipse JNoSQL supports multiple Key-Value databases through provider integrations. Providers that implement the same JNoSQL abstractions let you preserve much of your Java programming model, including entities, templates, and repositories. This does not make databases interchangeable: capabilities and operational characteristics belong to each provider. A Key-Value database is not automatically faster or more scalable than other models, and transaction guarantees, expiration behavior, performance and scalability depend on the provider, its configuration and the workload.
+
+When choosing a provider, consider:
+
+* Latency and throughput
+* Persistence and durability
+* Clustering and availability
+* Memory consumption
+* Expiration and TTL support
+* Serialization and storage format
+* Operational complexity
+* Deployment environment
+
+Switching providers can require changes to:
+
+* Connection configuration
+* Provider dependencies
+* Serialization settings
+* Stored data representations
+* Provider-specific capabilities
+
+Even when the Java code stays the same, existing stored data may need migration or transformation. The main benefit is reducing unnecessary coupling, not guaranteeing identical physical storage or behavior. Compare integrations in the [Supported Databases](/docs/supported_dbs.html) catalog, or explore the [supported Key-Value databases](https://github.com/eclipse-jnosql/jnosql-databases) for dependencies, configuration options and provider-specific capabilities.
+
+<div class="dm" markdown="0">
+{% include mr-cta.liquid cta=site.data.key_value.cta id="kv-cta-title" %}
+</div>
