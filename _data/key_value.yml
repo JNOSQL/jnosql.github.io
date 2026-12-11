@@ -1,0 +1,47 @@
+# Model-specific content for docs/key-value.md. The model identity, title and
+# icon come from the models list in home.yml (id: key-value).
+model: key-value
+hero:
+  label: Key-Value Databases
+  headline: Simple Access. Fast Lookups.
+  subtitle: Every Value Has a Key.
+  text: Store and retrieve information through unique identifiers using a familiar Java persistence model.
+
+concept:
+  title: How Key-Value Databases Work
+  text: Each unique key identifies a corresponding value, enabling direct access to stored information.
+  key_label: Keys
+  value_label: Values
+  pairs:
+    - key: "session:101"
+      value: User session
+    - key: "cart:205"
+      value: Shopping cart
+    - key: "user:42"
+      value: User preferences
+  cards:
+    - title: Unique Keys
+      text: Identify stored values.
+      icon: key
+    - title: Flexible Values
+      text: Store application data.
+      icon: cube
+    - title: Direct Access
+      text: Retrieve data by key.
+      icon: bolt
+
+workloads:
+  title: Built for These Workloads
+  items:
+    - title: Caching
+      text: Store frequently accessed application data.
+      icon: bolt
+    - title: Session Management
+      text: Maintain user sessions and authentication state.
+      icon: users
+    - title: Shopping Carts
+      text: Manage customer carts through unique identifiers.
+      icon: cart
+    - title: Application State
+      text: Store preferences, feature flags and temporary information.
+      icon: gear
