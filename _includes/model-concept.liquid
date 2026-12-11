@@ -1,0 +1,22 @@
+{%- assign concept = include.content.concept -%}
+{%- assign model = site.data.home.models | where: "id", include.content.model | first -%}
+<section class="dm-section" aria-labelledby="dm-concept-title">
+  <h2 id="dm-concept-title">{{ concept.title }}</h2>
+  <p class="dm-intro">{{ concept.text }}</p>
+  <figure class="dm-pairs">
+    <figcaption class="sr-only">Conceptual diagram: each key identifies one value.{% for pair in concept.pairs %} {{ pair.key }} identifies {{ pair.value | downcase }}.{% endfor %}</figcaption>
+    <div class="dm-pairs-head" aria-hidden="true"><span>{{ concept.key_label }}</span><span></span><span>{{ concept.value_label }}</span></div>
+    {%- for pair in concept.pairs %}
+    <div class="dm-pair" aria-hidden="true">
+      <span class="dm-key">{% include icon.liquid name=model.icon %}<code>{{ pair.key }}</code></span>
+      <span class="dm-link"></span>
+      <span class="dm-value">{{ pair.value }}</span>
+    </div>
+    {%- endfor %}
+  </figure>
+  <ul class="dm-cards">
+  {%- for card in concept.cards %}
+    <li class="dm-card">{% include icon.liquid name=card.icon %}<span><strong>{{ card.title }}</strong><span>{{ card.text }}</span></span></li>
+  {%- endfor %}
+  </ul>
+</section>
