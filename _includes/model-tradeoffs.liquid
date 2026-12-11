@@ -1,0 +1,13 @@
+{%- comment -%} Two equal comparison cards. Params: groups (title, icon, items). {%- endcomment -%}
+<div class="dm-tradeoffs">
+{%- for group in include.groups %}
+  <section class="dm-tradeoff" aria-labelledby="dm-tradeoff-{{ forloop.index }}">
+    <h3 id="dm-tradeoff-{{ forloop.index }}">{{ group.title }}</h3>
+    <ul>
+    {%- for item in group.items %}
+      <li>{% include icon.liquid name=group.icon %}<span>{{ item }}</span></li>
+    {%- endfor %}
+    </ul>
+  </section>
+{%- endfor %}
+</div>
