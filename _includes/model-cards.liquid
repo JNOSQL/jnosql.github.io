@@ -1,0 +1,6 @@
+{%- comment -%} Compact icon cards. Params: items (title, text, icon), columns (optional, 3 or 6). {%- endcomment -%}
+<ul class="dm-cards dm-cards--{{ include.columns | default: 3 }}">
+{%- for card in include.items %}
+  <li class="dm-card">{% include icon.liquid name=card.icon %}<span><strong>{{ card.title }}</strong><span>{{ card.text }}</span></span></li>
+{%- endfor %}
+</ul>
