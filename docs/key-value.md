@@ -11,6 +11,18 @@ nav_icon: key
 {% include model-hero.liquid content=site.data.key_value %}
 {% include model-concept.liquid content=site.data.key_value %}
 {% include model-workloads.liquid content=site.data.key_value %}
+{% include model-integrations.liquid content=site.data.key_value model="key-value" %}
+
+<section class="dm-section" aria-labelledby="kv-quickstart-title">
+<h2 id="kv-quickstart-title">{{ site.data.key_value.quickstart.title }}</h2>
+<p class="dm-intro">{{ site.data.key_value.quickstart.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.key_value.quickstart.steps %}
+</section>
+
+<section class="dm-section" aria-labelledby="kv-capabilities-title">
+<h2 id="kv-capabilities-title">{{ site.data.key_value.capabilities.title }}</h2>
+{% include jakarta-data-features.liquid items=site.data.key_value.capabilities.items grouped=true more="Explore more" %}
+</section>
 </div>
 
 ## 1. Introduction to Key-Value NoSQL Databases
