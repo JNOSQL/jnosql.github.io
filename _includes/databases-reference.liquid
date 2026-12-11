@@ -1,9 +1,11 @@
-{%- assign ref = site.data.supported_databases.reference -%}
+{%- comment -%} Optional: ref (defaults to the Supported Databases reference), id (heading id) and cta=false to omit the closing banner. {%- endcomment -%}
+{%- assign ref = include.ref | default: site.data.supported_databases.reference -%}
+{%- assign ref_id = include.id | default: "db-reference-title" -%}
 {%- assign cta = site.data.supported_databases.cta -%}
-<section class="db-section db-reference" aria-labelledby="db-reference-title">
+<section class="db-section db-reference" aria-labelledby="{{ ref_id }}">
   <span class="db-reference-icon">{%- include icon.liquid name="list-filter" -%}</span>
   <div class="db-reference-copy">
-    <h2 class="db-reference-title" id="db-reference-title">{{ ref.title }}</h2>
+    <h2 class="db-reference-title" id="{{ ref_id }}">{{ ref.title }}</h2>
     <p>{{ ref.text }}</p>
   </div>
   <a class="btn home-btn home-btn-secondary" href="{{ ref.url }}" target="_blank" rel="noopener noreferrer">
@@ -11,6 +13,7 @@
     {%- include icon.liquid name="external-link" -%}
   </a>
 </section>
+{%- unless include.cta == false %}
 
 <section class="home-cta db-cta" aria-labelledby="db-cta-title">
   <svg class="home-cta-waves" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -29,3 +32,4 @@
     </a>
   </div>
 </section>
+{%- endunless %}
