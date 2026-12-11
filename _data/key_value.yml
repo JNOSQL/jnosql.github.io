@@ -105,12 +105,12 @@ capabilities:
     - title: Expiration & TTL
       text: Control the lifetime of stored values.
       icon: clock
-      anchor: 8-working-with-keyvaluetemplate
+      anchor: expiration-and-time-to-live
       row: 1
     - title: Serialization
       text: JSON, binary and native representations.
       icon: braces
-      anchor: 6-serialization-and-provider-differences
+      anchor: serialization
       row: 1
     - title: Jakarta Data
       text: Declarative persistence repositories.
@@ -122,3 +122,116 @@ capabilities:
       icon: arrows-horizontal
       anchor: portability-considerations
       row: 1
+
+serialization:
+  title: Serialization
+  subtitle: Same Entity. Different Representations.
+  text: Eclipse JNoSQL offers a consistent Java programming model, while each database integration keeps its own serialization, marshalling, encoding and conversion mechanisms. Values are not always JSON. Depending on the integration and its configuration, a value can be a textual representation, a binary encoding, a native codec, a provider-managed object or a cache-specific format.
+  diagram:
+    label: "Serialization flow: the UserSession Java entity is mapped by Eclipse JNoSQL Key-Value mapping, then handled by a database-specific integration that serializes, encodes or converts it. Three conceptual representations are possible: JSON, binary and native objects."
+    nodes:
+      - title: Java Entity
+        text: UserSession
+        icon: java-app
+      - title: Eclipse JNoSQL
+        text: Key-Value Mapping
+        icon: key
+        accent: true
+      - title: Database-Specific Integration
+        text: Serialization · Encoding · Conversion
+        icon: gear
+    outputs:
+      - title: JSON
+        text: Text-based representation
+        icon: braces
+        sample: |-
+          {
+            "id": "session:101",
+            "username": "Alice"
+          }
+      - title: Binary
+        text: Encoded value representation
+        icon: cpu
+        sample: |-
+          0110 0101
+          1010 0110
+      - title: Native Objects
+        text: Provider-managed objects
+        icon: cube
+        sample: UserSession
+    note: These representations are conceptual examples. They are neither exhaustive nor mutually exclusive, the binary sequence is not the real encoding of a UserSession, and a native object API does not imply that the provider stores an unencoded Java object.
+  considerations_title: Architectural Considerations
+  considerations:
+    - title: Interoperability
+      text: Cross-language access
+      icon: globe
+    - title: Performance
+      text: Serialization overhead
+      icon: bolt
+    - title: Storage Efficiency
+      text: Value representation size
+      icon: database
+    - title: Schema Evolution
+      text: Compatibility after changes
+      icon: git-branch
+    - title: Portability
+      text: Migration between providers
+      icon: arrows-horizontal
+    - title: Native Capabilities
+      text: Provider-specific codecs and marshalling
+      icon: gear
+  portability: A portable programming model does not guarantee that stored data is compatible between database providers. Moving to another provider can require migrating or converting existing values. Provider-specific behavior is described in the documentation of each database integration.
+  link:
+    label: Database integration documentation
+    url: https://github.com/eclipse-jnosql/jnosql-databases
+
+expiration:
+  title: Expiration & Time to Live
+  subtitle: Store Data for as Long as You Need It.
+  text: Time to live (TTL) controls the lifetime of a stored value when the selected database and integration support it. TTL expiration is distinct from eviction policies, which remove data to reclaim resources.
+  timeline:
+    label: "Illustrative timeline: a value is created at 0 seconds with a TTL of 60 seconds. It is available from 0 to 60 seconds and expired from 60 seconds onward. The scale is marked at 0, 20, 40, 60 and 80 seconds."
+    ttl: 60
+    max: 80
+    ticks: [0, 20, 40, 60, 80]
+    available: Value available
+    expired: Expired
+    boundary: "TTL = 60s"
+  stages:
+    - title: Store
+      text: The value is saved with a time to live.
+      icon: database
+    - title: Lifetime
+      text: The value stays available until the TTL elapses.
+      icon: clock
+    - title: Expire
+      text: The value is no longer available once it expires.
+      icon: x-circle
+  note: Expiration precision, refresh behavior, access semantics and physical removal depend on the provider. A value may be removed from storage later than the moment it expires.
+  api: "`KeyValueTemplate.put(entity, Duration)` saves an entity that expires after the given time to live. It throws `NullPointerException` when the entity or the TTL is null, and `UnsupportedOperationException` when the provider does not support expiration. Check the [database driver documentation](https://github.com/eclipse-jnosql/jnosql-databases) for provider-specific restrictions."
+
+tradeoffs:
+  title: Understand the Trade-offs
+  subtitle: Choose the Right Model for Your Workload.
+  text: The Key-Value abstraction favors access by identifier. A database product can offer more than that abstraction, for example additional models or specialized query features, so check the capabilities of the integration you choose.
+  groups:
+    - title: When to Use
+      icon: check
+      items:
+        - Direct identifier-based access
+        - Caching and temporary data
+        - Simple access patterns
+        - Session and application state
+    - title: Consider Other Models When
+      icon: arrow-right
+      items:
+        - Complex attribute-based queries are required
+        - Relationships are central to the domain
+        - Aggregations are frequent
+        - Flexible query patterns are essential
+
+query_reference:
+  title: Understand Query Compatibility
+  text: Query capabilities vary across database integrations. Jakarta Query portability depends on the selected integration and on the capabilities of the persistence model.
+  label: Explore Query Compatibility
+  url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
