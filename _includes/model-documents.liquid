@@ -1,0 +1,27 @@
+{%- comment -%} Conceptual document collection. Params: documents (label, caption, legend, items[title, fields[name, value, kind, diff, children[name, value]]], note). kind: id | scalar | object | collection. {%- endcomment -%}
+{%- assign docs = include.documents -%}
+<figure class="dm-docs">
+  <figcaption class="sr-only">{{ docs.caption }}</figcaption>
+  <p class="dm-docs-label">{% include icon.liquid name="folder" %}<span>{{ docs.label }}</span></p>
+  <div class="dm-docs-grid">
+  {%- for doc in docs.items %}
+    <div class="dm-doc" role="group" aria-label="{{ doc.title }}">
+      <p class="dm-doc-title">{% include icon.liquid name="file" %}<span>{{ doc.title }}</span></p>
+      <dl class="dm-doc-fields">
+      {%- for f in doc.fields %}
+        <div class="dm-field dm-field--{{ f.kind }}{% if f.diff %} dm-field--diff{% endif %}">
+          <dt><code>{{ f.name }}</code></dt>
+          <dd>{% if f.children %}<dl class="dm-doc-nested">{% for c in f.children %}<div><dt><code>{{ c.name }}</code></dt><dd>{{ c.value }}</dd></div>{% endfor %}</dl>{% else %}{{ f.value }}{% endif %}</dd>
+        </div>
+      {%- endfor %}
+      </dl>
+    </div>
+  {%- endfor %}
+  </div>
+  <ul class="dm-docs-legend">
+  {%- for l in docs.legend %}
+    <li><span class="dm-legend-mark dm-legend-mark--{{ l.kind }}" aria-hidden="true"></span>{{ l.label }}</li>
+  {%- endfor %}
+  </ul>
+  <p class="dm-table-note">{{ docs.note }}</p>
+</figure>
