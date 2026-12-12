@@ -1,0 +1,96 @@
+# Model-specific content for docs/vector.md. The model identity, title and
+# icon come from the models list in home.yml (id: vector).
+model: vector
+hero:
+  label: Vector Databases
+  headline: Beyond Exact Matches. Discover Similarity.
+  subtitle: Search by Meaning, Not Just by Value.
+  text: Build semantic search, recommendation and AI-powered applications with vector persistence using Eclipse JNoSQL.
+  why: Embeddings turn text, images and other data into numerical vectors, and similarity search retrieves the closest candidates for a query. Java applications use this for semantic search, recommendations and retrieval-augmented generation (RAG), keeping a familiar entity-based programming model instead of a provider-specific client.
+
+workloads:
+  title: Built for These Workloads
+  items:
+    - title: Semantic Search
+      text: Retrieve information based on meaning rather than exact keyword matches.
+      icon: search
+    - title: Recommendation Systems
+      text: Discover related products, content and user interests.
+      icon: cart
+    - title: AI Assistants & RAG
+      text: Retrieve relevant context for AI-powered applications.
+      icon: ai
+    - title: Similarity Matching
+      text: Find near-duplicate or closely related items, such as similar articles, images or records.
+      icon: arrows-horizontal
+    - title: Hybrid Search
+      text: Combine vector similarity with metadata conditions.
+      icon: list-filter
+    - title: Classification & Clustering Support
+      text: Provide similar examples and nearest neighbors as context for classification and grouping workflows.
+      icon: blocks
+
+integrations:
+  title: Supported Integrations
+  text: Eclipse JNoSQL connects to vector databases through provider integrations, so the same mapped entities and search API can be used with the database that best fits your application requirements. Qdrant, Milvus and Weaviate are currently supported, and the list may grow as new integrations are added.
+  note: Supported features, similarity metrics and configuration options depend on the selected provider.
+  label: Explore Supported Databases
+  url: /docs/supported_dbs.html
+
+quickstart:
+  title: Get Started in Three Steps
+  text: Start working with vector databases using Jakarta NoSQL and Eclipse JNoSQL.
+  steps:
+    - title: Define Your Entity
+      text: Declare an identifier and the payload.
+      icon: at-sign
+      anchor: vector-step-1-define-your-entity
+      code: |
+        @Entity
+        public class Article {
+
+            @Id
+            private String id;
+
+            @Column
+            private String content;
+        }
+    - title: Add Vector Fields & Metadata
+      text: Add the embedding and its attributes.
+      icon: vector
+      anchor: vector-step-2-add-vector-fields-and-metadata
+      code: |
+        @Entity
+        public class Article {
+
+            @Id
+            private String id;
+
+            @Column
+            private String content;
+
+            @Column
+            private String author;
+
+            @Column
+            private int year;
+
+            @Column
+            private Vector embedding;
+        }
+    - title: Search by Similarity
+      text: Retrieve the closest entities.
+      icon: search
+      anchor: vector-step-3-search-by-similarity
+      code: |
+        @Inject
+        VectorTemplate template;
+
+        // queryVector is produced by your embedding model.
+        Vector queryVector = DenseVector.of(0.10F, 0.42F, 0.80F);
+
+        List<Article> articles = template.search(Article.class)
+                .vector(queryVector)
+                .limit(Limit.of(10))
+                .result();
+  notice: "The attribute whose type implements `Vector` holds the numerical data, and the other persisted attributes are metadata (payload) associated with it. An entity declares one vector attribute, and it must be annotated with `@Column`. `VectorTemplate` belongs to the JNoSQL Specialization for vector databases, not to a standardized Jakarta NoSQL interface. The query vector must be compatible with the stored vectors and the provider's requirements, such as the number of dimensions. The embedding model that produces the vectors is outside the scope of the persistence layer."
