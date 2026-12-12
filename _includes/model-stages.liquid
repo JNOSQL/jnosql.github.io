@@ -1,0 +1,19 @@
+{%- comment -%} Vertical architecture flow. Params: diagram (label, stages[label, items[title, text, icon, logo, accent]], note). A stage with several items shows them side by side on wide containers. {%- endcomment -%}
+{%- assign diagram = include.diagram -%}
+<figure class="dm-diagram dm-stages" role="group" aria-label="{{ diagram.label }}">
+  <ol class="dm-stage-list" aria-hidden="true">
+  {%- for stage in diagram.stages %}
+    <li class="dm-stage">
+      {%- if stage.label %}<p class="dm-stage-label">{{ stage.label }}</p>{% endif %}
+      <ul class="dm-stage-items dm-stage-items--{{ stage.items.size }}">
+      {%- for item in stage.items %}
+        <li class="dm-node{% if item.accent %} dm-node--accent{% endif %}">{% if item.logo %}<img src="{{ '/img/logos/' | append: item.logo | relative_url }}" alt="">{% else %}{% include icon.liquid name=item.icon %}{% endif %}<span><strong>{{ item.title }}</strong><span>{{ item.text }}</span></span></li>
+      {%- endfor %}
+      </ul>
+    </li>
+  {%- endfor %}
+  </ol>
+  {%- if diagram.note %}
+  <figcaption class="dm-note">{{ diagram.note }}</figcaption>
+  {%- endif %}
+</figure>
