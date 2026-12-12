@@ -12,6 +12,46 @@ nav_icon: graph
 {% include model-concept.liquid content=site.data.graph %}
 {% include model-workloads.liquid content=site.data.graph %}
 {% include model-integrations.liquid content=site.data.graph model="graph" %}
+
+<section class="dm-section" aria-labelledby="graph-quickstart-title">
+<h2 id="graph-quickstart-title">{{ site.data.graph.quickstart.title }}</h2>
+<p class="dm-intro">{{ site.data.graph.quickstart.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.graph.quickstart.steps %}
+<p class="dm-intro dm-notice">{{ site.data.graph.quickstart.notice | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="graph-capabilities-title">
+<h2 id="graph-capabilities-title">{{ site.data.graph.capabilities.title }}</h2>
+{% include jakarta-data-features.liquid items=site.data.graph.capabilities.items grouped=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="relationship-modeling-and-edge-api">
+<h2 id="relationship-modeling-and-edge-api">{{ site.data.graph.relationships.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.relationships.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.relationships.text }}</p>
+{% include model-diagram.liquid diagram=site.data.graph.relationships.diagram %}
+{% include model-cards.liquid items=site.data.graph.relationships.cards columns=4 %}
+<h3 class="dm-subhead" id="edge-api-example">{{ site.data.graph.relationships.example_title }}</h3>
+<p class="dm-intro">{{ site.data.graph.relationships.example_text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{%- capture edge_code %}
+```java
+{{ site.data.graph.relationships.example_code }}```
+{%- endcapture %}
+{{ edge_code | markdownify }}
+<p class="dm-intro">{{ site.data.graph.relationships.example_note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="graph-modeling">
+<h2 id="graph-modeling">{{ site.data.graph.modeling.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.modeling.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.modeling.text }}</p>
+{% include model-diagram.liquid diagram=site.data.graph.modeling.diagram %}
+<ul class="dm-list">
+{%- for item in site.data.graph.modeling.considerations %}
+  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+{%- endfor %}
+</ul>
+</section>
 </div>
 
 ## 1. Introduction to Graph Databases
