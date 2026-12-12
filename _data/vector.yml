@@ -435,3 +435,72 @@ architecture:
           - title: Vector Database
             text: Stores vectors and metadata.
             icon: vector
+
+strengths:
+  title: "Strengths: Why Use the Vector Model"
+  items:
+    - title: Semantic Search
+      text: Retrieve content by meaning rather than exact words.
+      icon: search
+    - title: Similarity Search
+      text: Find the nearest items to a query vector.
+      icon: vector
+    - title: AI & RAG Use Cases
+      text: Supply relevant context to AI-powered applications.
+      icon: ai
+    - title: Java Integration
+      text: Use mapped entities, CDI and a fluent API.
+      icon: java-app
+    - title: Metadata-Aware Persistence
+      text: Store vectors with the attributes that describe them.
+      icon: database
+    - title: Provider Portability
+      text: Keep the Java model while choosing the provider that fits.
+      icon: arrows-horizontal
+
+tradeoffs:
+  title: "Trade-offs: What to Consider"
+  items:
+    - title: External Embeddings
+      text: Embeddings are usually generated outside the persistence layer.
+      icon: ai
+    - title: Provider Capabilities Vary
+      text: Metrics, filtering and sparse or multi-vector support differ by provider.
+      icon: server
+    - title: Provider-Specific Indexing
+      text: Vector indexes are created and tuned at the database level.
+      icon: database-bolt
+    - title: Approximate or Exact
+      text: Search may be approximate or exact, depending on the database.
+      icon: calculator
+    - title: Embedding Model Quality
+      text: Semantic quality depends on the embedding model you choose.
+      icon: info
+    - title: Filters Still Matter
+      text: Vector search complements business filtering and does not replace it.
+      icon: filter
+  note: "Eclipse JNoSQL provides the Java-side mapping and query integration. Always check the documentation of the selected provider before relying on a specific capability."
+
+references:
+  title: Developer References
+  text: Continue with the specifications and the integration sources.
+  links:
+    - "[Eclipse JNoSQL documentation](/docs/introduction.html)"
+    - "[Jakarta NoSQL](/docs/jakarta-nosql.html) and [Jakarta Data](/docs/jakarta-data.html)"
+    - "[Supported Databases](/docs/supported_dbs.html)"
+    - "[Provider integrations (jnosql-databases)](https://github.com/eclipse-jnosql/jnosql-databases)"
+    - "[Example applications: demos-se](https://github.com/JNOSQL/demos-se) and [demos-ee](https://github.com/JNOSQL/demos-ee)"
+
+cta:
+  title: Ready to Build with Vector?
+  text: Choose your database and start building semantic search with Eclipse JNoSQL.
+  links:
+    - label: Supported Databases
+      icon: database
+      url: /docs/supported_dbs.html
+    - label: Jakarta Data
+      icon: jakarta-data
+      url: /docs/jakarta-data.html
+    - label: Jakarta NoSQL
+      icon: jakarta-nosql
+      url: /docs/jakarta-nosql.html
