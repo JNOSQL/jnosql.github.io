@@ -139,17 +139,17 @@ capabilities:
     - title: Graph Traversal
       text: Navigate connected information.
       icon: git-branch
-      anchor: 12-querying-graph-data
+      anchor: graph-traversal
       row: 1
     - title: Query Operations
       text: Filter vertices and execute queries.
       icon: search
-      anchor: 12-querying-graph-data
+      anchor: querying-graph-data
       row: 1
     - title: Native Capabilities
       text: Access specialized graph operations.
       icon: terminal
-      anchor: 15-graph-specific-capabilities-and-trade-offs
+      anchor: native-relationship-traversal
       row: 1
     - title: Jakarta Data
       text: Declarative persistence repositories.
@@ -159,7 +159,7 @@ capabilities:
     - title: Portability & Limitations
       text: Understand provider-specific behavior.
       icon: arrows-horizontal
-      anchor: portability
+      anchor: query-capabilities-and-limitations
       row: 1
 
 relationships:
@@ -238,3 +238,388 @@ modeling:
     - "**Provider-dependent rules:** relationship direction, multiplicity, edge property support and uniqueness constraints depend on the selected provider. Unrestricted parallel edges between the same vertices are not guaranteed everywhere."
     - "**Relationships are not associations:** graph relationships do not provide object-relational association management, cascading or lazy loading. A relationship is created, read and deleted explicitly through `GraphTemplate`."
     - "**Model with questions in mind:** choose vertex and edge types from the connected questions the application needs to answer."
+
+traversal:
+  title: Graph Traversal
+  subtitle: Follow Relationships. Discover Connections.
+  text: Graph traversal explores connected information by following edges from a starting vertex. Each step away from the start is one level of depth, so a traversal can reach neighbors, then their neighbors, and so on.
+  graph:
+    id: dm-traversal
+    label: Traversal from Alice
+    caption: "Conceptual traversal. Alice is the starting vertex. At depth 1 are Bob and Carol. At depth 2 are Dan, Eve and Frank. At depth 3 are Gina and Hank. The highlighted path follows directed edges from Alice to Bob, from Bob to Eve and from Eve to Hank. Other edges, from Alice to Carol, Bob to Dan, Carol to Frank and Dan to Gina, are shown in neutral colors as paths that this traversal does not follow."
+    width: 720
+    height: 336
+    radius: 34
+    compact: true
+    legend:
+      - kind: vertex
+        label: Vertex; the dark vertex is the starting point
+      - kind: edge
+        label: Directed edge; the thick edges are the selected traversal path
+    columns:
+      - {label: Start, x: 70}
+      - {label: Depth 1, x: 250}
+      - {label: Depth 2, x: 430}
+      - {label: Depth 3, x: 640}
+    nodes:
+      - {id: alice, title: Alice, x: 70, y: 196, tone: start}
+      - {id: bob, title: Bob, x: 250, y: 126}
+      - {id: carol, title: Carol, x: 250, y: 266, tone: muted}
+      - {id: dan, title: Dan, x: 430, y: 76, tone: muted}
+      - {id: eve, title: Eve, x: 430, y: 176}
+      - {id: frank, title: Frank, x: 430, y: 296, tone: muted}
+      - {id: gina, title: Gina, x: 640, y: 106, tone: muted}
+      - {id: hank, title: Hank, x: 640, y: 226}
+    edges:
+      - {from: alice, to: bob, path: "M 102 184 L 216 139", tone: path}
+      - {from: alice, to: carol, path: "M 102 208 L 216 253", tone: muted}
+      - {from: bob, to: dan, path: "M 283 117 L 395 86", tone: muted}
+      - {from: bob, to: eve, path: "M 283 135 L 395 166", tone: path}
+      - {from: carol, to: frank, path: "M 284 272 L 394 290", tone: muted}
+      - {from: dan, to: gina, path: "M 464 81 L 604 101", tone: muted}
+      - {from: eve, to: hank, path: "M 463 184 L 605 218", tone: path}
+    note: A conceptual illustration of one traversal, not the result of a query or a performance measurement.
+  cards:
+    - title: Direction
+      text: Explore incoming or outgoing relationships.
+      icon: arrows-horizontal
+    - title: Depth
+      text: Control how far connected information is explored.
+      icon: layers
+    - title: Filtering
+      text: Select relationships and properties relevant to the traversal.
+      icon: filter
+  operations_title: Graph-oriented operations
+  table:
+    caption: Graph-oriented operations and their purpose
+    columns: [Operation, Purpose]
+    plain: true
+    rows:
+      - [Neighbors, Find directly connected vertices]
+      - [Multi-hop traversal, Explore indirect relationships]
+      - [Path finding, Discover connections between vertices]
+      - [Shortest path, Find minimum-length or minimum-cost routes]
+      - [Edge filtering, Select relationships by labels or properties]
+      - [Pattern matching, Identify connected structures]
+    note: These are graph-oriented capabilities, not a list of operations exposed by GraphTemplate. GraphTemplate has no portable traversal, path-finding or pattern-matching API. The traversal APIs and algorithms that are available depend on the selected integration.
+
+architecture:
+  title: One Graph API. Multiple Integrations.
+  subtitle: Standard Mapping. Specialized Graph Capabilities.
+  text: Applications combine standardized programming models with graph-specific capabilities, and the integration underneath can change without changing the model of the application.
+  diagram:
+    label: "Graph architecture. A Java application uses two programming abstractions, Jakarta Data repositories and Jakarta NoSQL mapping with common persistence abstractions, together with the Eclipse JNoSQL graph capabilities GraphTemplate and Edge. These work on top of two integration approaches: native integrations with database-specific drivers and operations, and Apache TinkerPop for a broader graph ecosystem."
+    stages:
+      - items:
+          - {title: Java Application, text: Your domain model and services, icon: java-app}
+      - label: Programming abstractions
+        items:
+          - {title: Jakarta Data, text: Repositories, icon: jakarta-data}
+          - {title: Jakarta NoSQL, text: Mapping and common persistence abstractions, icon: jakarta-nosql}
+      - label: JNoSQL Specializations
+        items:
+          - {title: Eclipse JNoSQL Graph Capabilities, text: GraphTemplate · Edge, icon: graph, accent: true}
+      - label: Integration approaches
+        items:
+          - {title: Native Integrations, text: Database-specific drivers and operations, icon: database}
+          - {title: Apache TinkerPop, text: Access to a broader graph ecosystem, icon: plug, logo: apache-tinkerpop.png}
+    note: Repositories and the graph-specific APIs are complementary programming capabilities. Not every repository operation passes through GraphTemplate or Edge.
+  cards:
+    - title: Standardized
+      text: Jakarta NoSQL entity mapping and Jakarta Data repositories are standardized programming models.
+      icon: jakarta-nosql
+    - title: JNoSQL Specialization
+      text: GraphTemplate and Edge are JNoSQL Specializations. Jakarta NoSQL does not define a graph template, an Edge API or a universal graph traversal language.
+      icon: graph
+    - title: Integration-Independent
+      text: A native graph integration can be added without requiring Apache TinkerPop.
+      icon: plug
+  note: "The integrations live in the [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository. The supported integrations are listed in [Supported Integrations](#dm-integrations-title)."
+
+tinkerpop:
+  title: Apache TinkerPop
+  subtitle: One Integration. A Broader Graph Ecosystem.
+  text: "[Apache TinkerPop](https://tinkerpop.apache.org/) is a graph computing framework that provides the Gremlin traversal language and integrations with graph systems. It is not a standalone graph database. The Eclipse JNoSQL TinkerPop integration (`jnosql-tinkerpop`) lets applications use `GraphTemplate`, the `Edge` API and `TinkerpopTemplate` with a graph provider that supports TinkerPop."
+  diagram:
+    label: "Apache TinkerPop ecosystem. Eclipse JNoSQL uses the Apache TinkerPop integration, which works with Gremlin and compatible graph systems. Those systems are multiple possible graph providers, each with its own capabilities."
+    stages:
+      - items:
+          - {title: Eclipse JNoSQL, text: GraphTemplate · Edge · TinkerpopTemplate, icon: graph, accent: true}
+      - items:
+          - {title: Apache TinkerPop Integration, text: jnosql-tinkerpop, icon: plug, logo: apache-tinkerpop.png}
+      - items:
+          - {title: Gremlin and Compatible Graph Systems, text: Traversal language and graph computing framework, icon: git-branch}
+      - label: Possible graph providers
+        items:
+          - {title: Graph Provider, text: Capabilities depend on the provider, icon: database}
+          - {title: Graph Provider, text: Embedded or remote, where supported, icon: database}
+          - {title: Graph Provider, text: Transactions and identifiers vary, icon: database}
+    note: Generic provider representations. The diagram does not list, count or certify providers.
+  considerations_title: Compatibility depends on
+  considerations:
+    - Supported TinkerPop versions.
+    - Graph provider capabilities.
+    - Embedded or remote connectivity support.
+    - JNoSQL integration requirements.
+    - Provider-specific transaction and identifier behavior.
+  text_after: "Eclipse JNoSQL does not claim that every provider listed by Apache TinkerPop has been tested or certified, and not every provider supports both embedded and remote use. The integrations that Eclipse JNoSQL supports are the ones in [Supported Integrations](#dm-integrations-title); the TinkerPop integration does not bundle `gremlin-core`, so add the TinkerPop dependency your provider needs (see [Adding the Graph Dependencies](#7-adding-the-graph-dependencies) and [Configuring a Graph Database](#8-configuring-a-graph-database))."
+  links:
+    - label: Apache TinkerPop
+      url: https://tinkerpop.apache.org/
+    - label: TinkerPop providers
+      url: https://tinkerpop.apache.org/providers.html
+
+queries:
+  title: Querying Graph Data
+  subtitle: Query Properties. Explore Relationships.
+  text: Graph applications ask two kinds of questions. Attribute-based persistence queries find vertices by their properties. Graph-native relationship queries discover information through connections and patterns.
+  compare:
+    cards:
+      - title: Attribute-Based Queries
+        icon: search
+        text: Find vertices whose properties match specified conditions.
+        intent_label: Example
+        intention: Find people whose profession is Developer.
+        graph:
+          id: dm-attr
+          caption: "Three Person vertices. Alice and Carol have the profession Developer and are highlighted as matches. Bob has the profession Designer and is shown in neutral colors."
+          width: 420
+          height: 150
+          radius: 56
+          always: true
+          nodes:
+            - {id: alice, title: Alice, kind: profession, props: Developer, x: 70, y: 75, tone: match}
+            - {id: bob, title: Bob, kind: profession, props: Designer, x: 210, y: 75, tone: muted}
+            - {id: carol, title: Carol, kind: profession, props: Developer, x: 350, y: 75, tone: match}
+          edges: []
+      - title: Relationship-Based Queries
+        icon: graph
+        text: Discover information through graph connections and patterns.
+        intent_label: Example
+        intention: Find friends of friends.
+        graph:
+          id: dm-rel
+          caption: "Four Person vertices. Alice is the starting vertex. A highlighted path leads from Alice to Bob and from Bob to Dan, the friend of a friend. Carol is connected to Alice but is not part of the path."
+          width: 400
+          height: 190
+          radius: 30
+          compact: true
+          always: true
+          nodes:
+            - {id: alice, title: Alice, x: 60, y: 90, tone: start}
+            - {id: bob, title: Bob, x: 200, y: 50}
+            - {id: carol, title: Carol, x: 200, y: 140, tone: muted}
+            - {id: dan, title: Dan, x: 340, y: 50, tone: match}
+          edges:
+            - {from: alice, to: bob, path: "M 89 82 L 169 59", tone: path}
+            - {from: bob, to: dan, path: "M 230 50 L 308 50", tone: path}
+            - {from: alice, to: carol, path: "M 88 100 L 170 129", tone: muted}
+  note: "Attribute-based queries can often be expressed through common persistence APIs such as the fluent API, subject to provider support. Advanced navigation may require graph-specific APIs or native query languages. Jakarta Query is not a standardized graph traversal language."
+
+query_examples:
+  title: Interactive Query Examples
+  text: "Select an approach to see the same intention written three ways: find people whose profession is Developer."
+  steps:
+    - title: Fluent API
+      text: Method chains from Jakarta NoSQL.
+      icon: search
+      anchor: graph-query-fluent
+      code: |
+        var people = template.select(Person.class)
+                .where("profession")
+                .eq("Developer")
+                .result();
+    - title: Gremlin
+      text: Native TinkerPop traversal language.
+      icon: git-branch
+      anchor: graph-query-gremlin
+      lang: groovy
+      code: |
+        g.V()
+         .hasLabel('Person')
+         .has('profession', 'Developer')
+    - title: Cypher
+      text: Native Neo4j query language.
+      icon: terminal
+      anchor: graph-query-cypher
+      lang: cypher
+      code: |
+        MATCH (p:Person)
+        WHERE p.profession = 'Developer'
+        RETURN p
+  notice: "The fluent API is a Java API from Jakarta NoSQL, available because `GraphTemplate` is a `Template`. Gremlin and Cypher are native query languages with different semantics; they are not passed to `GraphTemplate`, and JNoSQL does not translate one into the other. The label `Person` is the entity name used as the vertex label, which depends on the provider mapping. Other current or future graph integrations may expose different query languages and specialized APIs."
+  execution:
+    caption: Executing native queries from Java
+    columns: [Language, Provider, Programmatic execution, Repository annotation]
+    plain: true
+    markdown: true
+    rows:
+      - [Gremlin, Apache TinkerPop integration, "`TinkerpopTemplate`: `gremlin(String)` and `gremlin(String, Map)`", "`@Gremlin` on a `TinkerPopRepository` method"]
+      - [Cypher, Native Neo4j integration, "`Neo4JTemplate`: `cypher(String)` and `cypher(String, Map)`", "`@Cypher` on a `Neo4JRepository` method"]
+    note: "These are provider APIs, not part of GraphTemplate. Gremlin queries start from the traversal source `g` and use `@name` placeholders for parameters; Cypher uses `$name`. Only the applicable provider supports its annotation."
+
+native_traversal:
+  title: Native Relationship Traversal
+  text: "Who are the people connected to Alice through two KNOWS relationships? Relationship questions are expressed in the native language of the selected provider."
+  steps:
+    - title: Gremlin
+      text: Apache TinkerPop traversal.
+      icon: git-branch
+      anchor: graph-traversal-gremlin
+      lang: groovy
+      code: |
+        g.V()
+         .hasLabel('Person').has('name', 'Alice')
+         .out('KNOWS')
+         .out('KNOWS')
+         .dedup()
+    - title: Cypher
+      text: Native Neo4j query.
+      icon: terminal
+      anchor: graph-traversal-cypher
+      lang: cypher
+      code: |
+        MATCH (:Person {name: 'Alice'})-[:KNOWS*2]->(p:Person)
+        RETURN DISTINCT p
+  points:
+    - "**Starting vertex:** the query first selects Alice by label and property."
+    - "**Direction:** `out('KNOWS')` and `->` follow outgoing edges from Alice."
+    - "**Label filtering:** only `KNOWS` relationships are followed."
+    - "**Depth:** two `out` steps, or `*2`, mean exactly two hops."
+    - "**Duplicates:** several paths can reach the same vertex, so the examples remove duplicates with `dedup()` and `DISTINCT`."
+    - "**Provider behavior:** execution, ordering, performance and cycle handling are provider-specific."
+  note: "These examples do not use a universal traversal API, because JNoSQL does not define one. See the [Gremlin](https://tinkerpop.apache.org/docs/current/reference/#traversal) and [Cypher](https://neo4j.com/docs/cypher-manual/current/) documentation, and the native operations in [Querying Graph Data](#12-querying-graph-data)."
+
+performance:
+  title: Graph Performance & Indexing
+  subtitle: Control the Cost of Exploring Connections.
+  text: The performance of a graph workload depends on the number of vertices and relationships explored, the traversal depth, filtering, graph density and the execution strategy of the provider.
+  compare:
+    cards:
+      - title: Controlled Traversal
+        icon: filter
+        text: Limiting exploration and filtering early may reduce unnecessary work.
+        intent_label: Illustrates
+        intention: A bounded depth and selected relationships.
+        graph:
+          id: dm-controlled
+          caption: "Conceptual illustration. A starting vertex reaches four vertices through highlighted relationships within a bounded depth. Three further vertices are shown in neutral colors because the traversal does not explore them."
+          width: 380
+          height: 200
+          radius: 14
+          compact: true
+          always: true
+          nodes:
+            - {id: s, x: 50, y: 100, tone: start}
+            - {id: a, x: 150, y: 50}
+            - {id: b, x: 150, y: 150}
+            - {id: c, x: 250, y: 30}
+            - {id: d, x: 250, y: 100}
+            - {id: e, x: 250, y: 170, tone: muted}
+            - {id: f, x: 340, y: 100, tone: muted}
+            - {id: g, x: 340, y: 170, tone: muted}
+          edges:
+            - {from: s, to: a, path: "M 63 94 L 136 57", tone: path}
+            - {from: s, to: b, path: "M 63 106 L 136 143", tone: path}
+            - {from: a, to: c, path: "M 164 47 L 234 33", tone: path}
+            - {from: a, to: d, path: "M 163 56 L 236 93", tone: path}
+            - {from: b, to: e, path: "M 164 153 L 234 167", tone: muted}
+            - {from: d, to: f, path: "M 264 100 L 324 100", tone: muted}
+            - {from: e, to: g, path: "M 264 170 L 324 170", tone: muted}
+      - title: Highly Connected Vertex
+        icon: users
+        text: A vertex with many adjacent relationships, sometimes called a supernode, may increase traversal complexity.
+        intent_label: Illustrates
+        intention: One vertex connected to many others.
+        graph:
+          id: dm-supernode
+          caption: "Conceptual illustration. One central vertex has directed relationships to eight surrounding vertices."
+          width: 420
+          height: 200
+          radius: 14
+          compact: true
+          always: true
+          nodes:
+            - {id: hub, x: 210, y: 100, tone: start}
+            - {id: n0, x: 330, y: 100}
+            - {id: n1, x: 295, y: 153}
+            - {id: n2, x: 210, y: 175}
+            - {id: n3, x: 125, y: 153}
+            - {id: n4, x: 90, y: 100}
+            - {id: n5, x: 125, y: 47}
+            - {id: n6, x: 210, y: 25}
+            - {id: n7, x: 295, y: 47}
+          edges:
+            - {from: hub, to: n0, path: "M 224 100 L 314 100"}
+            - {from: hub, to: n1, path: "M 222 107 L 281 145"}
+            - {from: hub, to: n2, path: "M 210 114 L 210 159"}
+            - {from: hub, to: n3, path: "M 198 107 L 139 145"}
+            - {from: hub, to: n4, path: "M 196 100 L 106 100"}
+            - {from: hub, to: n5, path: "M 198 93 L 139 55"}
+            - {from: hub, to: n6, path: "M 210 86 L 210 41"}
+            - {from: hub, to: n7, path: "M 222 93 L 281 55"}
+  diagram_note: These diagrams are conceptual illustrations, not execution plans or performance measurements.
+  cards:
+    - title: Traversal Depth
+      text: Control the exploration scope.
+      icon: layers
+    - title: Graph Density
+      text: Consider highly connected vertices.
+      icon: users
+    - title: Indexes
+      text: Optimize starting-vertex lookup and supported filters.
+      icon: list-filter
+    - title: Early Filtering
+      text: Reduce unnecessary exploration where possible.
+      icon: filter
+    - title: Data Distribution
+      text: Consider cross-node navigation.
+      icon: server
+    - title: Query Planning
+      text: Evaluate provider-specific execution behavior.
+      icon: activity
+  index_text: "Indexes may improve starting-vertex selection and property filtering, but they do not automatically remove the cost of traversing a large graph. An index can also add:"
+  index_costs:
+    - Write overhead
+    - Storage requirements
+    - Index maintenance
+    - Operational complexity
+  note: Graph providers do not offer the same indexing mechanisms, and not every index improves performance. Index definitions and query planning belong to the database; Eclipse JNoSQL does not create or recommend them.
+
+limitations:
+  title: Query Capabilities & Limitations
+  subtitle: Common Persistence. Specialized Navigation.
+  text: A query that can be written is not necessarily a query that the selected integration can execute. Eclipse JNoSQL does not translate arbitrary Gremlin, Cypher or other native graph traversals across providers.
+  diagram:
+    label: "Query flow. An application query reaches Eclipse JNoSQL, then the graph integration and its native capabilities. Three conceptual outcomes are possible: supported, requires specialization, or unsupported."
+    columns: 3
+    nodes:
+      - title: Application Query
+        text: Fluent API · Jakarta Data · native query
+        icon: search
+      - title: Eclipse JNoSQL
+        text: Mapping and persistence abstractions
+        icon: gear
+        accent: true
+      - title: Graph Integration & Native Capabilities
+        text: Provider drivers · Query languages · Indexes
+        icon: database
+    outputs:
+      - title: Supported
+        text: Available through the selected persistence abstraction.
+        icon: check
+        tone: ok
+      - title: Requires Specialization
+        text: May require native query languages, specialized graph APIs, indexes or database-specific configuration.
+        icon: warning
+        tone: warn
+      - title: Unsupported
+        text: Not available through the selected integration.
+        icon: x-circle
+        tone: stop
+    note: The three outcomes are conceptual explanations, not an automatic capability analysis, schema recommendation or query conversion mechanism.
+  reference:
+    title: Understand Query Compatibility
+    text: Query capabilities vary across database integrations. Jakarta Query portability depends on the selected integration and on the capabilities of the persistence model.
+    label: Explore Query Compatibility
+    url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
