@@ -1,18 +1,27 @@
-{%- comment -%} Conceptual property graph. Params: graph (label, caption, width, height, legend, nodes[id, title, kind, props, x, y, tone], edges[from, to, label, prop, path, x, y], note). Geometry is given in SVG units. On narrow containers the SVG is replaced by a text list of the same relationships. {%- endcomment -%}
+{%- comment -%} Conceptual property graph. Params: graph (id, label, caption, width, height, radius, compact, always, legend, columns[label, x], nodes[id, title, kind, props, x, y, tone], edges[from, to, label, prop, path, x, y, tone], note), bare=true to omit the frame, label, legend and note. Geometry is given in SVG units. Node tones: primary, secondary, start, muted, match. Edge tones: path, muted. On narrow containers the SVG is replaced by a text list of the same relationships, unless always is set. {%- endcomment -%}
 {%- assign g = include.graph -%}
-<figure class="dm-graph">
+{%- assign gid = g.id | default: "dm-graph" -%}
+{%- assign r = g.radius | default: 54 -%}
+<figure class="dm-graph{% if include.bare %} dm-graph--bare{% endif %}{% if g.always %} dm-graph--always{% endif %}">
   <figcaption class="sr-only">{{ g.caption }}</figcaption>
+  {%- unless include.bare %}
   <p class="dm-docs-label">{% include icon.liquid name="graph" %}<span>{{ g.label }}</span></p>
+  {%- endunless %}
   <svg class="dm-graph-svg" viewBox="0 0 {{ g.width }} {{ g.height }}" aria-hidden="true" focusable="false">
     <defs>
-      <marker id="dm-graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" class="dm-graph-arrowhead"/>
+      {%- for tone in "base,path,muted" | split: "," %}
+      <marker id="{{ gid }}-arrow-{{ tone }}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" class="dm-graph-arrowhead dm-graph-arrowhead--{{ tone }}"/>
       </marker>
+      {%- endfor %}
     </defs>
-    {%- for e in g.edges %}
-    <path class="dm-graph-edge" d="{{ e.path }}" marker-end="url(#dm-graph-arrow)"/>
+    {%- for c in g.columns %}
+    <text class="dm-graph-column" x="{{ c.x }}" y="18" text-anchor="middle">{{ c.label }}</text>
     {%- endfor %}
     {%- for e in g.edges %}
+    <path class="dm-graph-edge{% if e.tone %} dm-graph-edge--{{ e.tone }}{% endif %}" d="{{ e.path }}" marker-end="url(#{{ gid }}-arrow-{{ e.tone | default: 'base' }})"/>
+    {%- endfor %}
+    {%- for e in g.edges %}{% if e.label %}
     {%- assign w = e.label.size | times: 8 | plus: 20 %}
     {%- if e.prop %}{% assign w2 = e.prop.size | times: 6 | plus: 20 %}{% if w2 > w %}{% assign w = w2 %}{% endif %}{% endif %}
     {%- assign h = 22 %}{% if e.prop %}{% assign h = 38 %}{% endif %}
@@ -21,27 +30,35 @@
       <text y="{% if e.prop %}-5{% else %}0{% endif %}" text-anchor="middle" dominant-baseline="central" class="dm-graph-label-text">{{ e.label }}</text>
       {%- if e.prop %}<text y="10" text-anchor="middle" dominant-baseline="central" class="dm-graph-label-prop">{{ e.prop }}</text>{% endif %}
     </g>
-    {%- endfor %}
+    {%- endif %}{% endfor %}
     {%- for n in g.nodes %}
     <g class="dm-graph-node dm-graph-node--{{ n.tone | default: 'primary' }}" transform="translate({{ n.x }} {{ n.y }})">
-      <circle r="54"/>
+      <circle r="{{ r }}"/>
+      {%- if g.compact %}
+      {%- if n.title %}<text y="0" text-anchor="middle" dominant-baseline="central" class="dm-graph-node-title dm-graph-node-title--compact">{{ n.title }}</text>{% endif %}
+      {%- else %}
       <text y="-14" text-anchor="middle" class="dm-graph-node-title">{{ n.title }}</text>
       <text y="4" text-anchor="middle" class="dm-graph-node-kind">{{ n.kind }}</text>
       <text y="22" text-anchor="middle" class="dm-graph-node-props">{{ n.props }}</text>
+      {%- endif %}
     </g>
     {%- endfor %}
   </svg>
+  {%- unless g.always %}
   <ul class="dm-graph-list" aria-hidden="true">
   {%- for e in g.edges %}
     {%- assign from = g.nodes | where: "id", e.from | first %}
     {%- assign to = g.nodes | where: "id", e.to | first %}
-    <li><strong>{{ from.title }}</strong> <span>({{ from.kind }})</span> <code>{{ e.label }}</code> {% include icon.liquid name="arrow-right" %} <strong>{{ to.title }}</strong> <span>({{ to.kind }})</span></li>
+    <li><strong>{{ from.title }}</strong>{% if from.kind %} <span>({{ from.kind }})</span>{% endif %}{% if e.label %} <code>{{ e.label }}</code>{% endif %} {% include icon.liquid name="arrow-right" %} <strong>{{ to.title }}</strong>{% if to.kind %} <span>({{ to.kind }})</span>{% endif %}</li>
   {%- endfor %}
   </ul>
+  {%- endunless %}
+  {%- unless include.bare %}
   <ul class="dm-docs-legend">
   {%- for l in g.legend %}
     <li><span class="dm-legend-mark dm-legend-mark--graph-{{ l.kind }}" aria-hidden="true"></span>{{ l.label }}</li>
   {%- endfor %}
   </ul>
   <p class="dm-table-note">{{ g.note }}</p>
+  {%- endunless %}
 </figure>
