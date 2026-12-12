@@ -1,0 +1,20 @@
+{%- comment -%} Logical distribution of partitions across nodes. Params: cluster (label, nodes[title, partitions[key, rows]], note). {%- endcomment -%}
+{%- assign cluster = include.cluster -%}
+<figure class="dm-diagram" role="group" aria-label="{{ cluster.label }}">
+  <ul class="dm-cluster" aria-hidden="true">
+  {%- for node in cluster.nodes %}
+    <li class="dm-cluster-node">
+      <span class="dm-cluster-head">{% include icon.liquid name="server" %}<strong>{{ node.title }}</strong></span>
+      {%- for part in node.partitions %}
+      <div class="dm-partition">
+        <code>{{ part.key }}</code>
+        <ul>{% for row in part.rows %}<li>{{ row }}</li>{% endfor %}</ul>
+      </div>
+      {%- endfor %}
+    </li>
+  {%- endfor %}
+  </ul>
+  {%- if cluster.note %}
+  <figcaption class="dm-note">{{ cluster.note }}</figcaption>
+  {%- endif %}
+</figure>
