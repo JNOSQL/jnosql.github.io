@@ -142,120 +142,47 @@ nav_icon: graph
 </section>
 
 {% include databases-reference.liquid ref=site.data.graph.limitations.reference id="understand-query-compatibility" cta=false %}
+
+<section class="dm-section" aria-labelledby="strengths">
+  <h2 id="strengths">{{ site.data.graph.strengths.title }}</h2>
+  {% include model-cards.liquid items=site.data.graph.strengths.items columns=3 %}
+</section>
+
+<section class="dm-section" aria-labelledby="trade-offs-what-to-consider">
+  <span id="graph-specific-capabilities-and-trade-offs"></span>
+  <h2 id="trade-offs-what-to-consider">{{ site.data.graph.tradeoffs.title }}</h2>
+  <p class="dm-intro">{{ site.data.graph.tradeoffs.note }}</p>
+  {% include model-cards.liquid items=site.data.graph.tradeoffs.items columns=3 %}
+  <h3 id="when-to-consider-another-model">{{ site.data.graph.tradeoffs.other.title }}</h3>
+  <p class="dm-intro">{{ site.data.graph.tradeoffs.other.text }}</p>
+  {% include model-cards.liquid items=site.data.graph.tradeoffs.other.items columns=4 %}
+  <p class="dm-intro">{{ site.data.graph.tradeoffs.other.note }}</p>
+</section>
 </div>
 
-## 1. Introduction to Graph Databases
+## Technical Guide {#technical-guide}
 
-A graph database stores data as a graph and treats relationships as first-class data. The model used by the current JNoSQL integrations is the **property graph**:
+The detailed reference for building with Graph databases. The sections above explain the concepts; this guide keeps the dependencies, configuration, mapping, `GraphTemplate`, native integrations, queries and repositories. `GraphTemplate`, `Edge` and the provider templates are JNoSQL Specializations; Jakarta NoSQL does not define a Graph API.
+
+### The Property Graph Model {#property-graph-model}
+<span id="1-introduction-to-graph-databases"></span><span id="why-graph-databases"></span><span id="2-understanding-vertices-edges-and-properties"></span>
+
+The integrations use the **property graph** model:
 
 * **Vertices (nodes)** represent entities.
-* **Edges (relationships)** connect two vertices. They are directed, from a source to a target.
-* **Labels** classify vertices and edges (for example `Customer` or `PURCHASED`).
+* **Edges (relationships)** connect a source vertex to a target vertex and are directed.
+* **Labels** classify vertices and edges, such as `Person` or `KNOWS`.
 * **Properties** are key-value pairs on vertices and on edges.
-* **Traversal** navigates the graph by following edges from one vertex to the next.
+* **Traversal** follows edges from one vertex to the next.
 
-### Why Graph Databases?
+An edge has its own identity, label, direction and properties. In `Person --KNOWS--> Person` the edge can hold a `since` property. A relationship is therefore not merely a Java object reference: it is stored and traversed by the database instead of being rebuilt by application code. The entities in the later examples, `Customer` and `Product`, use relationships such as `PURCHASED` and `VIEWED`.
 
-Graph databases are useful when relationships are central to the domain, because they make relationships explicit and provide specialized ways to navigate connected data. Typical use cases include:
+### Requirements & Dependencies {#requirements-and-dependencies}
+<span id="3-minimum-requirements"></span><span id="7-adding-the-graph-dependencies"></span><span id="4-one-graph-api-multiple-integrations"></span>
 
-* Fraud detection
-* Social networks
-* Recommendation systems
-* Knowledge graphs
-* Identity and access relationships
-* Supply-chain analysis
-* Connected financial data
+The shared Java, CDI and Jakarta prerequisites are described in [Minimum Requirements](/docs/minimum.html). Apache TinkerPop is not required for every Graph integration: the native Neo4j integration uses the Neo4j Java driver, while the TinkerPop integration depends on Apache TinkerPop. Choose one integration path.
 
-### Trade-offs
-
-Graph databases are not always superior to relational or document databases for connected data. Consider:
-
-* Traversal cost, graph density, and traversal depth.
-* Supernodes: highly connected vertices that make traversals expensive.
-* Data distribution across machines.
-* Indexing choices.
-* Transaction semantics, which vary by database.
-* Query-language differences between providers.
-* Operational complexity.
-
-## 2. Understanding Vertices, Edges, and Properties
-
-This guide models customers and products. The vertices are `Customer` and `Product`; the relationships are `PURCHASED`, `VIEWED`, and `RECOMMENDED`.
-
-```mermaid
-graph LR
-    C[Customer] -->|PURCHASED| P[Product]
-    C -->|VIEWED| P
-    P2[Product] -->|RECOMMENDED to| C
-```
-
-An edge has a direction and can carry data of its own. In `Customer --PURCHASED--> Product`, the edge can hold properties such as the timestamp, the quantity, and the purchase channel. This is why a relationship is not merely a Java object reference: it has its own identity, label, direction, and properties, and it is stored and traversed by the database instead of being rebuilt by application code.
-
-## 3. Minimum Requirements
-
-Before you start, make sure your application meets the common [Minimum Requirements](/docs/minimum.html) of Eclipse JNoSQL™. Apache TinkerPop is not a requirement of the Graph API. Additional dependencies are determined by the graph provider you select. The native Neo4j integration depends on the Neo4j Java driver and does not use TinkerPop.
-
-## 4. One Graph API, Multiple Integrations
-
-Eclipse JNoSQL provides a Graph Mapping API that is independent of the underlying database driver. Jakarta NoSQL does not currently define an API for Graph databases, so the graph-specific parts of this API (such as `GraphTemplate` and `Edge`) are Eclipse JNoSQL extensions, built on the common Jakarta NoSQL mapping.
-
-**Java application** uses:
-
-* Jakarta Data repositories.
-* Jakarta NoSQL entity mapping.
-* `GraphTemplate`.
-* The `Edge` relationship abstraction.
-
-**Eclipse JNoSQL Graph Mapping API** provides:
-
-* Mapping of Java objects to vertices.
-* Persistence operations and CDI integration.
-* Relationship creation with edge properties.
-* Graph-specific abstractions.
-
-**Graph database integrations** (in [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases)):
-
-* Native Neo4j integration (`jnosql-neo4j`).
-* Apache TinkerPop integration (`jnosql-tinkerpop`).
-
-```mermaid
-graph TD
-    A[Java Application] --> B[Eclipse JNoSQL Graph API]
-    B --> C[Native Neo4j Integration]
-    B --> D[Apache TinkerPop Integration]
-    D --> E[TinkerPop-compatible databases]
-```
-
-The application consumes the JNoSQL API. Apache TinkerPop is one integration path, not the definition of the Graph API.
-
-## 5. Apache TinkerPop Integration
-
-[Apache TinkerPop](https://tinkerpop.apache.org/) is a graph computing framework with the Gremlin traversal language, and it has long been significant in the Java graph ecosystem. Many graph systems provide TinkerPop support; the project lists them on its [providers page](https://tinkerpop.apache.org/providers.html).
-
-It helps to distinguish three groups:
-
-* Databases supported by the TinkerPop ecosystem.
-* Providers directly integrated and tested by Eclipse JNoSQL; see the [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository.
-* Databases that need additional configuration or external drivers.
-
-Eclipse JNoSQL does not claim that every TinkerPop-supported database is tested or certified. You can keep using TinkerPop where it fits, while your application code stays focused on JNoSQL abstractions such as `GraphTemplate`. The integration also provides `TinkerpopTemplate`, a specialization of `GraphTemplate` that adds TinkerPop traversal operations; this guide does not center on Gremlin.
-
-## 6. Native Neo4j Integration
-
-Eclipse JNoSQL supports [Neo4j](https://neo4j.com/) directly. You use `GraphTemplate` without adopting TinkerPop as your programming model. The advantages are:
-
-* Direct integration with the Neo4j Java driver.
-* Reuse of JNoSQL entity mapping.
-* Relationship persistence through the Graph API.
-* Access to native capabilities that the integration exposes: `Neo4JTemplate` adds `cypher(...)` and `traverse(...)` (see Section 12).
-
-This integration does not expose Gremlin, and it does not translate arbitrary Gremlin traversals. Cypher is available only through the explicit native operations in `Neo4JTemplate` and `Neo4JRepository`, not as a portable query language.
-
-## 7. Adding the Graph Dependencies
-
-Choose **one** integration; Neo4j and TinkerPop are alternative provider configurations, and you do not need both. Each integration brings the Graph mapping API (`jnosql-mapping-graph`) transitively, so you do not add it separately.
-
-### Direct Neo4j Integration
+#### Native Neo4j Integration {#neo4j-dependency}
 
 ```xml
 <dependency>
@@ -267,7 +194,7 @@ Choose **one** integration; Neo4j and TinkerPop are alternative provider configu
 
 No TinkerPop or Gremlin dependency is required.
 
-### Apache TinkerPop Integration
+#### Apache TinkerPop Integration {#tinkerpop-dependency}
 
 ```xml
 <dependency>
@@ -289,7 +216,8 @@ This integration does not bundle Apache TinkerPop (`gremlin-core` is a provided 
 
 The provider itself (for example, a TinkerPop-enabled database) needs its own dependency; see its documentation.
 
-## 8. Configuring a Graph Database
+### Database Configuration {#database-configuration}
+<span id="8-configuring-a-graph-database"></span>
 
 Eclipse JNoSQL uses [MicroProfile Config](https://microprofile.io/specifications/microprofile-config/). The common properties are:
 
@@ -298,9 +226,9 @@ jnosql.graph.database=<DATABASE>
 jnosql.graph.provider=<PROVIDER>
 ```
 
-`jnosql.graph.database` selects the database name and `jnosql.graph.provider` selects the provider configuration class; the latter is needed when more than one integration is available.
+`jnosql.graph.database` selects the database name and `jnosql.graph.provider` selects the provider configuration class; the latter is needed when more than one integration is available. All other properties belong to the chosen provider and are not interchangeable.
 
-### Native Neo4j
+#### Native Neo4j {#neo4j-configuration}
 
 ```properties
 jnosql.neo4j.uri=bolt://localhost:7687
@@ -311,19 +239,48 @@ jnosql.neo4j.database=neo4j
 
 These properties come from the Neo4j integration. Provide the password through an environment variable or your secrets management; do not commit real credentials. The Neo4j integration also reads `jnosql.graph.database`, defaulting to `neo4j`.
 
-### Apache TinkerPop
+#### Apache TinkerPop {#tinkerpop-configuration}
 
-TinkerPop configuration follows the requirements of the chosen provider. The integration selects the provider class with `jnosql.graph.tinkerpop.provider`, and it can also be configured programmatically by producing a TinkerPop `Graph`. See the [TinkerPop integration documentation](https://github.com/eclipse-jnosql/jnosql-databases#tinkerpop-integration) for the details.
+TinkerPop configuration follows the requirements of the chosen provider, including whether it runs embedded or connects to a remote server. The integration selects the provider class with `jnosql.graph.tinkerpop.provider`, and it can also be configured programmatically by producing a TinkerPop `Graph`. See the [TinkerPop integration documentation](https://github.com/eclipse-jnosql/jnosql-databases#tinkerpop-integration) for the details.
 
-## 9. Mapping Graph Entities
+Labels, constraints, indexes and the graph schema are prepared in the database itself, using its own tools, before or alongside the application. JNoSQL does not create them from mapping annotations.
 
-Graph entities use the common Jakarta NoSQL annotations; there is no graph-specific mapping annotation. A class marked with `@Entity` is stored as a vertex, `@Id` is its identifier, and `@Column` marks a persistent property. Entities need a non-private constructor without parameters.
+### Entity Mapping {#entity-mapping}
+<span id="9-mapping-graph-entities"></span>
+
+Graph entities use the common Jakarta NoSQL annotations described in [Mapping Annotations](/docs/annotations.html); there is no graph-specific mapping annotation. A class marked with `@Entity` is stored as a vertex, `@Id` is its identifier, and `@Column` marks each persistent property. Entities need a non-private constructor without parameters.
 
 ```java
 import jakarta.nosql.Column;
 import jakarta.nosql.Entity;
 import jakarta.nosql.Id;
 
+@Entity
+public class Person {
+
+    @Id
+    private String id;
+
+    @Column
+    private String name;
+
+    Person() {
+    }
+
+    public Person(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public String getId() { return id; }
+
+    public String getName() { return name; }
+}
+```
+
+The same mapping applies to any other vertex type, such as the `Customer` and `Product` entities used in the examples below:
+
+```java
 @Entity
 public class Customer {
 
@@ -347,35 +304,12 @@ public class Customer {
 }
 ```
 
-```java
-@Entity
-public class Product {
+`Product` has the same structure. The entity name is used as the vertex label, and the `@Column` fields become vertex properties. JNoSQL converts between these objects and the graph representation, so you do not build driver-level nodes or vertices by hand. Edges represent relationships, not fields of the entity. How identifiers are generated and which Java types are supported can vary between integrations.
 
-    @Id
-    private String id;
+### Working with GraphTemplate {#working-with-graphtemplate}
+<span id="10-graphtemplate--working-with-graph-data"></span><span id="11-creating-relationships-with-the-edge-api"></span>
 
-    @Column
-    private String name;
-
-    Product() {
-    }
-
-    public Product(String id, String name) {
-        this.id = id;
-        this.name = name;
-    }
-
-    public String getId() { return id; }
-
-    public String getName() { return name; }
-}
-```
-
-The entity name is used as the vertex label, and the `@Column` fields become vertex properties. JNoSQL converts between these objects and the graph representation, so you do not build driver-level nodes or vertices by hand. Vertices represent entities; their edges represent relationships, not fields of the entity. How identifiers are generated and which Java types are supported can vary between integrations.
-
-## 10. GraphTemplate — Working with Graph Data
-
-`GraphTemplate` (`org.eclipse.jnosql.mapping.graph.GraphTemplate`) is the central abstraction for Graph persistence. It extends the common persistence API, so the familiar `Template` operations (insert, update, find, delete, and the fluent API) apply to vertices, and it adds edge operations.
+`GraphTemplate` (`org.eclipse.jnosql.mapping.graph.GraphTemplate`) is the central abstraction for Graph persistence and a JNoSQL Specialization. It extends `SemiStructuredTemplate`, so the familiar `Template` operations (insert, update, find, delete and the fluent API) apply to vertices, and it adds the edge operations.
 
 ```java
 import jakarta.inject.Inject;
@@ -396,11 +330,11 @@ public void crud() {
 }
 ```
 
-Persistence semantics, identifier generation, and what happens to the edges of a deleted vertex depend on the integration and the database. Check your provider's documentation rather than assuming identical behavior. The examples use only JNoSQL types, not TinkerPop types.
+Persistence semantics, identifier generation, and what happens to the edges of a deleted vertex depend on the integration and the database. Check your provider's documentation rather than assuming identical behavior.
 
-## 11. Creating Relationships with the Edge API
+#### Creating and Managing Edges {#creating-and-managing-edges}
 
-Relationships are first-class: `Edge<S, T>` links a source vertex to a target vertex with a label and optional properties. The edge is directed from source to target.
+The Edge API is introduced in [Relationship Modeling & Edge API](#relationship-modeling-and-edge-api). The `Edge<S, T>` links a source vertex to a target vertex, directed from source to target, with a label and optional properties:
 
 ```java
 import org.eclipse.jnosql.mapping.graph.Edge;
@@ -421,7 +355,7 @@ template.edge(edge);
 * `property(key, value)` adds data to the edge and can be repeated.
 * `build()` creates the immutable `Edge`, and `template.edge(edge)` persists it.
 
-The same entities can have a second relationship by changing the label and properties:
+The same entities can have a second relationship by changing the label and properties, and `GraphTemplate` also persists an edge directly from its parts:
 
 ```java
 template.edge(Edge.source(customer)
@@ -429,138 +363,148 @@ template.edge(Edge.source(customer)
         .target(product)
         .property("channel", "mobile")
         .build());
+
+Edge<Customer, Product> saved = template.edge(
+        customer, "PURCHASED", product, Map.of("quantity", 1));
 ```
 
-This is more expressive than storing identifiers as unrelated fields: the database understands the relationship, its direction, and its properties. `GraphTemplate` also offers `edge(source, label, target, properties)`, `findEdgeById`, `delete(Edge)`, and `deleteEdge(id)`.
+Edges are retrieved and removed by identifier or by instance:
 
-## 12. Querying Graph Data
+```java
+Optional<Edge<Customer, Product>> found = template.findEdgeById(saved.id());
 
-Graph queries differ from ordinary field-based queries: they often describe how vertices are connected, rather than only selecting records by scalar attributes. Typical tasks are traversing relationships, finding connected vertices, following outgoing or incoming edges, and filtering by vertex or edge properties.
+template.delete(saved);
+template.deleteEdge(saved.id());
+```
 
-Because `GraphTemplate` is part of the `Template` family, you can filter vertices by their properties with the fluent API (see Section 13):
+The database understands the relationship, its direction and its properties. Edge identifiers, and the behavior of deleting a vertex that still has edges, depend on the provider.
+
+### Fluent API {#fluent-api}
+<span id="13-fluent-graph-operations"></span>
+
+The Edge builder expresses the source, the label, the target and the properties in reading order. For vertices, the Jakarta NoSQL fluent query API is available because `GraphTemplate` is a `Template`. It supports conditions, sorting and pagination:
 
 ```java
 List<Customer> customers = template.select(Customer.class)
         .where("name").eq("Ada")
+        .orderBy("name").asc()
+        .skip(0)
+        .limit(10)
         .result();
-```
 
-`GraphTemplate` itself does not define a portable traversal API (for example, "customers who purchased this product"). Traversals beyond property filters, and queries on edge properties, require provider-specific functionality:
-
-* **Neo4j and Cypher.** `Neo4JTemplate` extends `GraphTemplate` and offers `cypher(String, Map<String, Object>)` and `traverse(startNodeId, relationship, depth)`:
-
-  ```java
-  @Inject
-  Neo4JTemplate template;
-
-  Stream<Customer> customers = template.cypher(
-          "MATCH (c:Customer) WHERE c.name = $name RETURN c",
-          Map.of("name", "Ada"));
-  ```
-
-  `Neo4JRepository` additionally supports Cypher queries with the `@Cypher` annotation.
-* **TinkerPop and Gremlin.** For TinkerPop-based providers, `TinkerpopTemplate` exposes Gremlin-based traversal operations.
-
-Gremlin and Cypher are different query languages with different semantics. JNoSQL does not translate every Gremlin traversal into Cypher or the other way around, and native queries are not portable across providers.
-
-## 13. Fluent Graph Operations
-
-JNoSQL's own fluent programming experience in the Graph API has two parts.
-
-**The Edge builder** expresses the source, the label, the target, and the properties in reading order, which is easier to maintain than assembling driver-level objects and parameter maps (Section 11).
-
-**The fluent query API** from Jakarta NoSQL is available for vertices because `GraphTemplate` is a `Template`:
-
-```java
 template.delete(Customer.class)
         .where("name").eq("Ada")
         .execute();
 ```
 
-These fluent operations are JNoSQL APIs and are not the Gremlin traversal DSL. As elsewhere, support for particular operators depends on the integration.
+These fluent operations are JNoSQL APIs and are not the Gremlin traversal DSL. They filter vertices by property; they do not traverse edges. Support for particular operators depends on the integration.
 
-## 14. Using Jakarta Data Repositories with Graph Databases
+### Native Graph Integrations {#native-graph-integrations}
+<span id="5-apache-tinkerpop-integration"></span><span id="6-native-neo4j-integration"></span><span id="12-querying-graph-data"></span>
 
-Eclipse JNoSQL can expose Jakarta Data repositories for supported graph persistence operations. `BasicRepository` is supported by the Graph mapping module:
+`GraphTemplate` does not define a portable traversal API, such as "customers who purchased this product". Traversals beyond property filters, and queries on edge properties, use the provider-specific templates, which are also JNoSQL Specializations. Gremlin and Cypher are different languages with different semantics: JNoSQL does not translate between them, and native queries are not portable across providers.
+
+#### Neo4j and Cypher {#native-neo4j-integration}
+
+`Neo4JTemplate` extends `GraphTemplate` and adds `cypher(String, Map<String, Object>)` and `traverse(startNodeId, relationship, depth)`. This integration uses the Neo4j Java driver and does not expose Gremlin.
+
+```java
+@Inject
+Neo4JTemplate template;
+
+Stream<Customer> customers = template.cypher(
+        "MATCH (c:Customer) WHERE c.name = $name RETURN c",
+        Map.of("name", "Ada"));
+```
+
+The Cypher text is the native query language, and `cypher(...)` is the Java API that executes it.
+
+#### TinkerPop and Gremlin {#tinkerpop-gremlin-integration}
+
+Apache TinkerPop is a graph computing framework, and the databases that support it are separate providers. JNoSQL does not claim that every TinkerPop-supported database is tested or certified; see the [providers page](https://tinkerpop.apache.org/providers.html) and the [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository for the integrations that JNoSQL verifies. `TinkerpopTemplate` extends `GraphTemplate` and adds Gremlin operations, including `gremlin(String)` and `gremlin(String, Map)`, plus traversal access and `transaction()`.
+
+### Native Queries {#native-queries}
+
+Native queries in repositories are declared with a provider-specific annotation. Neo4j uses `@Cypher` with `Neo4JRepository`, and TinkerPop uses `@Gremlin` with `TinkerPopRepository`. Parameters are bound with `@Param`.
+
+```java
+import jakarta.data.repository.Param;
+import jakarta.data.repository.Repository;
+import org.eclipse.jnosql.databases.neo4j.mapping.Cypher;
+import org.eclipse.jnosql.databases.neo4j.mapping.Neo4JRepository;
+
+@Repository
+public interface PersonRepository extends Neo4JRepository<Person, String> {
+
+    @Cypher("MATCH (p:Person) WHERE p.name = $name RETURN p")
+    List<Person> findByName(@Param("name") String name);
+}
+```
+
+```java
+import org.eclipse.jnosql.databases.tinkerpop.mapping.Gremlin;
+import org.eclipse.jnosql.databases.tinkerpop.mapping.TinkerPopRepository;
+
+@Repository
+public interface PersonTraversals extends TinkerPopRepository<Person, String> {
+
+    @Gremlin("g.V().hasLabel('Person').has('name', @name)")
+    List<Person> findByName(@Param("name") String name);
+}
+```
+
+Cypher uses `$name` placeholders and Gremlin strings use `@name` placeholders. Each repository interface applies only to its own integration.
+
+### Jakarta Data Repositories {#jakarta-data-repositories}
+<span id="14-using-jakarta-data-repositories-with-graph-databases"></span>
+
+Eclipse JNoSQL can expose [Jakarta Data](/docs/jakarta-data.html) repositories for supported graph persistence operations. `BasicRepository` is supported by the Graph mapping module:
 
 ```java
 import jakarta.data.repository.BasicRepository;
 import jakarta.data.repository.Repository;
 
 @Repository
-public interface CustomerRepository
-        extends BasicRepository<Customer, String> {
+public interface PersonCrudRepository
+        extends BasicRepository<Person, String> {
 }
 ```
 
 ```java
 @Inject
-CustomerRepository repository;
+PersonCrudRepository repository;
 
 public void usage() {
-    repository.save(new Customer("c-1", "Ada"));
+    repository.save(new Person("p-1", "Ada"));
 
-    Optional<Customer> customer = repository.findById("c-1");
+    Optional<Person> person = repository.findById("p-1");
 
-    repository.deleteById("c-1");
+    repository.deleteById("p-1");
 }
 ```
 
-Repository operations and graph traversals solve different problems:
+Repositories provide entity-oriented persistence, while `GraphTemplate` works explicitly with graph entities and relationships. Jakarta Data does not automatically expose graph relationships or arbitrary traversals, and not every repository operation, derived query or [Jakarta Query](/docs/jakarta-query.html) expression is supported by every Graph integration.
 
-* **Repository:** entity-oriented persistence.
-* **`GraphTemplate`:** explicit work with graph entities and relationships.
+### Provider Differences & Limitations {#provider-differences-and-limitations}
+<span id="portability"></span><span id="16-jakarta-ee-data-ecosystem"></span><span id="17-explore-graph-database-integrations"></span>
 
-Jakarta Data repositories do not automatically express arbitrary graph traversals.
+Graph providers differ in ways the common API does not hide:
 
-## 15. Graph-Specific Capabilities and Trade-offs
+* **Programming model.** Entity mapping, `GraphTemplate` and `BasicRepository` are portable Java APIs; the capabilities behind them are not identical.
+* **Vertex persistence and edge management.** Support and edge identifier semantics vary.
+* **Native queries and traversal.** Gremlin and Cypher are provider-specific.
+* **Identifiers, indexes and constraints.** Defined by the database, not generated by JNoSQL.
+* **Transactions and relationship lifecycle.** Behavior varies by provider.
 
-Graph databases differ in capabilities that the common Graph API does not cover. Review:
+Moving between graph databases can require new provider dependencies, configuration changes, data migration, query changes, adaptation of native operations and validation of transaction semantics. Transparent database replacement is not promised.
 
-* Traversal languages (Gremlin, Cypher).
-* Relationship direction and edge properties.
-* Identifier generation.
-* Label handling.
-* Transaction behavior.
-* Indexing and traversal performance.
-* Serialization.
-* Native driver capabilities.
+For the supported operations of each integration, see the [query capabilities reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) and the [Supported Databases](/docs/supported_dbs.html) catalog. Further resources:
 
-The framework reduces unnecessary application coupling while preserving access to specialized functionality, such as `Neo4JTemplate` and `TinkerpopTemplate`.
-
-### Portability
-
-Moving from a TinkerPop provider to native Neo4j, or between graph databases, can require:
-
-* New provider dependencies.
-* Configuration changes.
-* Data migration.
-* Query changes.
-* Adaptation of native operations.
-* Validation of transaction semantics.
-
-Transparent database replacement is not promised.
-
-## 16. Jakarta EE Data Ecosystem
-
-* **Jakarta NoSQL:** the common mapping annotations and the `Template` and fluent APIs used here. The Graph-specific API (`GraphTemplate`, `Edge`) is an Eclipse JNoSQL extension, not part of the Jakarta NoSQL specification.
-* **Jakarta Data:** repositories, as in Section 14.
-* **[Jakarta Query](/docs/jakarta-query.html):** a common query language for Jakarta persistence technologies, implemented by Eclipse JNoSQL.
-
-See the [Introduction](/docs/introduction.html) for the overall architecture.
-
-## 17. Explore Graph Database Integrations
-
-You can use the JNoSQL Graph API with different supported providers:
-
-* **Native integrations**, such as Neo4j.
-* **Apache TinkerPop integrations**, which provide access to a broader ecosystem of graph databases.
-
-Use the actual provider modules and their documentation as the authoritative compatibility list:
-
-* [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases)
-* [jnosql-extensions](https://github.com/eclipse-jnosql/jnosql-extensions)
+* [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) and [jnosql-extensions](https://github.com/eclipse-jnosql/jnosql-extensions)
 * [Apache TinkerPop](https://tinkerpop.apache.org/)
-* [Supported Databases](/docs/supported_dbs.html)
 * [Jakarta NoSQL](https://github.com/jakartaee/nosql) and [Jakarta Data](https://github.com/jakartaee/data)
 * JNoSQL examples: [demos-se](https://github.com/JNOSQL/demos-se) and [demos-ee](https://github.com/JNOSQL/demos-ee)
+
+<div class="dm" markdown="0">
+  {% include mr-cta.liquid cta=site.data.graph.cta id="graph-cta-title" %}
+</div>
