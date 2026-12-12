@@ -1,8 +1,25 @@
 {%- assign concept = include.content.concept -%}
+{%- comment -%} Renders concept.table (columns, rows, caption, note) when present, otherwise concept.pairs. {%- endcomment -%}
 {%- assign model = site.data.home.models | where: "id", include.content.model | first -%}
 <section class="dm-section" aria-labelledby="dm-concept-title">
   <h2 id="dm-concept-title">{{ concept.title }}</h2>
   <p class="dm-intro">{{ concept.text }}</p>
+  {%- if concept.table %}
+  <figure class="dm-table-figure">
+    <figcaption class="sr-only">{{ concept.table.caption }}</figcaption>
+    <div class="dm-table-scroll" role="region" aria-label="{{ concept.table.caption }}" tabindex="0">
+      <table class="dm-table">
+        <thead><tr>{% for col in concept.table.columns %}<th scope="col"{% if forloop.first %} class="dm-table-id"{% endif %}>{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {%- for row in concept.table.rows %}
+          <tr>{% for cell in row %}{% if forloop.first %}<th scope="row" class="dm-table-id">{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="dm-table-note">{{ concept.table.note }}</p>
+  </figure>
+  {%- else %}
   <figure class="dm-pairs">
     <figcaption class="sr-only">Conceptual diagram: each key identifies one value.{% for pair in concept.pairs %} {{ pair.key }} identifies {{ pair.value | downcase }}.{% endfor %}</figcaption>
     <div class="dm-pairs-head" aria-hidden="true"><span>{{ concept.key_label }}</span><span></span><span>{{ concept.value_label }}</span></div>
@@ -14,6 +31,7 @@
     </div>
     {%- endfor %}
   </figure>
+  {%- endif %}
   <ul class="dm-cards">
   {%- for card in concept.cards %}
     <li class="dm-card">{% include icon.liquid name=card.icon %}<span><strong>{{ card.title }}</strong><span>{{ card.text }}</span></span></li>
