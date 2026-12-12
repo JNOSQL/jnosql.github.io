@@ -221,3 +221,112 @@ search_intro:
             .limit(Limit.of(10))
             .result();
   note: "The query vector must be compatible with the stored vectors, for example in the number of dimensions. The API does not define the distance calculation or whether the search is exact; that depends on the provider and its configuration. Metadata conditions and thresholds are covered later."
+
+similarity:
+  title: Similarity & Distance
+  subtitle: Different Metrics. Different Perspectives.
+  text: A vector database compares meaning, not only exact words. Each item becomes a vector, and the database retrieves the vectors closest to the query vector. A metric defines what closest means, and different metrics look at the same vectors from different perspectives. Which metrics are available depends on the provider and its configuration.
+  diagram:
+    label: "Four ways to compare vectors. Cosine similarity compares direction, Euclidean distance measures the straight-line distance, dot product considers direction and magnitude, and Manhattan distance sums the absolute coordinate differences."
+    columns: 2
+    outputs:
+      - title: Cosine Similarity
+        text: Compare vector direction, independently of magnitude. Higher is more similar.
+        icon: search
+      - title: Euclidean Distance
+        text: Measure the straight-line distance between vectors. Lower is closer.
+        icon: arrows-horizontal
+      - title: Dot Product
+        text: Consider both alignment and magnitude. Higher means a stronger match.
+        icon: calculator
+      - title: Manhattan Distance
+        text: Add up the absolute differences of each coordinate. Lower is closer.
+        icon: grid
+
+analogy:
+  title: Similarity in Everyday Life
+  subtitle: Movie Preferences. Same Taste, Different Enthusiasm.
+  text: Imagine rating how much you like action and comedy movies from 0 to 10. Each person becomes a small vector with two dimensions, and Alice is the reference.
+  table:
+    caption: "Movie preference vectors. Alice rates action 10 and comedy 5, Bob rates action 4 and comedy 2, Carol rates action 9 and comedy 6, and David rates action 2 and comedy 9."
+    columns: [Person, Action, Comedy]
+    rows:
+      - [Alice, "10", "5"]
+      - [Bob, "4", "2"]
+      - [Carol, "9", "6"]
+      - [David, "2", "9"]
+    note: Illustrative ratings. Real embeddings usually have hundreds or thousands of dimensions.
+  cards:
+    - title: Same Taste
+      text: "Bob likes action twice as much as comedy, like Alice, only with less enthusiasm. Cosine similarity sees the same direction."
+      icon: search
+    - title: Different Intensity
+      text: "Bob's ratings are much lower than Alice's. Euclidean distance sees the difference in intensity."
+      icon: arrows-horizontal
+    - title: Close Overall
+      text: "Carol's ratings are close to Alice's in both direction and intensity. Every metric ranks her as a strong match."
+      icon: check
+
+compare:
+  title: Compare the Results
+  text: "The same data can produce different answers depending on how similarity is measured. Here Alice is the reference."
+  table:
+    caption: "Metric results for Bob, Carol and David compared with Alice. Cosine similarity: Bob 1.000, Carol 0.992, David 0.631. Euclidean distance: Bob 6.71, Carol 1.41, David 8.94. Dot product: Bob 50, Carol 120, David 65. Manhattan distance: Bob 9, Carol 2, David 12."
+    columns: [Metric, Bob, Carol, David, Best match]
+    rows:
+      - ["Cosine similarity (higher is closer)", "1.000", "0.992", "0.631", Bob]
+      - ["Euclidean distance (lower is closer)", "6.71", "1.41", "8.94", Carol]
+      - ["Dot product (higher is closer)", "50", "120", "65", Carol]
+      - ["Manhattan distance (lower is closer)", "9", "2", "12", Carol]
+    note: "Cosine similarity ranks Bob first because he has exactly Alice's proportions, while the other metrics prefer Carol, whose ratings are closer in intensity. Choose the metric that matches how your embedding model was trained and what your application means by similar."
+
+lexical:
+  title: From Matching Words to Understanding Meaning
+  subtitle: Lexical Search Matches Words. Semantic Search Matches Meaning.
+  text: "Lexical search looks for the words of the query in the content. Semantic search compares the vector of the query with the vectors of the content, so it can find conceptually related items that use different words. Take the query *space adventure movie*."
+  table:
+    caption: "Three illustrative documents for the query space adventure movie. The first document shares query words but is not about the topic. The second and third documents share no query words but are related in meaning."
+    columns: [Document, Shares query words, Related in meaning]
+    rows:
+      - ["Space Adventure Cooking Show", "Yes", "No"]
+      - ["A crew crosses the galaxy to find a new home", "No", "Yes"]
+      - ["Interstellar voyage to a distant star", "No", "Yes"]
+    note: "Lexical search would rank the first document highest and may miss the other two. Semantic search can rank the two related documents first. The results depend on the embedding model and the provider, and neither approach is always better."
+  cards:
+    - title: Lexical Search
+      text: Match words and textual patterns.
+      icon: file
+    - title: Semantic Search
+      text: Match related numerical representations.
+      icon: vector
+
+hybrid:
+  title: Hybrid Search
+  subtitle: Combine Words and Meaning.
+  text: "Hybrid search combines traditional conditions with vector similarity. A query can require business conditions, such as a year or a category, and rank the remaining candidates by similarity. With Eclipse JNoSQL, metadata conditions are expressed in the same fluent search. Keyword relevance and result fusion are not part of this API, and they depend on the selected provider."
+  diagram:
+    label: "Hybrid search. A user query is evaluated through metadata conditions and vector similarity, and the two are combined into the matching results."
+    stages:
+      - items:
+          - title: User Query
+            text: Search for recent articles about Java performance.
+            icon: search
+      - items:
+          - title: Metadata Conditions
+            text: year >= 2024
+            icon: filter
+          - title: Vector Similarity
+            text: Closest embeddings
+            icon: vector
+      - items:
+          - title: Combined Results
+            text: Similar articles that satisfy the conditions.
+            icon: check
+            accent: true
+  code: |
+    List<Article> articles = template.search(Article.class)
+            .vector(queryVector)
+            .where("year").gte(2024)
+            .limit(Limit.of(10))
+            .result();
+  note: Actual filtering support depends on the provider, and filtering is not necessarily applied in the vector index or in the same order everywhere.
