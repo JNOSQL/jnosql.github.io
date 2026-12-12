@@ -1369,3 +1369,63 @@ $dm-ok-bg: #effaf1;
 .markdown-body .jd-quickstart + .dm-list {
   margin-top: 16px;
 }
+
+$chart-cyan: #00b8d9;
+
+.markdown-body .dm-chart {
+  display: grid;
+  gap: 12px;
+  padding: 18px 16px;
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-chart-svg {
+  width: 100%;
+  height: auto;
+}
+
+.markdown-body .dm-chart-grid {
+  stroke: $border-color;
+  stroke-width: 1;
+}
+
+.markdown-body .dm-chart-axis {
+  stroke: $text-secondary;
+  stroke-width: 1.5;
+}
+
+.markdown-body .dm-chart-line {
+  fill: none;
+  stroke: $brand-navy;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.markdown-body .dm-chart-point {
+  fill: $chart-cyan;
+  stroke: $brand-navy;
+  stroke-width: 2;
+}
+
+.markdown-body .dm-chart-tick,
+.markdown-body .dm-chart-legend {
+  font-size: 15px;
+  fill: $text-secondary;
+}
+
+.markdown-body .dm-chart-value {
+  font-size: 15px;
+  font-weight: 700;
+  fill: $brand-navy;
+}
+
+.markdown-body .dm-chart-title,
+.markdown-body .dm-chart-legend {
+  font-size: 16px;
+  font-weight: 600;
+  fill: $text-heading;
+}
