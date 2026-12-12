@@ -7,6 +7,13 @@ nav_group: models
 nav_icon: chart
 ---
 
+<div class="dm">
+{% include model-hero.liquid content=site.data.time_series %}
+{% include model-concept.liquid content=site.data.time_series %}
+{% include model-workloads.liquid content=site.data.time_series %}
+{% include model-integrations.liquid content=site.data.time_series model="time-series" %}
+</div>
+
 ## 1. Introduction to Time Series NoSQL Databases
 
 A Time Series database stores and queries information organized around time. Every observation carries a timestamp, so time is a fundamental part of the data model, not just another attribute.
