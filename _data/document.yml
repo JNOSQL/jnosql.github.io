@@ -81,3 +81,191 @@ integrations:
   text: Choose the document database that best fits your application requirements.
   label: Explore Supported Databases
   url: /docs/supported_dbs.html
+
+quickstart:
+  title: Get Started in Three Steps
+  text: Start working with Document databases using Jakarta NoSQL and Eclipse JNoSQL.
+  steps:
+    - title: Map Your Entity
+      text: Define your document structure.
+      icon: at-sign
+      anchor: doc-step-1-map-your-entity
+      code: |
+        @Entity
+        public class Customer {
+
+            @Id
+            private String id;
+
+            @Column
+            private String name;
+
+            @Column
+            private String email;
+
+            @Column
+            private Address address;
+
+            @Column
+            private List<String> tags;
+        }
+    - title: Inject a Template
+      text: Obtain the persistence component.
+      icon: plug
+      anchor: doc-step-2-inject-a-template
+      code: |
+        @Inject
+        DocumentTemplate template;
+    - title: Persist & Query
+      text: Store and retrieve documents.
+      icon: database
+      anchor: doc-step-3-persist-and-query
+      code: |
+        // "customer" is a Customer created by your application,
+        // for example with the id "101".
+        template.insert(customer);
+
+        Optional<Customer> result =
+                template.find(Customer.class, "101");
+  entity_note: "`Address` is an embeddable type: a class annotated with `@Embeddable` whose attributes are stored as part of the customer document. See [Embedded Documents](#embedded-documents)."
+  notice: Database configuration, and any collections, mappings or indexes your integration requires, must be prepared according to the selected provider. Supported persistence operations and their exact behavior can differ between Document integrations.
+
+capabilities:
+  title: Explore Key Capabilities
+  items:
+    - title: Object Mapping
+      text: Map Java entities to documents.
+      icon: at-sign
+      anchor: 6-mapping-java-objects-to-documents
+      row: 1
+    - title: DocumentTemplate
+      text: Specialized document persistence operations.
+      icon: file
+      anchor: 7-documenttemplate-and-the-template-api
+      row: 1
+    - title: Embedded Documents
+      text: Nested objects and collections.
+      icon: layers
+      anchor: embedded-documents
+      row: 1
+    - title: Document Modeling
+      text: Aggregates, embedding and references.
+      icon: graph
+      anchor: trade-offs
+      row: 1
+    - title: Schema Flexibility
+      text: Evolving document structures.
+      icon: git-branch
+      anchor: trade-offs
+      row: 1
+    - title: Query Operations
+      text: Filtering, sorting and nested queries.
+      icon: search
+      anchor: 8-fluent-api--expressive-document-queries
+      row: 1
+    - title: Indexes & Performance
+      text: Optimize document access.
+      icon: activity
+      anchor: trade-offs
+      row: 1
+    - title: Jakarta Data
+      text: Declarative persistence repositories.
+      icon: jakarta-data
+      anchor: 11-using-jakarta-data-repositories
+      row: 1
+    - title: Portability & Limitations
+      text: Understand provider-specific behavior.
+      icon: arrows-horizontal
+      anchor: portability-considerations
+      row: 1
+
+embedded:
+  title: Embedded Documents
+  subtitle: From Java Objects to Hierarchical Data.
+  text: Where the integration supports it, document persistence lets an application represent related information through nested structures instead of separate records. The Java domain model stays object-oriented, and Eclipse JNoSQL maps it to the document structure.
+  diagram:
+    label: "Mapping flow: the Java domain model (Customer, Address and collections) is mapped by Eclipse JNoSQL using Entity, Column and Embeddable, and produces a customer document with a nested address object and a tags collection."
+    nodes:
+      - title: Java Domain Model
+        text: Customer · Address · Collections
+        icon: java-app
+      - title: Eclipse JNoSQL Mapping
+        text: Entity · Column · Embeddable
+        icon: at-sign
+        accent: true
+      - title: Customer Document
+        text: Illustrative logical representation
+        icon: file
+  documents:
+    label: Customer Document
+    caption: "Conceptual customer document with identifier 101, name Alice, email alice@example.com, a nested address object with city Lisbon and country Portugal, and a tags collection with premium and active."
+    legend:
+      - kind: id
+        label: Identifier
+      - kind: scalar
+        label: Scalar attribute
+      - kind: object
+        label: Nested Address object
+      - kind: collection
+        label: Collection
+    items:
+      - title: Customer
+        fields:
+          - {name: id, value: '"101"', kind: id}
+          - {name: name, value: '"Alice"', kind: scalar}
+          - {name: email, value: '"alice@example.com"', kind: scalar}
+          - name: address
+            kind: object
+            children:
+              - {name: city, value: '"Lisbon"'}
+              - {name: country, value: '"Portugal"'}
+          - {name: tags, value: '["premium", "active"]', kind: collection}
+    note: The physical representation and the identifier mapping depend on the database integration. Some providers store the identifier under a different field name.
+  strategies:
+    title: FLAT versus GROUPING
+    text: "`@Embeddable` accepts an `Embeddable.EmbeddableType` value. `FLAT` is the default, and `GROUPING` is the alternative. The strategy decides how the attributes of the embedded class are stored."
+    diagram:
+      label: "Comparison of the two embeddable strategies. FLAT stores the Address attributes city and country directly in the customer document. GROUPING stores them in a nested address structure."
+      columns: 2
+      outputs:
+        - title: FLAT
+          text: Embedded attributes are represented directly within the owning structure.
+          icon: file
+          sample: |-
+            {
+              "id": "101",
+              "name": "Alice",
+              "city": "Lisbon",
+              "country": "Portugal"
+            }
+        - title: GROUPING
+          text: Embedded attributes are represented within a nested structure.
+          icon: layers
+          sample: |-
+            {
+              "id": "101",
+              "name": "Alice",
+              "address": {
+                "city": "Lisbon",
+                "country": "Portugal"
+              }
+            }
+      note: Abbreviated illustrative documents; the tags and email attributes are omitted.
+    considerations:
+      - "**Stored structure:** with `FLAT` the owning document gains one top-level attribute per embedded attribute. With `GROUPING` the embedded attributes stay together under one nested structure."
+      - "**Query paths:** a flat attribute is addressed as `city`, while a grouped one is addressed through its nested path, such as `address.city`, where the integration supports nested queries."
+      - "**Field-name conflicts:** flat mappings share the namespace of the owning type, so an embedded attribute can clash with an attribute of the owner or of another embedded type."
+      - "**Provider support:** the Jakarta NoSQL API guarantees that `FLAT` is supported by every implementation. `GROUPING` support varies; an integration that does not support it can throw `UnsupportedOperationException`, and one that needs extra configuration can throw a `MappingException`."
+  address_title: Address Mapping
+  address_text: "`Address` is an embeddable type. `Customer` uses it through an `@Column` attribute, and every persistable attribute of `Address` carries its own `@Column`. The strategy is chosen on the embeddable class."
+  address_code: |
+    @Embeddable(Embeddable.EmbeddableType.GROUPING)
+    public class Address {
+
+        @Column
+        private String city;
+
+        @Column
+        private String country;
+    }
+  address_note: "This is the generic mapping, so it uses no `udt` attribute: native user-defined types are a separate, provider-specific capability (see Wide-Column). The detailed [mapping example](#6-mapping-java-objects-to-documents), with embedded collections, follows below."
