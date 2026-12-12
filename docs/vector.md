@@ -53,7 +53,21 @@ nav_icon: vector
 <p class="dm-subtitle">{{ site.data.vector.search_intro.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.search_intro.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 {% include model-code.liquid code=site.data.vector.search_intro.code label="Fluent vector search example" %}
+<ol class="dm-list">
+{%- for item in site.data.vector.search_intro.points %}
+  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+{%- endfor %}
+</ol>
 <p class="dm-intro">{{ site.data.vector.search_intro.note }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="metadata-filtering">
+<h2 id="metadata-filtering">{{ site.data.vector.metadata.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.metadata.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.metadata.text }}</p>
+{% include model-cards.liquid items=site.data.vector.metadata.cards columns=3 %}
+{% include model-code.liquid code=site.data.vector.metadata.code label="Vector search with metadata filters" %}
+<p class="dm-intro">{{ site.data.vector.metadata.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
 
 <section class="dm-section" aria-labelledby="similarity-and-distance">
@@ -87,7 +101,26 @@ nav_icon: vector
 <p class="dm-intro">{{ site.data.vector.hybrid.text }}</p>
 {% include model-stages.liquid diagram=site.data.vector.hybrid.diagram %}
 {% include model-code.liquid code=site.data.vector.hybrid.code label="Hybrid search example" %}
+
+<h3 class="dm-subhead" id="business-filters-still-matter">{{ site.data.vector.hybrid.matters.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.hybrid.matters.text }}</p>
+{% include model-table.liquid table=site.data.vector.hybrid.matters.table plain=true %}
 <p class="dm-intro">{{ site.data.vector.hybrid.note }}</p>
+</section>
+<section class="dm-section" aria-labelledby="indexing-and-configuration">
+<h2 id="indexing-and-configuration">{{ site.data.vector.configuration.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.configuration.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.configuration.text }}</p>
+{% include model-diagram.liquid diagram=site.data.vector.configuration.diagram %}
+{% include model-code.liquid code=site.data.vector.configuration.code lang="properties" label=site.data.vector.configuration.code_label %}
+<p class="dm-intro">{{ site.data.vector.configuration.note }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="ai-and-rag-architecture">
+<h2 id="ai-and-rag-architecture">{{ site.data.vector.architecture.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.architecture.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.architecture.text }}</p>
+{% include model-stages.liquid diagram=site.data.vector.architecture.diagram %}
 </section>
 </div>
 
