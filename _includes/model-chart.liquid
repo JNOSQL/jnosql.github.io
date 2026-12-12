@@ -1,0 +1,69 @@
+{%- comment -%} Conceptual line chart followed by its observation table, both rendered from the same points. Params: chart (id, label, series, caption, x_title, y_title, y_min, y_max, y_step, unit, columns[time, series, value labels], note, points[time, value]). Geometry is computed in SVG units. {%- endcomment -%}
+{%- assign c = include.chart -%}
+{%- assign cid = c.id | default: "dm-chart" -%}
+{%- assign w = 640 -%}{%- assign h = 380 -%}
+{%- assign left = 74 -%}{%- assign right = 28 -%}{%- assign top = 40 -%}{%- assign bottom = 70 -%}
+{%- assign plot_w = w | minus: left | minus: right -%}
+{%- assign plot_h = h | minus: top | minus: bottom -%}
+{%- assign n = c.points | size -%}
+{%- assign gaps = n | minus: 1 -%}
+{%- assign span = c.y_max | minus: c.y_min -%}
+{%- assign ticks = span | divided_by: c.y_step -%}
+{%- capture line %}{% for p in c.points %}{% assign x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}{% assign y = c.y_max | minus: p.value | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}{% if forloop.first %}M{% else %}L{% endif %} {{ x }} {{ y }} {% endfor %}{% endcapture -%}
+<figure class="dm-chart">
+  <figcaption class="sr-only">{{ c.caption }}</figcaption>
+  <p class="dm-docs-label">{% include icon.liquid name="chart" %}<span>{{ c.label }}</span></p>
+  <svg class="dm-chart-svg" viewBox="0 0 {{ w }} {{ h }}" aria-hidden="true" focusable="false">
+    {%- for i in (0..ticks) %}
+    {%- assign tv = i | times: c.y_step | plus: c.y_min %}
+    {%- assign ty = c.y_max | minus: tv | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}
+    <line class="dm-chart-grid" x1="{{ left }}" x2="{{ w | minus: right }}" y1="{{ ty }}" y2="{{ ty }}"/>
+    <text class="dm-chart-tick" x="{{ left | minus: 10 }}" y="{{ ty }}" text-anchor="end" dominant-baseline="central">{{ tv }}{{ c.unit }}</text>
+    {%- endfor %}
+    <line class="dm-chart-axis" x1="{{ left }}" x2="{{ left }}" y1="{{ top }}" y2="{{ h | minus: bottom }}"/>
+    <line class="dm-chart-axis" x1="{{ left }}" x2="{{ w | minus: right }}" y1="{{ h | minus: bottom }}" y2="{{ h | minus: bottom }}"/>
+    <path class="dm-chart-line" d="{{ line | strip }}"/>
+    {%- for p in c.points %}
+    {%- assign x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}
+    {%- assign y = c.y_max | minus: p.value | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}
+    <circle class="dm-chart-point" cx="{{ x }}" cy="{{ y }}" r="6"/>
+    {%- assign pi = forloop.index0 | minus: 1 -%}
+    {%- assign prev = c.points[pi].value -%}
+    {%- assign next = c.points[forloop.index].value -%}
+    {%- assign vx = x -%}{%- assign vy = y | minus: 14 -%}{%- assign anchor = "middle" -%}
+    {%- if forloop.first -%}
+      {%- if next > p.value %}{% assign vx = x | plus: 10 %}{% assign vy = y | plus: 26 %}{% assign anchor = "start" %}{% endif -%}
+    {%- elsif forloop.last -%}
+      {%- assign vx = x | minus: 4 %}{% assign anchor = "end" %}{% if prev > p.value %}{% assign vy = y | plus: 26 %}{% endif -%}
+    {%- elsif prev >= p.value and next >= p.value -%}
+      {%- assign vy = y | plus: 26 -%}
+    {%- elsif prev < p.value and next > p.value -%}
+      {%- assign vx = x | minus: 10 %}{% assign anchor = "end" -%}
+    {%- elsif prev > p.value and next < p.value -%}
+      {%- assign vx = x | plus: 10 %}{% assign anchor = "start" -%}
+    {%- endif %}
+    <text class="dm-chart-value" x="{{ vx }}" y="{{ vy }}" text-anchor="{{ anchor }}">{{ p.value }}{{ c.unit }}</text>
+    <text class="dm-chart-tick" x="{{ x }}" y="{{ h | minus: bottom | plus: 22 }}" text-anchor="middle">{{ p.time }}</text>
+    {%- endfor %}
+    <text class="dm-chart-title" x="{{ left | plus: plot_w | divided_by: 2 }}" y="{{ h | minus: 14 }}" text-anchor="middle">{{ c.x_title }}</text>
+    <text class="dm-chart-title" transform="translate(18 {{ top | plus: plot_h | divided_by: 2 }}) rotate(-90)" text-anchor="middle">{{ c.y_title }}</text>
+    <circle class="dm-chart-point" cx="{{ left }}" cy="16" r="6"/>
+    <text class="dm-chart-legend" x="{{ left | plus: 14 }}" y="16" dominant-baseline="central">{{ c.series }}</text>
+  </svg>
+</figure>
+<figure class="dm-table-figure">
+  <figcaption class="sr-only">{{ c.table_caption }}</figcaption>
+  <div class="dm-table-scroll" role="region" aria-label="{{ c.table_caption }}" tabindex="0">
+    <table class="dm-table dm-table--plain">
+      <thead><tr>{% for col in c.columns %}<th scope="col"{% if forloop.first %} class="dm-table-id"{% endif %}>{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {%- for p in c.points %}
+        <tr><th scope="row" class="dm-table-id">{{ p.time }}</th><td>{{ c.sensor }}</td><td>{{ p.value }}{{ c.unit }}</td></tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- if c.note %}
+  <p class="dm-table-note">{{ c.note }}</p>
+  {%- endif %}
+</figure>
