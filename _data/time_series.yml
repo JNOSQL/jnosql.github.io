@@ -123,7 +123,7 @@ capabilities:
     - title: Temporal Queries
       text: Latest, earliest and time windows.
       icon: clock
-      anchor: 8-temporal-fluent-api-expressive-time-based-queries
+      anchor: temporal-fluent-api
       row: 1
     - title: Timestamp Semantics
       text: Precision, identity and timezones.
@@ -133,17 +133,17 @@ capabilities:
     - title: Series Modeling
       text: Measurements, dimensions and cardinality.
       icon: layers
-      anchor: timestamp-identity-and-collisions
+      anchor: series-modeling
       row: 1
     - title: Aggregation & Downsampling
       text: Summarize historical observations.
       icon: activity
-      anchor: 12-database-specific-time-series-capabilities
+      anchor: aggregation-downsampling
       row: 1
     - title: Retention & Lifecycle
       text: Manage historical data.
       icon: server
-      anchor: 12-database-specific-time-series-capabilities
+      anchor: retention-data-lifecycle
       row: 1
     - title: Jakarta Data
       text: Declarative persistence repositories.
@@ -227,3 +227,430 @@ semantics:
         - [LocalDateTime, Supported, Rejected]
         - [LocalDate, Supported, Rejected]
     note: "`Instant`, `OffsetDateTime` and `ZonedDateTime` are absolute points in time. `LocalDateTime` and `LocalDate` carry no zone, so `last` rejects them rather than guess one. A `Duration` is a relative length of time that must be positive. The argument of `since` and `until` must match the identifier type, and an end earlier than the start raises an `IllegalArgumentException`. How a provider stores precision and converts timezones is database-specific."
+
+temporal:
+  title: Temporal Fluent API
+  subtitle: Express Time-Based Questions Naturally.
+  text: "`TimeSeriesTemplate` extends the familiar fluent query with five temporal operations. They are always applied to the attribute annotated with `@Id`, the temporal identifier of the entity, so applications ask time-based questions in Java instead of building database-specific range queries."
+  badges: [JNoSQL Specialization, Since Eclipse JNoSQL 1.2.0]
+  notice: "These operations belong to the Eclipse JNoSQL Specialization for time series. They are not part of the Jakarta NoSQL or Jakarta Query specifications, and the Jakarta Data repository model does not derive them. The release badge is based on the published `jnosql-mapping-timeseries` artifacts: the temporal query types are present in 1.2.0 and absent from 1.1.20."
+  visual:
+    title: Interactive Temporal Visualization
+    text: "Select an operation to see which observations it returns. The chart uses one fixed set of eight hourly temperature readings from sensor-101 on 2025-03-10 (UTC) and a fixed reference time of 15:00 for the relative window. It never reads your system clock."
+    steps:
+      - title: latest(n)
+        text: Retrieve the newest observations.
+        icon: clock
+        anchor: ts-op-latest
+        code: |
+          List<SensorReading> readings = template.select(SensorReading.class)
+                  .latest(3);
+        below: |
+          **Terminal.** `latest(n)` executes the query and returns a `List` directly, so `.result()` is not appended. It orders by the identifier **descending** (newest first) and keeps the first `n`; `n` must be positive. Here `n` is 3, so the result is 15:00, 14:00 and 13:00, in that order. A limit cannot be configured before `latest`.
+      - title: earliest(n)
+        text: Retrieve the oldest observations.
+        icon: list-ordered
+        anchor: ts-op-earliest
+        code: |
+          List<SensorReading> readings = template.select(SensorReading.class)
+                  .earliest(3);
+        below: |
+          **Terminal.** `earliest(n)` orders by the identifier **ascending** (oldest first) and keeps the first `n`; `n` must be positive. Here the result is 08:00, 09:00 and 10:00, in that order. Like `latest`, it returns a `List` directly.
+      - title: since(start)
+        text: Retrieve observations from a temporal boundary.
+        icon: arrow-right
+        anchor: ts-op-since
+        code: |
+          // start is the lower boundary: 2025-03-10T12:00:00Z
+          Instant start = Instant.parse("2025-03-10T12:00:00Z");
+
+          List<SensorReading> readings = template.select(SensorReading.class)
+                  .since(start)
+                  .result();
+        below: |
+          **Intermediate.** `since(start)` keeps observations whose identifier is greater than or equal to `start`, so the boundary itself is **included**. `start` is the instant from which observations are kept, and it must have exactly the type of the identifier (`Instant` here). The result is 12:00, 13:00, 14:00 and 15:00. `since` does not itself define a result order; use `earliest`, `latest` or `orderBy` when order matters.
+      - title: until(end)
+        text: Retrieve observations up to a temporal boundary.
+        icon: arrow-left
+        anchor: ts-op-until
+        code: |
+          // end is the upper boundary: 2025-03-10T11:00:00Z
+          Instant end = Instant.parse("2025-03-10T11:00:00Z");
+
+          List<SensorReading> readings = template.select(SensorReading.class)
+                  .until(end)
+                  .result();
+        below: |
+          **Intermediate.** `until(end)` keeps observations whose identifier is less than or equal to `end`, so the boundary itself is **included**. `end` is the instant up to which observations are kept, and it must have exactly the type of the identifier. The result is 08:00, 09:00, 10:00 and 11:00. Combined with `since`, an `end` earlier than the `start` raises an `IllegalArgumentException`.
+      - title: last(Duration)
+        text: Retrieve observations from a relative time window.
+        icon: calendar
+        anchor: ts-op-last
+        code: |
+          // In this illustration, "now" is 2025-03-10T15:00:00Z.
+          List<SensorReading> readings = template.select(SensorReading.class)
+                  .last(Duration.ofHours(2))
+                  .result();
+        below: |
+          **Intermediate.** `last(duration)` keeps observations within `[now - duration, now]`, both ends **included**. At execution time `now` is read once and used for both boundaries; the illustration fixes it at 15:00, so the window is 13:00 to 15:00 and the result is 13:00, 14:00 and 15:00. The duration must be positive, only `Instant`, `OffsetDateTime` and `ZonedDateTime` identifiers are supported, and `last` cannot be combined with `since` or `until`.
+    chart:
+      label: Sensor temperature, 2025-03-10 (UTC)
+      legend_selected: Selected by the operation
+      legend_other: Outside the result
+      caption: "Educational timeline of eight hourly temperature observations from sensor-101 on 2025-03-10, in degrees Celsius: 21.4 at 08:00, 21.8 at 09:00, 23.5 at 10:00, 24.1 at 11:00, 23.2 at 12:00, 22.6 at 13:00, 22.9 at 14:00 and 23.8 at 15:00. The selected operation highlights some of these observations; its textual description appears below the chart."
+      x_title: Time (UTC)
+      y_title: Temperature (°C)
+      y_min: 20
+      y_max: 25
+      y_step: 1
+      unit: "°C"
+      note: "The dotted line only joins the eight observations to show their order in time. It does not represent additional stored observations."
+      points:
+        - {time: "08:00", value: 21.4}
+        - {time: "09:00", value: 21.8}
+        - {time: "10:00", value: 23.5}
+        - {time: "11:00", value: 24.1}
+        - {time: "12:00", value: 23.2}
+        - {time: "13:00", value: 22.6}
+        - {time: "14:00", value: 22.9}
+        - {time: "15:00", value: 23.8}
+      ops:
+        - anchor: ts-op-latest
+          ranked: true
+          selected: ["15:00", "14:00", "13:00"]
+          summary: "latest(3) highlights the three newest observations, returned newest first: #1 15:00 (23.8°C), #2 14:00 (22.9°C) and #3 13:00 (22.6°C). The five older observations are outside the result."
+        - anchor: ts-op-earliest
+          ranked: true
+          selected: ["08:00", "09:00", "10:00"]
+          summary: "earliest(3) highlights the three oldest observations, returned oldest first: #1 08:00 (21.4°C), #2 09:00 (21.8°C) and #3 10:00 (23.5°C). The five newer observations are outside the result."
+        - anchor: ts-op-since
+          from: "12:00"
+          selected: ["12:00", "13:00", "14:00", "15:00"]
+          markers:
+            - {time: "12:00", label: "start 12:00 (inclusive)"}
+          summary: "since(start) with a start of 12:00 highlights the observations at or after the boundary: 12:00 (23.2°C), 13:00 (22.6°C), 14:00 (22.9°C) and 15:00 (23.8°C). The four earlier observations are outside the result."
+        - anchor: ts-op-until
+          to: "11:00"
+          selected: ["08:00", "09:00", "10:00", "11:00"]
+          markers:
+            - {time: "11:00", label: "end 11:00 (inclusive)"}
+          summary: "until(end) with an end of 11:00 highlights the observations at or before the boundary: 08:00 (21.4°C), 09:00 (21.8°C), 10:00 (23.5°C) and 11:00 (24.1°C). The four later observations are outside the result."
+        - anchor: ts-op-last
+          from: "13:00"
+          to: "15:00"
+          selected: ["13:00", "14:00", "15:00"]
+          markers:
+            - {time: "13:00", label: "now − 2h = 13:00"}
+            - {time: "15:00", label: "now = 15:00 (reference)"}
+          summary: "last(Duration.ofHours(2)) with a fixed reference time of 15:00 selects the window from 13:00 to 15:00, both inclusive: 13:00 (22.6°C), 14:00 (22.9°C) and 15:00 (23.8°C). The five earlier observations are outside the result."
+  kinds:
+    title: Intermediate Versus Terminal Operations
+    text: "The operations differ in what they return. Intermediate operations add a temporal condition and return a stage that can be composed further, where the integration supports it. Terminal operations execute the query and return a `List` directly."
+    table:
+      caption: "Classification of the five temporal operations as intermediate or terminal, with the purpose of each."
+      columns: [Operation, Classification, Purpose]
+      markdown: true
+      rows:
+        - ["since(start)", Intermediate, "Lower temporal boundary (inclusive)"]
+        - ["until(end)", Intermediate, "Upper temporal boundary (inclusive)"]
+        - ["last(Duration)", Intermediate, "Relative temporal window ending now (inclusive)"]
+        - ["latest(n)", Terminal, "Newest observations, newest first"]
+        - ["earliest(n)", Terminal, "Oldest observations, oldest first"]
+    points:
+      - "**Composition.** `since`, `until` and `last` return a stage that accepts further conditions, `orderBy`, `result()` or a terminal `latest` and `earliest`. They are combined with other conditions using `AND`."
+      - "**Not every combination is valid.** Each of `since`, `until` and `last` can be used once per query, and `last` cannot be combined with `since` or `until`. An `end` earlier than the `start` raises an `IllegalArgumentException`, whichever of `since` and `until` is defined first."
+      - "**Ordering and limits.** `latest` and `earliest` order chronologically first, and any explicit `orderBy` becomes secondary. Because they define the limit, a limit cannot be configured before them (`IllegalStateException`), and `n` must be positive."
+      - "**Types and durations.** Temporal arguments must have exactly the type of the identifier: `Instant`, `LocalDateTime`, `LocalDate`, `OffsetDateTime` or `ZonedDateTime`. `last` supports only `Instant`, `OffsetDateTime` and `ZonedDateTime`, and requires a positive `Duration`."
+      - "**Unsupported operations.** Whether the selected integration can execute a given condition is database-specific. Operations a driver cannot translate fail with an `UnsupportedOperationException`; they are not emulated in the client."
+
+combine:
+  title: Combine Time and Business Conditions
+  text: "Temporal access can be combined with ordinary attribute filtering where the selected integration supports both. The temporal condition and the regular predicate are joined with `AND`."
+  diagram:
+    label: "Query composition. An attribute condition, sensor equals sensor-101, and a temporal condition, the last 24 hours, are combined into one query that matches observations within the selected time window."
+    stages:
+      - items:
+          - title: Attribute Condition
+            text: sensor = sensor-101
+            icon: filter
+          - title: Temporal Condition
+            text: Last 24 hours
+            icon: clock
+      - items:
+          - title: Combined Query
+            text: Matching observations within the selected time window.
+            icon: search
+            accent: true
+  code: |
+    List<SensorReading> readings = template.select(SensorReading.class)
+            .where("sensor").eq("sensor-101")
+            .last(Duration.ofHours(24))
+            .latest(10);
+  note: "This chain is the example in the `TimeSeriesQuery` API documentation. The result type is inferred from the assignment target. Both the regular predicate and the temporal operation must be supported by the selected integration; when one is not, the driver raises an `UnsupportedOperationException` instead of filtering the observations in the client."
+
+modeling:
+  title: Series Modeling
+  subtitle: Organize Observations Around Their Context.
+  text: "Time Series databases frequently organize observations around their timestamps, measured values and contextual dimensions. Measurements, tags, fields, labels, devices and symbols are examples of database-specific modeling concepts, not a universal Time Series contract."
+  diagram:
+    label: "Series modeling. A temperature observation has three conceptual components: the time 10:00:00, the dimensions sensor-101 and Lisbon, and the value 23.5 degrees Celsius."
+    stages:
+      - items:
+          - title: Temperature Observation
+            text: One timestamped measurement
+            icon: chart
+            accent: true
+      - label: Three conceptual components
+        items:
+          - title: Time
+            text: "10:00:00"
+            icon: clock
+          - title: Dimensions
+            text: sensor-101 and Lisbon
+            icon: list-filter
+          - title: Values
+            text: 23.5°C
+            icon: activity
+  note: "These are conceptual dimensions. They are not provider-specific indexes or physical series identifiers: which attributes become tags, indexed columns or part of a series key is decided by the database and its configuration, and Eclipse JNoSQL does not create them from mapping annotations."
+  cardinality:
+    title: Understand Cardinality
+    text: "Cardinality is the number of distinct series, that is, distinct combinations of dimension values. Both cards below are conceptual illustrations, not measurements."
+    cols: 14
+    rows: 5
+    cards:
+      - title: Controlled Cardinality
+        icon: check
+        tone: ok
+        text: A bounded number of series or dimension combinations.
+        caption_label: Illustration
+        caption: "4 sensors in 2 locations produce at most 8 combinations."
+        count: 8
+        columns: 4
+      - title: High Cardinality
+        icon: warning
+        tone: high
+        text: Many distinct series or dimension combinations.
+        caption_label: Illustration
+        caption: "A dimension with unbounded values, such as a request or session identifier, multiplies the combinations."
+        count: 70
+        columns: 14
+    impacts_text: "High cardinality may affect the following, depending on the database architecture. Not every Time Series database experiences the same limitations, and no benchmark figures are implied."
+    impacts:
+      - title: Memory Consumption
+        text: Index structures may be held in memory.
+        icon: cpu
+      - title: Index Size
+        text: More series can mean larger indexes.
+        icon: list
+      - title: Storage Requirements
+        text: Per-series overhead may grow.
+        icon: database
+      - title: Query Planning
+        text: More series may have to be considered.
+        icon: search
+      - title: Ingestion Behavior
+        text: Creating new series may add write cost.
+        icon: bolt
+      - title: Query Performance
+        text: Queries may touch more series.
+        icon: activity
+    note: "Choosing dimensions and series identifiers is an application and database-modeling responsibility. Eclipse JNoSQL maps the attributes you define and does not limit or analyze cardinality."
+
+downsampling:
+  title: Aggregation & Downsampling
+  subtitle: More History. Less Detail.
+  text: "Raw observations can be summarized over time windows: instead of keeping every reading, a database or application keeps one summary per window. The illustration below uses one dataset of twelve readings and 30-minute windows, and the summaries are calculated from those readings."
+  ds:
+    raw_label: Raw observations
+    raw_series: sensor-101 temperature
+    raw_caption: "Line chart of twelve raw temperature observations from sensor-101, every ten minutes from 10:00 to 11:50, in degrees Celsius. Alternate bands mark the four 30-minute windows. The values are listed in the aggregation table below as window summaries."
+    step_title: Time Window Aggregation
+    step_text: "Each 30-minute window of three observations is reduced to four summary values."
+    operations:
+      - title: Average
+        text: Mean of the window.
+        icon: calculator
+      - title: Minimum
+        text: Lowest value.
+        icon: arrow-left
+      - title: Maximum
+        text: Highest value.
+        icon: arrow-right
+      - title: Count
+        text: Observations summarized.
+        icon: list-ordered
+    table_caption: "Aggregates per 30-minute window, calculated from the twelve raw observations: count, average, minimum and maximum."
+    columns: [Window, Count, Average, Minimum, Maximum]
+    agg_label: Aggregated observations
+    agg_series: Window average
+    agg_range: Minimum to maximum
+    agg_caption: "Chart of four aggregated observations, one per 30-minute window, calculated from the twelve raw observations. Each point is the window average and each vertical bar spans the window minimum to maximum."
+    x_title: Time (UTC, 2025-03-10)
+    agg_x_title: 30-minute window
+    y_title: Temperature (°C)
+    y_min: 22
+    y_max: 26
+    y_step: 1
+    unit: "°C"
+    window_size: 3
+    windows: ["10:00–10:30", "10:30–11:00", "11:00–11:30", "11:30–12:00"]
+    note: "Twelve raw observations become four summaries. The raw values and the summaries are illustrative."
+    points:
+      - {time: "10:00", value: 23.5}
+      - {time: "10:10", value: 24.0}
+      - {time: "10:20", value: 23.8}
+      - {time: "10:30", value: 24.6}
+      - {time: "10:40", value: 25.1}
+      - {time: "10:50", value: 24.7}
+      - {time: "11:00", value: 25.4}
+      - {time: "11:10", value: 24.9}
+      - {time: "11:20", value: 25.6}
+      - {time: "11:30", value: 24.8}
+      - {time: "11:40", value: 24.2}
+      - {time: "11:50", value: 24.5}
+  benefits:
+    - title: Storage Efficiency
+      text: Retain fewer historical points where appropriate.
+      icon: database
+    - title: Query Efficiency
+      text: Read summarized information.
+      icon: search
+    - title: Historical Trends
+      text: Preserve selected statistical insights.
+      icon: chart
+  lossy: "Downsampling may be a lossy transformation. After summarizing, the individual readings can no longer be recovered, and a statistic you did not keep, such as a percentile, cannot be reconstructed from the others."
+  kinds:
+    title: Aggregation Is Provider-Specific
+    text: "These related techniques are different things, and none of them is part of the `TimeSeriesTemplate` temporal operations. Availability, syntax and configuration depend on the selected integration and database; there is no standardized JNoSQL downsampling API."
+    table:
+      caption: "Aggregation and downsampling techniques and their availability through the Eclipse JNoSQL temporal API."
+      columns: [Technique, What it does, In the temporal Fluent API]
+      rows:
+        - [Ordinary aggregate queries, "Computes a value such as a count or an average over the selected observations when queried.", "Not a temporal operation; provider-specific."]
+        - [Time-window aggregation, "Groups observations into fixed windows and summarizes each one.", "Not a temporal operation; provider-specific."]
+        - [Continuous queries, "Run a summary automatically as new observations arrive.", "Not a temporal operation; provider-specific."]
+        - [Materialized summaries, "Store the computed summaries so that they can be read directly.", "Not a temporal operation; provider-specific."]
+        - [Downsampling policies, "Define how and when detailed data is reduced to lower resolution.", "Not a temporal operation; configured in the database."]
+
+lifecycle:
+  title: Retention & Data Lifecycle
+  subtitle: Keep the Right Data for the Right Time.
+  text: "A data lifecycle decides how long observations are kept and at what detail. Generating summaries, retaining raw data and deleting expired data are distinct decisions: a retention policy does not automatically perform downsampling, and downsampling does not by itself delete anything."
+  timeline:
+    label: "Illustrative data lifecycle by age. Recent raw observations are kept at full resolution for seven days. Historical summarized observations are kept at lower resolution for up to 90 days. Older observations are archived or removed according to policy."
+    axis: Age of the data (illustrative)
+    note: "The durations are illustrative, not recommended defaults. Choose them for your workload and database."
+    stages:
+      - title: Recent raw observations
+        range: 0–7 days
+        text: Full resolution for seven days.
+        icon: activity
+        tone: recent
+        weight: 2
+      - title: Historical summarized observations
+        range: 7–90 days
+        text: Lower resolution for up to 90 days.
+        icon: chart
+        tone: historical
+        weight: 3
+      - title: Older observations
+        range: After 90 days
+        text: Archive or remove according to policy.
+        icon: folder
+        tone: expired
+        weight: 2
+  cards:
+    - title: Recent Data
+      text: Detailed operational observations.
+      icon: activity
+    - title: Historical Data
+      text: Summaries and longer-term trends.
+      icon: chart
+    - title: Expired Data
+      text: Archive or remove according to policy.
+      icon: folder
+  ttl: "Time Series retention differs from a Key-Value TTL. A [Key-Value TTL](/docs/key-value.html) is attached to an individual entry when it is written. Retention in a time-series database is normally a policy of the database, applied to data by age and often to a whole table, bucket or partition, and it is configured outside the Java mapping. The current drivers reflect this: per-entity TTL throws `UnsupportedOperationException` in the InfluxDB, Apache IoTDB and QuestDB integrations, and the databases apply retention at the level they define (for example, QuestDB per partition and IoTDB per table or database)."
+  responsibilities:
+    title: Separation of Responsibilities
+    text: "Retention, compression, downsampling and archival mechanisms depend on the selected integration and database. Mapping annotations do not configure database lifecycle policies."
+    table:
+      caption: "Responsibilities of Eclipse JNoSQL compared with database administration for retention, compression, downsampling and archival."
+      columns: [Eclipse JNoSQL, Database Administration]
+      first_plain: true
+      rows:
+        - [Map Java observations, Configure retention policies]
+        - [Persist timestamped data, Configure compression]
+        - [Execute supported temporal queries, Configure downsampling]
+        - [Expose supported operations, Manage archival and storage]
+        - [Provide persistence abstractions, Configure database-native structures]
+
+append:
+  title: Append-Oriented Persistence
+  subtitle: Record What Happened Over Time.
+  text: "Many Time Series workloads are append-oriented: new observations are recorded as time passes, and history is rarely rewritten. Individual databases still differ, and some support updates, deletion, overwrite or deduplication semantics. Time Series data is not immutable by definition."
+  timeline:
+    label: SensorReading observations appended over time
+    caption: "Four SensorReading observations from sensor-101 are appended in time order: 23.5°C at 10:00:00, 23.6°C at 10:00:05, 23.4°C at 10:00:10 and 23.7°C at 10:00:15. The last one, at 10:00:15, is the newest observation."
+    newest: Newest observation
+    events:
+      - {title: sensor-101, time: "10:00:00", text: "23.5°C"}
+      - {title: sensor-101, time: "10:00:05", text: "23.6°C"}
+      - {title: sensor-101, time: "10:00:10", text: "23.4°C"}
+      - {title: sensor-101, time: "10:00:15", text: "23.7°C"}
+  cards:
+    - title: Insert
+      text: Natural operation for recording new observations.
+      icon: edit
+    - title: Update
+      text: May be restricted or provider-specific.
+      icon: refresh
+    - title: Delete
+      text: May depend on native deletion capabilities.
+      icon: x-circle
+  contract: "`TimeSeriesTemplate` inherits `insert`, `update` and `delete` from the common `Template`, so the Java API exposes them. Whether a selected integration executes them is a different question: a driver that cannot perform an operation throws `UnsupportedOperationException`, and Eclipse JNoSQL does not provide a client-side fallback."
+  table:
+    caption: "Insert, update and delete behavior of the current Time Series drivers, as documented in the driver source."
+    columns: [Integration, Insert, Update, Delete]
+    rows:
+      - [InfluxDB 3, Supported, UnsupportedOperationException, UnsupportedOperationException]
+      - [Apache IoTDB, Supported, UnsupportedOperationException, Supported]
+      - [QuestDB, Supported, "Supported; the designated timestamp cannot be updated", "UnsupportedOperationException (row-level)"]
+    note: "Based on the `jnosql-databases` main branch at the time of writing. Verify the behavior against the driver version you use."
+
+limitations:
+  title: Query Capabilities & Limitations
+  subtitle: Common Temporal Abstractions. Specialized Engines.
+  text: "A query that can be written is not necessarily a query the selected integration can execute. The temporal Fluent API is a JNoSQL Specialization of `TimeSeriesTemplate`, applied to the `@Id` attribute. It is different from [Jakarta Query](/docs/jakarta-query.html), the textual query language, which does not add these temporal operations. Time-based functions in textual queries are generally evaluated by the database, so their behavior is not guaranteed across integrations."
+  diagram:
+    label: "Query flow. An application query reaches Eclipse JNoSQL, then the database integration and its temporal capabilities. Three conceptual outcomes are possible: supported, requires specialization, or unsupported."
+    columns: 3
+    nodes:
+      - title: Application Query
+        text: Temporal Fluent API · Jakarta Data · Common Persistence Queries
+        icon: search
+      - title: Eclipse JNoSQL
+        text: Mapping and persistence abstractions
+        icon: gear
+        accent: true
+      - title: Database Integration & Temporal Capabilities
+        text: Time ranges · Dimensions · Native functions · Data organization
+        icon: database
+    outputs:
+      - title: Supported
+        text: Available through the selected API and integration.
+        icon: check
+        tone: ok
+      - title: Requires Specialization
+        text: May require native functions, indexes or database-specific configuration.
+        icon: warning
+        tone: warn
+      - title: Unsupported
+        text: Not available through the selected integration.
+        icon: x-circle
+        tone: stop
+    note: The three outcomes are conceptual explanations, not an automatic capability analysis, schema recommendation or query conversion mechanism.
+  reference:
+    title: Understand Query Compatibility
+    text: Query capabilities vary across database integrations. Consult the compatibility reference for the supported functions and operations of each Time Series integration.
+    label: Explore Query Compatibility
+    url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
