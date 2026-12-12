@@ -55,6 +55,40 @@ nav_icon: vector
 {% include model-code.liquid code=site.data.vector.search_intro.code label="Fluent vector search example" %}
 <p class="dm-intro">{{ site.data.vector.search_intro.note }}</p>
 </section>
+
+<section class="dm-section" aria-labelledby="similarity-and-distance">
+<h2 id="similarity-and-distance">{{ site.data.vector.similarity.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.similarity.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.similarity.text }}</p>
+{% include model-diagram.liquid diagram=site.data.vector.similarity.diagram %}
+
+<h3 class="dm-subhead" id="similarity-in-everyday-life">{{ site.data.vector.analogy.title }}</h3>
+<p class="dm-subtitle">{{ site.data.vector.analogy.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.analogy.text }}</p>
+{% include model-table.liquid table=site.data.vector.analogy.table plain=true %}
+{% include model-cards.liquid items=site.data.vector.analogy.cards columns=3 %}
+
+<h3 class="dm-subhead" id="compare-the-results">{{ site.data.vector.compare.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.compare.text }}</p>
+{% include model-table.liquid table=site.data.vector.compare.table plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="lexical-versus-semantic-search">
+<h2 id="lexical-versus-semantic-search">{{ site.data.vector.lexical.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.lexical.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.lexical.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-cards.liquid items=site.data.vector.lexical.cards columns=3 %}
+{% include model-table.liquid table=site.data.vector.lexical.table plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="hybrid-search">
+<h2 id="hybrid-search">{{ site.data.vector.hybrid.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.hybrid.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.hybrid.text }}</p>
+{% include model-stages.liquid diagram=site.data.vector.hybrid.diagram %}
+{% include model-code.liquid code=site.data.vector.hybrid.code label="Hybrid search example" %}
+<p class="dm-intro">{{ site.data.vector.hybrid.note }}</p>
+</section>
 </div>
 
 ## 1. Introduction to Vector NoSQL Databases
