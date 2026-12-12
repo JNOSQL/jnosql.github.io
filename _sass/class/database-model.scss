@@ -1366,6 +1366,12 @@ $dm-ok-bg: #effaf1;
   }
 }
 
+.markdown-body .jd-steps--choice:has(> .jd-step:nth-child(5):last-child) {
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 .markdown-body .jd-quickstart + .dm-list {
   margin-top: 16px;
 }
@@ -1436,4 +1442,229 @@ $chart-cyan: #00b8d9;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+// temporal visualization
+.markdown-body [data-for][hidden] {
+  display: none;
+}
+
+.markdown-body .dm-temporal-point {
+  fill: #fff;
+  stroke: $text-secondary;
+}
+
+.markdown-body .dm-temporal-line {
+  stroke: #9db6d6;
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+}
+
+.markdown-body .dm-temporal-selected {
+  fill: $chart-cyan;
+  stroke: $brand-navy;
+  stroke-width: 2.5;
+}
+
+.markdown-body .dm-temporal-window {
+  fill: rgba($brand-blue, 0.1);
+}
+
+.markdown-body .dm-temporal-boundary {
+  stroke: $brand-navy;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.markdown-body .dm-temporal-marker {
+  fill: $brand-navy;
+}
+
+.markdown-body .dm-temporal-value,
+.markdown-body .dm-temporal-rank {
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.markdown-body .dm-temporal-rank {
+  fill: $brand-blue;
+}
+
+.markdown-body .dm-temporal-desc p {
+  margin: 0;
+  font-size: $fs-small;
+  color: $text-primary;
+}
+
+.markdown-body .dm-event-arrow {
+  fill: $text-secondary;
+}
+
+.markdown-body .jd-step-below {
+  margin-top: 16px;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+// downsampling
+.markdown-body .dm-downsample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 0 16px;
+
+  .dm-chart,
+  .dm-table-figure {
+    margin: 0;
+  }
+}
+
+.markdown-body .dm-ds-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  .dm-subhead,
+  .dm-intro {
+    margin: 0;
+  }
+}
+
+.markdown-body .dm-ds-range {
+  stroke: $brand-navy;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.markdown-body .dm-ds-tick {
+  font-size: 13px;
+}
+
+// cardinality
+.markdown-body .dm-cardinality-svg {
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  background: $note-bg;
+  border-radius: $radius-md;
+
+  circle {
+    fill: $chart-cyan;
+    stroke: $brand-navy;
+    stroke-width: 2;
+  }
+}
+
+.markdown-body .dm-cardinality--high .dm-cardinality-svg circle {
+  fill: #fff;
+  stroke: $brand-blue;
+}
+
+// retention lifecycle
+.markdown-body .dm-lifecycle {
+  display: grid;
+  gap: 12px;
+  padding: 18px 16px;
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-lifecycle-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  @container (min-width: 760px) {
+    display: flex;
+    gap: 0;
+  }
+}
+
+.markdown-body .dm-lifecycle-stage {
+  display: grid;
+  gap: 8px;
+  flex: var(--dm-weight) 1 0;
+  min-width: 0;
+  padding: 14px 16px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid $border-color;
+
+  @container (min-width: 760px) {
+    border-right-width: 0;
+
+    &:first-child {
+      border-radius: $radius-md 0 0 $radius-md;
+    }
+
+    &:last-child {
+      border-right-width: 1px;
+      border-radius: 0 $radius-md $radius-md 0;
+    }
+  }
+
+  @container (max-width: 759px) {
+    border-radius: $radius-md;
+  }
+}
+
+.markdown-body .dm-lifecycle-stage--recent {
+  background: linear-gradient(180deg, #e3f1ff 0%, #cfe6ff 100%);
+  border-color: $brand-blue;
+}
+
+.markdown-body .dm-lifecycle-stage--historical {
+  background: $note-bg;
+}
+
+.markdown-body .dm-lifecycle-stage--expired {
+  background: #f3f5f8;
+  border-style: dashed;
+}
+
+.markdown-body .dm-lifecycle-range {
+  font-size: $fs-small;
+  font-weight: 800;
+  color: $brand-navy;
+}
+
+.markdown-body .dm-lifecycle-body {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+
+  svg.icon {
+    flex: none;
+    margin-top: 2px;
+    color: $brand-blue;
+  }
+
+  strong {
+    display: block;
+    color: $text-heading;
+  }
+
+  span span {
+    font-size: $fs-small;
+  }
+}
+
+.markdown-body .dm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
 }
