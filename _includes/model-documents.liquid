@@ -3,7 +3,7 @@
 <figure class="dm-docs">
   <figcaption class="sr-only">{{ docs.caption }}</figcaption>
   <p class="dm-docs-label">{% include icon.liquid name="folder" %}<span>{{ docs.label }}</span></p>
-  <div class="dm-docs-grid">
+  <div class="dm-docs-grid{% if docs.items.size == 1 %} dm-docs-grid--single{% endif %}">
   {%- for doc in docs.items %}
     <div class="dm-doc" role="group" aria-label="{{ doc.title }}">
       <p class="dm-doc-title">{% include icon.liquid name="file" %}<span>{{ doc.title }}</span></p>
