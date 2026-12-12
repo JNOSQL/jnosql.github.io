@@ -185,6 +185,7 @@ integrations:
     logo: apache-tinkerpop.png
     website: https://tinkerpop.apache.org/
     website_label: Explore ecosystem
+    kind: Graph computing framework
     description: One integration. Multiple graph databases.
     javadoc: jnosql-tinkerpop
     aliases: [gremlin]
