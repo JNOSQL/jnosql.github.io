@@ -50,3 +50,125 @@ integrations:
   text: Choose the database that best fits your application requirements.
   label: Explore Supported Databases
   url: /docs/supported_dbs.html
+
+quickstart:
+  title: Get Started in Three Steps
+  text: Start working with Wide-Column databases using Jakarta NoSQL and Eclipse JNoSQL.
+  steps:
+    - title: Map Your Entity
+      text: Define identifiers and columns.
+      icon: at-sign
+      anchor: col-step-1-map-your-entity
+      code: |
+        @Entity
+        public class CustomerOrder {
+
+            @Id
+            private String id;
+
+            @Column
+            private BigDecimal amount;
+
+            @Column
+            private List<String> items;
+
+            @Column
+            private Map<String, String> metadata;
+
+            @Column(udt = "address")
+            private Address shippingAddress;
+        }
+    - title: Inject a Template
+      text: Obtain the persistence component.
+      icon: plug
+      anchor: col-step-2-inject-a-template
+      code: |
+        @Inject
+        ColumnTemplate template;
+    - title: Persist & Query
+      text: Store and retrieve rows.
+      icon: database
+      anchor: col-step-3-persist-and-query
+      code: |
+        // "order" is a CustomerOrder created by your application,
+        // for example with the id "ORD-001".
+        template.insert(order);
+
+        Optional<CustomerOrder> result =
+                template.find(CustomerOrder.class, "ORD-001");
+  notice: "Collections and native user-defined types (UDTs) are available only through compatible database integrations, not in every Wide-Column database. The keyspace, table and native types must already exist: inserting an entity does not create the schema."
+
+capabilities:
+  title: Explore Key Capabilities
+  items:
+    - title: Schema Management
+      text: Prepare database structures.
+      icon: database
+      anchor: schema-management
+      row: 1
+    - title: Object Mapping
+      text: Map entities and columns.
+      icon: at-sign
+      anchor: 7-mapping-java-entities-to-wide-column-data
+      row: 1
+    - title: ColumnTemplate
+      text: Specialized persistence operations.
+      icon: columns
+      anchor: 8-columntemplate-and-the-template-api
+      row: 1
+    - title: Data Organization
+      text: Partitioning, clustering and distribution.
+      icon: graph
+      anchor: 2-partitioning-and-query-oriented-data-modeling
+      row: 1
+    - title: Query-Driven Modeling
+      text: Design around access patterns.
+      icon: search
+      anchor: trade-offs
+      row: 1
+    - title: Rich Data Types & UDTs
+      text: Lists, sets, maps and structured types.
+      icon: braces
+      anchor: mapping-structured-data-with-user-defined-types
+      row: 1
+    - title: Query Operations
+      text: Filtering, ordering and indexes.
+      icon: filter
+      anchor: 9-fluent-api-expressive-queries-with-java
+      row: 1
+    - title: Jakarta Data
+      text: Declarative persistence repositories.
+      icon: jakarta-data
+      anchor: 13-jakarta-data-repositories
+      row: 1
+    - title: Portability & Limitations
+      text: Understand provider-specific trade-offs.
+      icon: arrows-horizontal
+      anchor: portability
+      row: 1
+
+schema:
+  title: Schema Management
+  subtitle: Define Your Schema. Then Persist Your Data.
+  text: Schema-based databases require their structures to be defined before persistence operations can take place. For integrations such as Cassandra and ScyllaDB, schema definition is an explicit responsibility that is separate from JNoSQL object mapping and persistence.
+  cards:
+    - title: Namespaces
+      text: Keyspaces or equivalent database namespaces.
+      icon: folder
+    - title: Tables & Columns
+      text: Define the necessary data structures.
+      icon: columns
+    - title: Keys & Indexes
+      text: Define identifiers and supported access patterns.
+      icon: key
+    - title: Native Types
+      text: Define required database-native types, including UDTs where applicable.
+      icon: cube
+  tools_title: Typical ways to manage a schema
+  tools:
+    - Database-native administration tools.
+    - Version-controlled schema scripts.
+    - Migration processes.
+    - Infrastructure provisioning.
+    - Explicit initialization mechanisms.
+  note: "Eclipse JNoSQL focuses on mapping Java entities, persistence operations and supported queries. `@Entity`, `@Id`, `@Column` and `@Column(udt = \"address\")` describe how Java types map to existing structures; they do not create tables, indexes or native user-defined types. Some integrations can execute native statements when their configuration starts, for example the Cassandra `jnosql.cassandra.query.N` properties described in [Schema Initialization](#schema-initialization). These are explicit statements that you write, not schema generated from Java entities. Cassandra and ScyllaDB are concrete examples, not the schema contract of every Wide-Column database."
