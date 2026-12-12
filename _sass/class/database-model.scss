@@ -885,3 +885,172 @@ $dm-ok-bg: #effaf1;
     height: 1.1em;
   }
 }
+
+// conceptual document collection
+.markdown-body .dm-docs {
+  display: grid;
+  gap: 12px;
+  padding: 18px 16px;
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-docs-label,
+.markdown-body .dm-doc-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-weight: 800;
+  color: $brand-blue;
+
+  svg.icon {
+    flex: none;
+  }
+}
+
+.markdown-body .dm-docs-label {
+  justify-content: center;
+}
+
+.markdown-body .dm-docs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+
+  @container (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-doc {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+}
+
+.markdown-body .dm-doc-fields,
+.markdown-body .dm-doc-nested {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.markdown-body .dm-field {
+  display: grid;
+  grid-template-columns: minmax(70px, 0.4fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border: 1px solid $border-color;
+  border-left-width: 4px;
+  border-radius: $radius-sm;
+
+  dt,
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dt code {
+    padding: 0;
+    font-weight: 700;
+    color: $text-heading;
+    background: none;
+  }
+}
+
+.markdown-body .dm-field--id {
+  background: $note-bg;
+  border-left-color: $brand-navy;
+}
+
+.markdown-body .dm-field--object {
+  border-left-color: $brand-blue;
+}
+
+.markdown-body .dm-field--collection {
+  border-left-style: double;
+  border-left-width: 6px;
+  border-left-color: $brand-blue;
+}
+
+.markdown-body .dm-field--diff {
+  border-style: dashed;
+  border-left-style: dashed;
+  border-color: $brand-blue;
+}
+
+.markdown-body .dm-doc-nested > div {
+  display: grid;
+  grid-template-columns: minmax(60px, 0.5fr) minmax(0, 1fr);
+  gap: 8px;
+
+  dt code {
+    font-weight: 600;
+  }
+}
+
+.markdown-body .dm-docs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 0;
+  margin: 0;
+  font-size: $fs-small;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+  }
+}
+
+.markdown-body .dm-legend-mark {
+  width: 14px;
+  height: 14px;
+  border: 1px solid $border-color;
+  border-left-width: 4px;
+  border-radius: 3px;
+}
+
+.markdown-body .dm-legend-mark--id {
+  background: $note-bg;
+  border-left-color: $brand-navy;
+}
+
+.markdown-body .dm-legend-mark--scalar {
+  border-left-color: $border-color;
+}
+
+.markdown-body .dm-legend-mark--object {
+  border-left-color: $brand-blue;
+}
+
+.markdown-body .dm-legend-mark--collection {
+  border-left-style: double;
+  border-left-width: 6px;
+  border-left-color: $brand-blue;
+}
+
+.markdown-body .dm-legend-mark--diff {
+  border-style: dashed;
+  border-color: $brand-blue;
+}
+
+.markdown-body .dm-field,
+.markdown-body .dm-doc-nested > div {
+  @container (max-width: 520px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
