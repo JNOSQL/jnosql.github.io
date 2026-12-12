@@ -66,3 +66,175 @@ integrations:
   note: Apache TinkerPop is a graph computing framework and ecosystem, not a standalone database. It is counted as one integration, and the graph providers compatible with it are not counted or verified individually.
   label: Explore Supported Databases
   url: /docs/supported_dbs.html
+
+quickstart:
+  title: Get Started in Three Steps
+  text: Start working with Graph databases using Jakarta NoSQL and Eclipse JNoSQL.
+  steps:
+    - title: Map Your Entity
+      text: Define vertices and properties.
+      icon: at-sign
+      anchor: graph-step-1-map-your-entity
+      code: |
+        @Entity
+        public class Person {
+
+            @Id
+            private String id;
+
+            @Column
+            private String name;
+
+            @Column
+            private String profession;
+        }
+    - title: Inject a Template
+      text: Obtain the graph persistence component.
+      icon: plug
+      anchor: graph-step-2-inject-a-template
+      code: |
+        @Inject
+        GraphTemplate template;
+    - title: Persist & Connect
+      text: Create vertices and relationships.
+      icon: graph
+      anchor: graph-step-3-persist-and-connect
+      code: |
+        // alice and bob are Person instances created by your application.
+        Person persistedAlice = template.insert(alice);
+        Person persistedBob = template.insert(bob);
+
+        Edge<Person, Person> edge = Edge.source(persistedAlice)
+                .label("KNOWS")
+                .target(persistedBob)
+                .property("since", 2024)
+                .build();
+
+        template.edge(edge);
+  notice: "`Person` is a mapped vertex, and its `@Column` attributes are vertex properties. There is no graph-specific mapping annotation. `GraphTemplate` and `Edge` belong to the JNoSQL Specialization for graphs, not to a standardized Jakarta NoSQL interface. The relationship carries its own properties and is not another attribute of `Person`. Identifier generation and the prerequisites of the database are provider-specific, so prepare and configure the selected integration first, and use the instances returned by `insert` to create the edge."
+
+capabilities:
+  title: Explore Key Capabilities
+  items:
+    - title: Object Mapping
+      text: Map Java entities to vertices.
+      icon: at-sign
+      anchor: 9-mapping-graph-entities
+      row: 1
+    - title: GraphTemplate
+      text: Specialized graph persistence operations.
+      icon: graph
+      anchor: 10-graphtemplate--working-with-graph-data
+      row: 1
+    - title: Edge API
+      text: Create relationships with properties.
+      icon: arrows-horizontal
+      anchor: relationship-modeling-and-edge-api
+      row: 1
+    - title: Graph Modeling
+      text: Design connected domain models.
+      icon: layers
+      anchor: graph-modeling
+      row: 1
+    - title: Graph Traversal
+      text: Navigate connected information.
+      icon: git-branch
+      anchor: 12-querying-graph-data
+      row: 1
+    - title: Query Operations
+      text: Filter vertices and execute queries.
+      icon: search
+      anchor: 12-querying-graph-data
+      row: 1
+    - title: Native Capabilities
+      text: Access specialized graph operations.
+      icon: terminal
+      anchor: 15-graph-specific-capabilities-and-trade-offs
+      row: 1
+    - title: Jakarta Data
+      text: Declarative persistence repositories.
+      icon: jakarta-data
+      anchor: 14-using-jakarta-data-repositories-with-graph-databases
+      row: 1
+    - title: Portability & Limitations
+      text: Understand provider-specific behavior.
+      icon: arrows-horizontal
+      anchor: portability
+      row: 1
+
+relationships:
+  title: Relationship Modeling & Edge API
+  subtitle: Relationships Are Data, Too.
+  text: Go beyond simple object references by representing relationships explicitly. A relationship can be a meaningful part of the model on its own, with a direction, a label and properties that describe it.
+  diagram:
+    label: "Relationship model. The source vertex Alice, a Person, has a directed KNOWS relationship to the target vertex Bob, also a Person. The KNOWS edge has the properties since 2024 and context conference."
+    columns: 2
+    nodes:
+      - title: Alice — Person
+        text: Source vertex
+        icon: users
+      - title: "KNOWS"
+        text: Directed relationship from source to target
+        icon: arrows-horizontal
+        accent: true
+      - title: Bob — Person
+        text: Target vertex
+        icon: users
+    outputs:
+      - title: Direction
+        text: The edge points from Alice (source) to Bob (target).
+        icon: arrow-right
+      - title: Edge Properties
+        text: Information that belongs to the relationship itself.
+        icon: list
+        sample: |-
+          since: 2024
+          context: conference
+  cards:
+    - title: Source
+      text: Identify the originating vertex.
+      icon: arrow-right
+    - title: Label
+      text: Describe the relationship.
+      icon: tip
+    - title: Target
+      text: Identify the destination vertex.
+      icon: arrow-left
+    - title: Properties
+      text: Associate additional information with the relationship.
+      icon: list
+  example_title: Edge API Example
+  example_text: "Vertices are mapped with the Jakarta NoSQL annotations `@Entity`, `@Id` and `@Column`. Relationships are created with the `Edge` builder of the JNoSQL Specialization for graphs, and persisted with `GraphTemplate.edge`. `source` and `target` take persisted entity instances, `label` names the relationship, `property` can be repeated, and `build()` returns an immutable `Edge<Person, Person>`."
+  example_code: |
+    var edge = Edge.source(alice)
+            .label("KNOWS")
+            .target(bob)
+            .property("since", 2024)
+            .property("context", "conference")
+            .build();
+
+    template.edge(edge);
+  example_note: "`template.edge(edge)` persists the relationship and returns the `Edge`. Here `alice` and `bob` are persisted `Person` instances, as returned by `template.insert`. The existing [Edge API reference](#11-creating-relationships-with-the-edge-api) below also covers `findEdgeById`, `delete(Edge)` and `deleteEdge(id)`."
+
+modeling:
+  title: Multiple Relationships & Graph Modeling
+  subtitle: Same Vertices. Different Relationships.
+  text: Two vertices can be associated through different relationship types, each with its own meaning and properties.
+  diagram:
+    label: "Multiple relationships between the same two vertices. Alice has three directed relationships to Bob, labeled KNOWS, WORKS_WITH and MENTORS."
+    columns: 3
+    outputs:
+      - title: KNOWS
+        text: Alice → Bob
+        icon: arrows-horizontal
+      - title: WORKS_WITH
+        text: Alice → Bob
+        icon: arrows-horizontal
+      - title: MENTORS
+        text: Alice → Bob
+        icon: arrows-horizontal
+    note: Illustrative relationships between the same pair of vertices.
+  considerations:
+    - "**Provider-dependent rules:** relationship direction, multiplicity, edge property support and uniqueness constraints depend on the selected provider. Unrestricted parallel edges between the same vertices are not guaranteed everywhere."
+    - "**Relationships are not associations:** graph relationships do not provide object-relational association management, cascading or lazy loading. A relationship is created, read and deleted explicitly through `GraphTemplate`."
+    - "**Model with questions in mind:** choose vertex and edge types from the connected questions the application needs to answer."
