@@ -1,0 +1,22 @@
+{%- comment -%} Two conceptual cardinality cards, each with a dot grid of series. Params: compare (cols, rows, cards[title, icon, text, caption, count, columns, tone]). Every card draws in the same cols x rows frame so dot size is comparable. Dots are decorative; the caption states the quantity. {%- endcomment -%}
+{%- assign frame_w = include.compare.cols | times: 22 | plus: 8 -%}
+{%- assign frame_h = include.compare.rows | times: 22 | plus: 8 -%}
+<div class="dm-compare dm-cardinality">
+{%- for card in include.compare.cards %}
+  {%- assign cols = card.columns -%}
+  {%- assign ox = include.compare.cols | minus: cols | times: 11 | plus: 15 -%}
+  {%- assign used_rows = card.count | plus: cols | minus: 1 | divided_by: cols -%}
+  {%- assign oy = include.compare.rows | minus: used_rows | times: 11 | plus: 15 -%}
+  <section class="dm-compare-card dm-cardinality-card dm-cardinality--{{ card.tone }}" aria-label="{{ card.title }}">
+    <h3 class="dm-compare-title">{% include icon.liquid name=card.icon %}<span>{{ card.title }}</span></h3>
+    <p>{{ card.text }}</p>
+    <svg class="dm-cardinality-svg" viewBox="0 0 {{ frame_w }} {{ frame_h }}" aria-hidden="true" focusable="false">
+      {%- for i in (1..card.count) %}
+      {%- assign idx = i | minus: 1 -%}
+      <circle cx="{{ idx | modulo: cols | times: 22 | plus: ox }}" cy="{{ idx | divided_by: cols | times: 22 | plus: oy }}" r="6"/>
+      {%- endfor %}
+    </svg>
+    <p class="dm-compare-intent"><strong>{{ card.caption_label | default: 'Example' }}:</strong> {{ card.caption }}</p>
+  </section>
+{%- endfor %}
+</div>
