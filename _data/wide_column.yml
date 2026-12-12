@@ -119,22 +119,22 @@ capabilities:
     - title: Data Organization
       text: Partitioning, clustering and distribution.
       icon: graph
-      anchor: 2-partitioning-and-query-oriented-data-modeling
+      anchor: data-organization-and-partitioning
       row: 1
     - title: Query-Driven Modeling
       text: Design around access patterns.
       icon: search
-      anchor: trade-offs
+      anchor: query-driven-modeling
       row: 1
     - title: Rich Data Types & UDTs
       text: Lists, sets, maps and structured types.
       icon: braces
-      anchor: mapping-structured-data-with-user-defined-types
+      anchor: rich-data-types-and-udts
       row: 1
     - title: Query Operations
       text: Filtering, ordering and indexes.
       icon: filter
-      anchor: 9-fluent-api-expressive-queries-with-java
+      anchor: query-capabilities-and-limitations
       row: 1
     - title: Jakarta Data
       text: Declarative persistence repositories.
@@ -172,3 +172,296 @@ schema:
     - Infrastructure provisioning.
     - Explicit initialization mechanisms.
   note: "Eclipse JNoSQL focuses on mapping Java entities, persistence operations and supported queries. `@Entity`, `@Id`, `@Column` and `@Column(udt = \"address\")` describe how Java types map to existing structures; they do not create tables, indexes or native user-defined types. Some integrations can execute native statements when their configuration starts, for example the Cassandra `jnosql.cassandra.query.N` properties described in [Schema Initialization](#schema-initialization). These are explicit statements that you write, not schema generated from Java entities. Cassandra and ScyllaDB are concrete examples, not the schema contract of every Wide-Column database."
+
+partitioning:
+  title: Data Organization & Partitioning
+  subtitle: Distribute Globally. Organize Locally.
+  text: Identifiers and the physical organization of data influence how a Wide-Column database distributes rows, how efficiently they can be accessed and how well the workload scales. The mechanisms below are examples; each integration decides which ones exist and how they behave.
+  diagram:
+    label: "Data organization flow: a row is identified by a simple or composite identifier, the database-specific data organization applies, and the result can use partition keys, clustering, or regions and ranges. These are possible mechanisms, not features of every integration."
+    columns: 3
+    nodes:
+      - title: Row Identification
+        text: Simple or composite identifiers
+        icon: search
+      - title: Database-Specific Data Organization
+        text: Distribution and ordering strategy
+        icon: gear
+        accent: true
+    outputs:
+      - title: Partition Keys
+        text: Key-based data distribution
+        icon: key
+      - title: Clustering
+        text: Organization and ordering within partitions
+        icon: list-ordered
+      - title: Regions & Ranges
+        text: Range-based data organization and distribution
+        icon: arrows-horizontal
+    note: These are examples of possible mechanisms, not mandatory features of every integration. Providers can use different physical organization strategies.
+  example_title: One Possible Strategy
+  example_text: "A Cassandra-style schema for customer-oriented order history can use `customerId` as the partition key and `orderDate` and `id` as clustering columns. Orders of one customer are then stored together, ordered by date, while different customers can be distributed across multiple nodes."
+  cluster:
+    label: "Logical diagram: customer orders distributed across three nodes. Node 1 holds the partition for customer-101, node 2 the partition for customer-102 and node 3 the partition for customer-205. Within each partition, orders are ordered by order date and identifier. The placement is illustrative."
+    nodes:
+      - title: Node 1
+        partitions:
+          - key: customer-101
+            rows: ["2026-12-01 · ORD-001"]
+      - title: Node 2
+        partitions:
+          - key: customer-102
+            rows: ["2026-12-03 · ORD-002"]
+      - title: Node 3
+        partitions:
+          - key: customer-205
+            rows: ["2026-12-08 · ORD-003"]
+    note: "Illustrative placement only. Databases can replicate partitions, keep several copies and move them between nodes, so a partition does not have exactly one physical copy or reside permanently on one node."
+  cql: |
+    CREATE TABLE customer_orders (
+        customer_id text,
+        order_date date,
+        id text,
+        amount decimal,
+        status text,
+        PRIMARY KEY ((customer_id), order_date, id)
+    );
+  distinction: "This physical schema is one provider-specific strategy. It is different from the quickstart entity, where `@Id` marks a single `id` attribute: mapping an identifier does not by itself define partition or clustering keys, which belong to the database schema."
+
+query_modeling:
+  title: Query-Driven Modeling
+  subtitle: Start with the Query. Then Design the Data.
+  text: Anticipated access patterns can influence how data is physically organized. The same domain information may be stored in more than one physical representation, each one supporting a different access pattern.
+  diagram:
+    label: "Query-driven modeling flow: application requirements lead to two access patterns. Orders by customer retrieves customer order history and can use an orders_by_customer representation. Orders by date retrieves daily orders and can use an orders_by_date representation."
+    columns: 2
+    nodes:
+      - title: Application Requirements
+        text: Anticipated access patterns
+        icon: list
+        accent: true
+    outputs:
+      - title: Orders by Customer
+        text: Retrieve customer order history
+        icon: users
+        sample: orders_by_customer
+      - title: Orders by Date
+        text: Retrieve daily orders
+        icon: calendar
+        sample: orders_by_date
+    note: These are illustrative modeling strategies, not universal schema requirements. The physical representations shown are examples of provider-specific schemas.
+  considerations:
+    - title: Denormalization
+      text: Duplicate selected information to support specific access patterns.
+      icon: copy
+    - title: Predictable Reads
+      text: Design data structures around anticipated queries.
+      icon: search
+    - title: Data Distribution
+      text: Avoid oversized partitions, uneven ranges or concentrated workloads where applicable.
+      icon: graph
+    - title: Data Consistency
+      text: Manage updates across duplicated representations.
+      icon: refresh
+  note: Denormalization can improve selected access patterns while increasing storage and update complexity. Not every Wide-Column database requires it.
+
+types:
+  title: Rich Data Types & UDTs
+  subtitle: More Than Rows and Columns.
+  text: Compatible Wide-Column integrations can map Java domain models that contain collections, structured objects and database-native types, so rich data does not have to be flattened into scalar columns. Actual representations and native mapping mechanisms depend on the selected database integration.
+  diagram:
+    label: "Type mapping flow: a Java domain model is mapped by Eclipse JNoSQL into six possible representation categories: scalar types, lists, sets, maps, embedded objects and native user-defined types."
+    columns: 3
+    nodes:
+      - title: Java Domain Model
+        text: Entities and attributes
+        icon: java-app
+      - title: Eclipse JNoSQL Mapping
+        text: Wide-Column mapping
+        icon: columns
+        accent: true
+    outputs:
+      - title: Scalar Types
+        text: Strings, numeric values and temporal values
+        icon: calendar
+      - title: List
+        text: Ordered collections
+        icon: list-ordered
+      - title: Set
+        text: Collections of unique values
+        icon: blocks
+      - title: Map
+        text: Key-value associations
+        icon: key
+      - title: Embedded Objects
+        text: Structured domain objects
+        icon: cube
+      - title: Native UDTs
+        text: Database-defined structured types
+        icon: database
+    note: Embedded objects and native UDTs are not equivalent. An embedded object is a Java structure handled by the mapping, for example with @Embeddable, while a native UDT is a type defined in the database schema.
+  table:
+    caption: Illustrative mappings from Java types to possible database representations.
+    columns: [Java type, Possible database representation]
+    rows:
+      - ["String", "Text value"]
+      - ["BigDecimal", "Decimal or compatible numeric representation"]
+      - ["List<String>", "Native list or provider-specific representation"]
+      - ["Set<String>", "Native set or provider-specific representation"]
+      - ["Map<String, String>", "Native map or provider-specific representation"]
+      - ["Address", "Native UDT or another supported structured representation"]
+  cassandra_title: A Cassandra-Style Example
+  cassandra_text: "The following CQL is specific to Cassandra-compatible databases and is not a universal representation. It declares a native UDT and uses native list, set and map types. Because unquoted CQL identifiers are lowercase, a mapping against this table uses explicit column names such as `@Column(\"shipping_address\")`; the quickstart entity omits them for brevity. The `labels` column would correspond to a `Set<String>` attribute that the quickstart entity does not declare."
+  cql: |
+    CREATE TYPE address (
+        street text,
+        city text,
+        country text
+    );
+
+    CREATE TABLE customer_order (
+        id text PRIMARY KEY,
+        amount decimal,
+        items list<text>,
+        labels set<text>,
+        metadata map<text, text>,
+        shipping_address frozen<address>
+    );
+  udt_title: Native UDT Mapping
+  udt_text: "The `udt` attribute of `jakarta.nosql.Column` names the database type. This is the standardized part of the mapping: the annotation is part of Jakarta NoSQL. Whether a database can store a native UDT, and how, is a JNoSQL Specialization of the integration; the Cassandra and ScyllaDB integrations support it. The type named in `udt` must already exist in the schema, because Eclipse JNoSQL does not create it."
+  udt_entity: |
+    @Column(udt = "address")
+    private Address shippingAddress;
+  udt_address: |
+    public class Address {
+
+        @Column
+        private String street;
+
+        @Column
+        private String city;
+
+        @Column
+        private String country;
+
+        Address() {
+        }
+    }
+  udt_note: "`Address` is an ordinary class: it needs no `@Entity`, and each persistable attribute carries `@Column` and matches an attribute of the native type. It should have a non-private constructor without parameters. See the [Cassandra](https://github.com/eclipse-jnosql/jnosql-databases#cassandra) and [ScyllaDB](https://github.com/eclipse-jnosql/jnosql-databases#scylladb) integration documentation, and the detailed [UDT mapping guide](#mapping-structured-data-with-user-defined-types) below."
+
+queries:
+  title: Query Capabilities & Limitations
+  subtitle: A Valid Query Is Not Always a Supported Query.
+  text: A standardized query expression does not guarantee that the selected database integration can execute it. Eclipse JNoSQL does not analyze your schema, recommend indexes or create missing ones.
+  depends_title: Query execution can depend on
+  depends:
+    - Database identifiers
+    - Physical schema
+    - Data organization
+    - Available indexes
+    - Supported operators
+    - Native query capabilities
+    - Integration-specific implementation support
+  diagram:
+    label: "Query flow: an application query expressed with Jakarta Data, Jakarta NoSQL or Jakarta Query reaches Eclipse JNoSQL, then the database integration and schema, which depend on identifiers, indexes, data organization and native capabilities. Three conceptual outcomes are possible: supported, requires configuration, or unsupported."
+    columns: 3
+    nodes:
+      - title: Application Query
+        text: Jakarta Data · Jakarta NoSQL · Jakarta Query
+        icon: search
+      - title: Eclipse JNoSQL
+        text: Mapping and query translation
+        icon: gear
+        accent: true
+      - title: Database Integration & Schema
+        text: Identifiers · Indexes · Data Organization · Native Capabilities
+        icon: database
+    outputs:
+      - title: Supported
+        text: Compatible with the existing schema and available integration capabilities.
+        icon: check
+        tone: ok
+      - title: Requires Configuration
+        text: May require secondary indexes, alternative access structures or schema changes.
+        icon: warning
+        tone: warn
+      - title: Unsupported
+        text: Not available through the selected database integration.
+        icon: x-circle
+        tone: stop
+    note: The three outcomes are conceptual explanations of what can happen, not results that Eclipse JNoSQL computes.
+  index_title: Secondary Indexes and Performance
+  index_text: "Secondary indexes may be necessary for certain queries. They are not universally available, and they do not guarantee better performance. Depending on the database implementation, index technology, data distribution and workload, an index can improve query flexibility and read efficiency, but it can also introduce:"
+  index_costs:
+    - Additional write overhead
+    - Additional storage requirements
+    - Index maintenance costs
+    - Provider-dependent query performance
+    - Operational complexity
+  index_note: Adding an index does not necessarily make every query supported. Some queries may require a redesigned data model or remain unsupported. Avoid treating unrestricted filtering or full-table scans as a general solution.
+  patterns_title: Practical Access Patterns
+  patterns:
+    caption: Architectural considerations for common access patterns. They are considerations, not support guarantees.
+    columns: [Access pattern, Architectural consideration]
+    rows:
+      - ["Retrieve by identifier", "Typically aligned with the primary access mechanism"]
+      - ["Retrieve by another attribute", "May require a secondary index or alternative data organization"]
+      - ["Retrieve ordered results", "Depends on ordering and physical organization capabilities"]
+      - ["Aggregate across large datasets", "May be restricted or inefficient"]
+      - ["Execute complex relationship queries", "May require another model or specialized implementation"]
+  reference:
+    title: Understand Query Compatibility
+    text: Query capabilities vary across database integrations. Jakarta Query portability depends on the selected integration and on the capabilities of the persistence model.
+    label: Explore Query Compatibility
+    url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
+
+strengths:
+  title: "Strengths: When to Use the Wide-Column Model"
+  items:
+    - title: Horizontal Scalability
+      text: Distributed data and workloads.
+      icon: graph
+    - title: High Write Throughput
+      text: Suitable for many write-intensive applications.
+      icon: bolt
+    - title: Rich Data Types
+      text: Collections, maps, structured objects and native UDTs where supported.
+      icon: braces
+    - title: Predictable Access
+      text: Efficient access patterns when aligned with data organization.
+      icon: search
+    - title: Flexible Data Organization
+      text: Provider-specific modeling capabilities.
+      icon: columns
+    - title: Distributed Architecture
+      text: Scalable operational workloads and provider-specific availability mechanisms.
+      icon: server
+
+tradeoffs:
+  title: "Trade-offs: What to Consider"
+  items:
+    - title: Query Restrictions
+      text: Not every query is supported.
+      icon: filter
+    - title: Secondary Indexes
+      text: Secondary indexes may be necessary.
+      icon: list-filter
+    - title: Index Performance
+      text: Indexes can improve query access but introduce write, storage and maintenance costs.
+      icon: activity
+    - title: Schema Management
+      text: Schema-based databases require explicit management of database structures.
+      icon: database
+    - title: Schema-Driven Access
+      text: New access patterns may require changes to physical data organization.
+      icon: git-branch
+    - title: Data Duplication
+      text: Denormalization can increase storage and update complexity.
+      icon: copy
+    - title: Data Distribution
+      text: Poor identifier or partition design may create hotspots.
+      icon: graph
+    - title: Provider Differences
+      text: Types, transactions, indexes and supported operations vary.
+      icon: arrows-horizontal
+  note: These are considerations for the model, not limitations of every Wide-Column database product. Another model can be more appropriate for workloads dominated by arbitrary ad hoc queries, complex joins or relationship traversal, such as Document or Graph databases.
