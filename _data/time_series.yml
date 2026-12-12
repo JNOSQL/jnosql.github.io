@@ -65,3 +65,165 @@ integrations:
   text: Choose the Time Series database that best fits your application requirements.
   label: Explore Supported Databases
   url: /docs/supported_dbs.html
+
+quickstart:
+  title: Get Started in Three Steps
+  text: Start working with Time Series databases using Jakarta NoSQL and Eclipse JNoSQL.
+  steps:
+    - title: Map Your Entity
+      text: Define time and measurements.
+      icon: at-sign
+      anchor: ts-step-1-map-your-entity
+      code: |
+        @Entity
+        public class SensorReading {
+
+            @Id
+            private Instant timestamp;
+
+            @Column
+            private String sensor;
+
+            @Column
+            private double temperature;
+        }
+    - title: Inject a Template
+      text: Obtain the temporal persistence component.
+      icon: plug
+      anchor: ts-step-2-inject-a-template
+      code: |
+        @Inject
+        TimeSeriesTemplate template;
+    - title: Persist & Query
+      text: Store and retrieve observations.
+      icon: chart
+      anchor: ts-step-3-persist-and-query
+      code: |
+        // reading is a SensorReading created by your application.
+        template.insert(reading);
+
+        List<SensorReading> recent = template.select(SensorReading.class)
+                .where("sensor").eq("sensor-101")
+                .latest(5);
+  notice: "`SensorReading` is a mapped entity. The attribute annotated with `@Id` is the temporal identifier: the temporal query operations apply to it, and `latest(n)` returns the newest observations first as a `List`, without a further `.result()` call. `TimeSeriesTemplate` belongs to the JNoSQL Specialization for time series, not to a standardized Jakarta NoSQL interface. A timestamp alone does not guarantee unique identity across several sensors, and identifier restrictions are provider-specific. When several integrations are available, qualify the injection point with `@Database(value = DatabaseType.TIME_SERIES, provider = \"...\")`."
+
+capabilities:
+  title: Explore Key Capabilities
+  items:
+    - title: Object Mapping
+      text: Map timestamped Java entities.
+      icon: at-sign
+      anchor: 2-modeling-data-around-time
+      row: 1
+    - title: TimeSeriesTemplate
+      text: Specialized temporal persistence.
+      icon: chart
+      anchor: 7-timeseriestemplate--time-oriented-persistence
+      row: 1
+    - title: Temporal Queries
+      text: Latest, earliest and time windows.
+      icon: clock
+      anchor: 8-temporal-fluent-api-expressive-time-based-queries
+      row: 1
+    - title: Timestamp Semantics
+      text: Precision, identity and timezones.
+      icon: list-filter
+      anchor: timestamp-semantics
+      row: 1
+    - title: Series Modeling
+      text: Measurements, dimensions and cardinality.
+      icon: layers
+      anchor: timestamp-identity-and-collisions
+      row: 1
+    - title: Aggregation & Downsampling
+      text: Summarize historical observations.
+      icon: activity
+      anchor: 12-database-specific-time-series-capabilities
+      row: 1
+    - title: Retention & Lifecycle
+      text: Manage historical data.
+      icon: server
+      anchor: 12-database-specific-time-series-capabilities
+      row: 1
+    - title: Jakarta Data
+      text: Declarative persistence repositories.
+      icon: jakarta-data
+      anchor: 10-using-jakarta-data-repositories
+      row: 1
+    - title: Portability & Limitations
+      text: Understand provider-specific behavior.
+      icon: arrows-horizontal
+      anchor: portability
+      row: 1
+
+semantics:
+  title: Timestamp Semantics
+  subtitle: Time Is More Than Another Attribute.
+  text: In the Eclipse JNoSQL temporal mapping, the attribute annotated with `@Id` is the temporal identifier. It influences how observations are ordered, retrieved and queried by time.
+  diagram:
+    label: "Temporal identifier concept. SensorReading has an identifier declared as @Id Instant timestamp, the temporal identifier. It can take three responsibilities: identity, ordering and temporal queries."
+    note: This is the JNoSQL temporal mapping concept, not a universal physical primary-key definition. A Time Series database does not necessarily use the timestamp as its only physical identifier.
+    nodes:
+      - title: SensorReading
+        text: A mapped entity with a timestamp, a sensor and a temperature.
+        icon: database
+      - title: "&#64;Id Instant timestamp"
+        text: Temporal Identifier
+        icon: clock
+        accent: true
+    outputs:
+      - title: Identity
+        text: Participate in observation identification.
+        icon: at-sign
+      - title: Ordering
+        text: Establish chronological order.
+        icon: list
+      - title: Temporal Queries
+        text: Define temporal access and query boundaries.
+        icon: search
+  time:
+    title: Event Time versus Ingestion Time
+    text: The time an observation occurred can differ from the time it reached the database. The example below uses a five-second delay.
+    timeline:
+      id: dm-event-timeline
+      label: Event time and ingestion time
+      caption: "Timeline of one reading. At 10:00:00 the reading was generated, which is the event time. At 10:00:05 the reading was received by the database, which is the ingestion time. Five seconds of processing or network delay separate the two."
+      delay: "Processing or network delay: 5 seconds"
+      events:
+        - {title: Event time, time: "10:00:00", text: Reading generated}
+        - {title: Ingestion time, time: "10:00:05", text: Reading received}
+    cards:
+      - title: Precision
+        text: Seconds, milliseconds or finer temporal resolution.
+        icon: clock
+      - title: Timezones
+        text: Consistent interpretation of temporal values.
+        icon: arrows-horizontal
+      - title: Out-of-Order Data
+        text: Observations may arrive late or in a different order.
+        icon: git-pull-request
+    note: Handling event time and ingestion time depends on application design and on the selected database integration. Eclipse JNoSQL does not automatically record both timestamps or resolve late-arriving observations.
+  collisions:
+    title: Timestamp Identity and Collisions
+    text: Two sensors can produce observations at the same timestamp. These observations share a timestamp but represent different sources.
+    table:
+      caption: "Two observations with the same timestamp from different sensors: sensor-101 reports 23.5 degrees Celsius and sensor-205 reports 24.1 degrees Celsius at 10:00:00."
+      columns: [Timestamp, Sensor, Temperature]
+      rows:
+        - ["10:00:00", sensor-101, "23.5°C"]
+        - ["10:00:00", sensor-205, "24.1°C"]
+    note: "Identity, duplicate-point behavior, overwrite semantics and collision handling depend on the selected database integration. The three-attribute `SensorReading` of the quickstart does not guarantee unique identity across all sensors, and Eclipse JNoSQL does not define a standardized composite temporal identifier. Consult the series-modeling documentation of your provider in [Supported Databases](/docs/supported_dbs.html)."
+  types:
+    title: Java Temporal Types
+    text: "The temporal operations apply to the `@Id` attribute. The implementation supports `Instant`, `LocalDateTime`, `LocalDate`, `OffsetDateTime` and `ZonedDateTime` identifiers; any other type makes a temporal operation fail with an `IllegalStateException`."
+    table:
+      caption: "Identifier types and the temporal operations they support: since and until accept all five types, while last accepts only Instant, OffsetDateTime and ZonedDateTime."
+      markdown: true
+      columns: [Identifier type, since / until, last(Duration)]
+      rows:
+        - [Instant, Supported, Supported]
+        - [OffsetDateTime, Supported, Supported]
+        - [ZonedDateTime, Supported, Supported]
+        - [LocalDateTime, Supported, Rejected]
+        - [LocalDate, Supported, Rejected]
+    note: "`Instant`, `OffsetDateTime` and `ZonedDateTime` are absolute points in time. `LocalDateTime` and `LocalDate` carry no zone, so `last` rejects them rather than guess one. A `Duration` is a relative length of time that must be positive. The argument of `since` and `until` must match the identifier type, and an end earlier than the start raises an `IllegalArgumentException`. How a provider stores precision and converts timezones is database-specific."
