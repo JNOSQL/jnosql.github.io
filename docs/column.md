@@ -12,6 +12,32 @@ nav_icon: columns
 {% include model-concept.liquid content=site.data.wide_column %}
 {% include model-workloads.liquid content=site.data.wide_column %}
 {% include model-integrations.liquid content=site.data.wide_column model="wide-column" %}
+
+<section class="dm-section" aria-labelledby="col-quickstart-title">
+<h2 id="col-quickstart-title">{{ site.data.wide_column.quickstart.title }}</h2>
+<p class="dm-intro">{{ site.data.wide_column.quickstart.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.wide_column.quickstart.steps %}
+<p class="dm-intro dm-notice">{{ site.data.wide_column.quickstart.notice }} See <a href="#schema-management">Schema Management</a> and <a href="#mapping-structured-data-with-user-defined-types">Rich Data Types &amp; UDTs</a>.</p>
+</section>
+
+<section class="dm-section" aria-labelledby="col-capabilities-title">
+<h2 id="col-capabilities-title">{{ site.data.wide_column.capabilities.title }}</h2>
+{% include jakarta-data-features.liquid items=site.data.wide_column.capabilities.items grouped=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="schema-management">
+<h2 id="schema-management">{{ site.data.wide_column.schema.title }}</h2>
+<p class="dm-subtitle">{{ site.data.wide_column.schema.subtitle }}</p>
+<p class="dm-intro">{{ site.data.wide_column.schema.text }}</p>
+{% include model-cards.liquid items=site.data.wide_column.schema.cards columns=4 %}
+<h3 class="dm-subhead" id="schema-management-tools">{{ site.data.wide_column.schema.tools_title }}</h3>
+<ul class="dm-list">
+{%- for tool in site.data.wide_column.schema.tools %}
+  <li>{{ tool }}</li>
+{%- endfor %}
+</ul>
+{{ site.data.wide_column.schema.note | markdownify }}
+</section>
 </div>
 
 ## 1. Introduction to Wide-Column NoSQL Databases
