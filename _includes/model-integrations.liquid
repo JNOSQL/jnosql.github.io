@@ -1,4 +1,4 @@
-{%- comment -%} Params: content (page data with integrations), model (id from databases.yml models). {%- endcomment -%}
+{%- comment -%} Params: content (page data with integrations, optional note), model (id from databases.yml models). A catalog entry may add kind, shown under its name. {%- endcomment -%}
 {%- assign catalog = site.data.databases -%}
 {%- assign copy = include.content.integrations -%}
 {%- assign sorted = catalog.integrations | sort_natural: "name" -%}
@@ -12,8 +12,11 @@
   <p class="dm-intro">{{ copy.text }}</p>
   <ul class="dm-integrations">
   {%- for db in sorted %}{% if db.docs[include.model] %}
-    <li><a class="dm-integration" href="{{ copy.url | relative_url }}#db-{{ db.id }}"><img src="{{ '/img/logos/' | append: db.logo | relative_url }}" alt=""><span>{{ db.name }}</span></a></li>
+    <li><a class="dm-integration" href="{{ copy.url | relative_url }}#db-{{ db.id }}"><img src="{{ '/img/logos/' | append: db.logo | relative_url }}" alt=""><span>{{ db.name }}</span>{% if db.kind %}<small>{{ db.kind }}</small>{% endif %}</a></li>
   {%- endif %}{% endfor %}
   </ul>
+  {%- if copy.note %}
+  <p class="dm-intro dm-notice">{{ copy.note }}</p>
+  {%- endif %}
   <a class="dm-catalog-link" href="{{ copy.url | relative_url }}">{% include icon.liquid name="database" %}<span>{{ copy.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
 </section>
