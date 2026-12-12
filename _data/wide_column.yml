@@ -109,12 +109,12 @@ capabilities:
     - title: Object Mapping
       text: Map entities and columns.
       icon: at-sign
-      anchor: 7-mapping-java-entities-to-wide-column-data
+      anchor: entity-mapping
       row: 1
     - title: ColumnTemplate
       text: Specialized persistence operations.
       icon: columns
-      anchor: 8-columntemplate-and-the-template-api
+      anchor: working-with-columntemplate
       row: 1
     - title: Data Organization
       text: Partitioning, clustering and distribution.
@@ -139,12 +139,12 @@ capabilities:
     - title: Jakarta Data
       text: Declarative persistence repositories.
       icon: jakarta-data
-      anchor: 13-jakarta-data-repositories
+      anchor: jakarta-data-repositories
       row: 1
     - title: Portability & Limitations
       text: Understand provider-specific trade-offs.
       icon: arrows-horizontal
-      anchor: portability
+      anchor: provider-differences-and-limitations
       row: 1
 
 schema:
@@ -465,3 +465,17 @@ tradeoffs:
       text: Types, transactions, indexes and supported operations vary.
       icon: arrows-horizontal
   note: These are considerations for the model, not limitations of every Wide-Column database product. Another model can be more appropriate for workloads dominated by arbitrary ad hoc queries, complex joins or relationship traversal, such as Document or Graph databases.
+
+cta:
+  title: Ready to Build with Wide-Column?
+  text: Design for your access patterns. Build for scale.
+  links:
+    - label: Supported Databases
+      icon: database
+      url: /docs/supported_dbs.html
+    - label: Jakarta Data
+      icon: jakarta-data
+      url: /docs/jakarta-data.html
+    - label: Jakarta NoSQL
+      icon: jakarta-nosql
+      url: /docs/jakarta-nosql.html
