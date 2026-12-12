@@ -1,0 +1,52 @@
+# Model-specific content for docs/column.md. The model identity, title and
+# icon come from the models list in home.yml (id: wide-column).
+model: wide-column
+hero:
+  label: Wide-Column Databases
+  headline: Designed for Scale. Organized for Access.
+  subtitle: Your Queries Shape Your Data.
+  text: Build scalable Java applications with distributed, query-oriented persistence using Eclipse JNoSQL.
+
+concept:
+  title: How Wide-Column Databases Work
+  text: Organize information around identifiable rows and associated columns.
+  table:
+    caption: "Conceptual customer orders: each row is identified by an order ID and has associated columns."
+    columns: [Order ID, Customer ID, Order Date, Amount, Status]
+    rows:
+      - [ORD-001, customer-101, "2026-12-01", "€120", Completed]
+      - [ORD-002, customer-102, "2026-12-03", "€250", Processing]
+      - [ORD-003, customer-205, "2026-12-08", "€85", Completed]
+    note: A conceptual data model, not a physical database schema. Physical organization, column families, schema flexibility and distribution mechanisms vary across implementations, and Wide-Column databases are not analytical columnar storage systems.
+  cards:
+    - title: Row Identification
+      text: Identify stored rows.
+      icon: search
+    - title: Column Organization
+      text: Represent related attributes.
+      icon: columns
+    - title: Data Distribution
+      text: Organize data for scalable access.
+      icon: graph
+
+workloads:
+  title: Built for These Workloads
+  items:
+    - title: Order History
+      text: Retrieve customer transactions using predictable access patterns.
+      icon: cart
+    - title: High-Volume Events
+      text: Persist large volumes of application events.
+      icon: activity
+    - title: IoT & Telemetry
+      text: Manage device-generated data at scale.
+      icon: chart
+    - title: Messaging & Activity Feeds
+      text: Retrieve ordered messages and application activity.
+      icon: list-ordered
+
+integrations:
+  title: Supported Integrations
+  text: Choose the database that best fits your application requirements.
+  label: Explore Supported Databases
+  url: /docs/supported_dbs.html
