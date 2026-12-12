@@ -1429,3 +1429,11 @@ $chart-cyan: #00b8d9;
   font-weight: 600;
   fill: $text-heading;
 }
+
+.markdown-body .dm-event-delay {
+  fill: none;
+  stroke: $chart-cyan;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
