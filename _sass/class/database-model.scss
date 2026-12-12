@@ -633,6 +633,122 @@
   border-radius: $radius-md;
 }
 
+.markdown-body .dm-outputs--2 {
+  @container (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// restrained outcome indicators: supported, requires configuration, unsupported
+$dm-ok-color: #1a7f37;
+$dm-ok-bg: #effaf1;
+
+.markdown-body .dm-output--ok,
+.markdown-body .dm-output--warn,
+.markdown-body .dm-output--stop {
+  border-top-width: 4px;
+}
+
+.markdown-body .dm-output--ok {
+  background: $dm-ok-bg;
+  border-color: $dm-ok-color;
+
+  svg.icon {
+    color: $dm-ok-color;
+  }
+}
+
+.markdown-body .dm-output--warn {
+  background: $warning-bg;
+  border-color: $warning-color;
+
+  svg.icon {
+    color: $warning-color;
+  }
+}
+
+.markdown-body .dm-output--stop {
+  background: $danger-bg;
+  border-color: $danger-color;
+
+  svg.icon {
+    color: $danger-color;
+  }
+}
+
+.markdown-body .dm-table--plain tbody th.dm-table-id {
+  color: $text-heading;
+  background: #fff;
+  border-color: $border-color;
+}
+
+.markdown-body .dm-table--plain thead th.dm-table-id {
+  background: $brand-blue;
+  border-color: $brand-blue;
+}
+
+.markdown-body .dm-table--plain td,
+.markdown-body .dm-table--plain th {
+  white-space: normal;
+}
+
+// partitions distributed across nodes
+.markdown-body .dm-cluster {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  @container (min-width: 700px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-cluster-node {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+}
+
+.markdown-body .dm-cluster-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: $text-heading;
+}
+
+.markdown-body .dm-partition {
+  padding: 8px 10px;
+  background: $note-bg;
+  border-radius: $radius-md;
+
+  code {
+    padding: 0;
+    font-weight: 700;
+    color: $text-heading;
+    background: none;
+  }
+
+  ul {
+    padding: 0;
+    margin: 6px 0 0;
+    font-size: $fs-small;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 .markdown-body .dm-note {
   margin-top: 14px;
   font-size: $fs-small;
