@@ -7,6 +7,13 @@ nav_group: models
 nav_icon: columns
 ---
 
+<div class="dm">
+{% include model-hero.liquid content=site.data.wide_column %}
+{% include model-concept.liquid content=site.data.wide_column %}
+{% include model-workloads.liquid content=site.data.wide_column %}
+{% include model-integrations.liquid content=site.data.wide_column model="wide-column" %}
+</div>
+
 ## 1. Introduction to Wide-Column NoSQL Databases
 
 A Wide-Column database, also called a column-family database, organizes information into rows and columns, often grouped into column families or tables. The structure resembles a relational table, but the storage model, data distribution, schema design, and query capabilities can differ substantially.
