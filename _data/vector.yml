@@ -94,3 +94,130 @@ quickstart:
                 .limit(Limit.of(10))
                 .result();
   notice: "The attribute whose type implements `Vector` holds the numerical data, and the other persisted attributes are metadata (payload) associated with it. An entity declares one vector attribute, and it must be annotated with `@Column`. `VectorTemplate` belongs to the JNoSQL Specialization for vector databases, not to a standardized Jakarta NoSQL interface. The query vector must be compatible with the stored vectors and the provider's requirements, such as the number of dimensions. The embedding model that produces the vectors is outside the scope of the persistence layer."
+
+entity:
+  title: Model a Vector Entity
+  subtitle: A Regular Entity With One Vector Attribute.
+  text: A vector entity is a regular Jakarta NoSQL entity. It declares an identifier, descriptive attributes and one persisted attribute whose type implements `Vector`, annotated with `@Column`.
+  code: |
+    @Entity
+    public class Article {
+
+        @Id
+        private String id;
+
+        @Column
+        private String title;
+
+        @Column
+        private String content;
+
+        @Column
+        private String category;
+
+        @Column
+        private int year;
+
+        @Column
+        private Vector embedding;
+    }
+  note: "`title` and `content` describe the article, `category` and `year` are optional metadata that can be used in conditions, and `embedding` holds the numerical representation. The vector attribute is identified by its `Vector` type, not by its name. Constructors, getters and the embedding generation are omitted for brevity."
+
+anatomy:
+  title: Anatomy of a Vector Record
+  subtitle: Identity. Representation. Context.
+  text: Conceptually, a persisted vector entity has an identifier, a vector and a payload. How each part is stored is up to the selected provider.
+  diagram:
+    label: "Anatomy of the Article vector entity. An Article has four components: an identifier, business metadata, a vector representation and optional filtering attributes."
+    note: A conceptual model. Providers may serialize the identifier, vector and payload differently.
+    columns: 2
+    nodes:
+      - title: Article
+        text: Java entity
+        icon: database
+        accent: true
+    outputs:
+      - title: ID
+        text: Identifies the persisted entity.
+        icon: key
+        sample: "id = article-123"
+      - title: Business Metadata
+        text: Describes the content in domain terms.
+        icon: file
+        sample: "title, content"
+      - title: Vector Representation
+        text: Numerical data used for similarity search.
+        icon: vector
+        sample: "[0.12, 0.45, 0.78]"
+      - title: Filtering Attributes
+        text: Optional attributes, such as category or year, used in metadata conditions.
+        icon: filter
+        sample: "category, year"
+
+representations:
+  title: Vector Representations
+  subtitle: One Abstraction. Three Representations.
+  text: "`Vector` is the common Java abstraction. Choose the representation that matches the output of your embedding model and the capabilities of your provider."
+  diagram:
+    label: "Vector is the common abstraction with three implementations: DenseVector, SparseVector and MultiVector."
+    columns: 3
+    nodes:
+      - title: Vector
+        text: Common Java abstraction
+        icon: vector
+        accent: true
+    outputs:
+      - title: DenseVector
+        text: A value for every dimension.
+        icon: grid
+      - title: SparseVector
+        text: Only the non-zero values.
+        icon: list
+      - title: MultiVector
+        text: Several dense vectors.
+        icon: layers
+  steps:
+    - title: DenseVector
+      text: One value per dimension.
+      icon: grid
+      anchor: vector-dense-vector
+      code: |
+        DenseVector vector = DenseVector.of(0.12F, 0.45F, 0.78F);
+      below: |
+        **When it makes sense:** semantic text embeddings, image similarity, recommendations and other machine learning features. Memory grows with the number of dimensions, so the dimension count affects storage and search cost. A dense vector needs at least one dimension, and every component must be finite.
+    - title: SparseVector
+      text: Indexed non-zero values.
+      icon: list
+      anchor: vector-sparse-vector
+      code: |
+        // [0, 0, 7, 0, 0, 0, 0, 0, 3, 0]
+        SparseVector vector = SparseVector.of(
+                10,
+                SparseVector.element(2, 7.0F),
+                SparseVector.element(8, 3.0F));
+      below: |
+        **When it makes sense:** many dimensions with few explicit values, such as lexical representations or sparse embedding models. Indices must be within range, unique and strictly increasing, and values must be finite and non-zero. Not every provider supports sparse vector indexing.
+    - title: MultiVector
+      text: Several dense vectors.
+      icon: layers
+      anchor: vector-multi-vector
+      code: |
+        MultiVector vector = MultiVector.of(
+                DenseVector.of(0.2F, 0.8F, 0.1F),
+                DenseVector.of(0.7F, 0.1F, 0.4F),
+                DenseVector.of(0.3F, 0.6F, 0.9F));
+      below: |
+        **When it makes sense:** one logical value represented by several parts, such as text segments, image regions or document sections. The vectors must not be empty and must have the same number of dimensions. Ranking and aggregation semantics depend on the provider.
+
+search_intro:
+  title: Fluent Vector Search
+  subtitle: Search Mapped Entities by Similarity.
+  text: "`VectorTemplate` adds a fluent search API to the regular template operations. Start from the entity class, supply a reference vector, limit the result and execute the query."
+  code: |
+    Vector queryVector = DenseVector.of(0.10F, 0.42F, 0.80F);
+
+    List<Article> articles = template.search(Article.class)
+            .vector(queryVector)
+            .limit(Limit.of(10))
+            .result();
+  note: "The query vector must be compatible with the stored vectors, for example in the number of dimensions. The API does not define the distance calculation or whether the search is exact; that depends on the provider and its configuration. Metadata conditions and thresholds are covered later."
