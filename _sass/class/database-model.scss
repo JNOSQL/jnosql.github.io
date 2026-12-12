@@ -202,6 +202,76 @@
   }
 }
 
+// conceptual table
+.markdown-body .dm-table-figure {
+  padding: 18px 16px;
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-table-scroll {
+  overflow-x: auto;
+}
+
+.markdown-body .dm-table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  font-size: $fs-small;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+
+  th,
+  td {
+    padding: 8px 12px;
+    white-space: nowrap;
+    background: #fff;
+    border: 0;
+    border-block: 1px solid $border-color;
+  }
+
+  thead th {
+    font-weight: 800;
+    color: #fff;
+    text-align: left;
+    background: $brand-blue;
+    border-color: $brand-blue;
+  }
+
+  th:first-child,
+  td:first-child {
+    border-left: 1px solid $border-color;
+    border-radius: $radius-md 0 0 $radius-md;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: 1px solid $border-color;
+    border-radius: 0 $radius-md $radius-md 0;
+  }
+
+  tbody th.dm-table-id {
+    font-weight: 800;
+    color: #fff;
+    text-align: left;
+    background: linear-gradient(135deg, $brand-navy 0%, #0f3a7d 100%);
+    border-color: $brand-navy;
+  }
+
+  thead th.dm-table-id {
+    background: $brand-navy;
+    border-color: $brand-navy;
+  }
+}
+
+.markdown-body .dm-table-note {
+  margin: 8px 0 0;
+  font-size: $fs-small;
+  color: var(--text-muted);
+}
+
 // compact cards and workload cards
 .markdown-body .dm-cards,
 .markdown-body .dm-workloads {
