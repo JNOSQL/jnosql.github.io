@@ -122,7 +122,31 @@ nav_icon: vector
 <p class="dm-intro">{{ site.data.vector.architecture.text }}</p>
 {% include model-stages.liquid diagram=site.data.vector.architecture.diagram %}
 </section>
+<section class="dm-section" aria-labelledby="strengths">
+<h2 id="strengths">{{ site.data.vector.strengths.title }}</h2>
+{% include model-cards.liquid items=site.data.vector.strengths.items columns=3 %}
+</section>
+
+<section class="dm-section" aria-labelledby="trade-offs-what-to-consider">
+<h2 id="trade-offs-what-to-consider">{{ site.data.vector.tradeoffs.title }}</h2>
+{% include model-cards.liquid items=site.data.vector.tradeoffs.items columns=3 %}
+<p class="dm-intro">{{ site.data.vector.tradeoffs.note }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="developer-references">
+<h2 id="developer-references">{{ site.data.vector.references.title }}</h2>
+<p class="dm-intro">{{ site.data.vector.references.text }}</p>
+<ul class="dm-list">
+{%- for item in site.data.vector.references.links %}
+  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+{%- endfor %}
+</ul>
+</section>
+
+{% include mr-cta.liquid cta=site.data.vector.cta id="vector-cta-title" %}
 </div>
+
+## Technical Guide {#technical-guide}
 
 ## 1. Introduction to Vector NoSQL Databases
 
