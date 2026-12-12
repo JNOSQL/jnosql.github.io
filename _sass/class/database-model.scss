@@ -1181,3 +1181,191 @@ $dm-ok-bg: #effaf1;
   font-weight: 500;
   color: $text-secondary;
 }
+
+// graph variants: traversal tones, compact vertices and bare diagrams
+.markdown-body .dm-graph--bare {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+}
+
+.markdown-body .dm-graph--always .dm-graph-svg {
+  display: block;
+}
+
+.markdown-body .dm-graph-column {
+  font-size: 13px;
+  font-weight: 700;
+  fill: $text-secondary;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.markdown-body .dm-graph-edge--path {
+  stroke-width: 4;
+}
+
+.markdown-body .dm-graph-edge--muted {
+  stroke: #b8c4d6;
+  stroke-width: 1.8;
+}
+
+.markdown-body .dm-graph-arrowhead--muted {
+  fill: #b8c4d6;
+}
+
+.markdown-body .dm-graph-node--start circle {
+  fill: $brand-navy;
+}
+
+.markdown-body .dm-graph-node--start text {
+  fill: #fff;
+}
+
+.markdown-body .dm-graph-node--match circle {
+  fill: $note-bg;
+  stroke: $brand-blue;
+  stroke-width: 3.4;
+}
+
+.markdown-body .dm-graph-node--muted circle {
+  fill: #f6f8fb;
+  stroke: #b8c4d6;
+}
+
+.markdown-body .dm-graph-node--muted text {
+  fill: $text-secondary;
+}
+
+.markdown-body .dm-graph-node-title--compact {
+  font-size: 14px;
+}
+
+// architecture stages
+.markdown-body .dm-stage-list {
+  display: grid;
+  gap: 26px;
+  max-width: 760px;
+  margin: 0 auto 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.markdown-body .dm-stage {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+
+  &:not(:last-child)::after {
+    position: absolute;
+    bottom: -19px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    content: "";
+    border: solid $brand-blue;
+    border-width: 0 2px 2px 0;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+.markdown-body .dm-stage-label {
+  margin: 0;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $text-secondary;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.markdown-body .dm-stage-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @container (min-width: 600px) {
+    grid-template-columns: repeat(var(--dm-stage-cols, 1), minmax(0, 1fr));
+  }
+
+  .dm-node::after {
+    display: none;
+  }
+
+  img {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+}
+
+.markdown-body .dm-stage-items--2 {
+  --dm-stage-cols: 2;
+}
+
+.markdown-body .dm-stage-items--3 {
+  --dm-stage-cols: 3;
+}
+
+// comparison cards
+.markdown-body .dm-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0 0 16px;
+
+  @container (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-compare-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  p {
+    margin: 0;
+  }
+}
+
+.markdown-body .dm-compare-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  font-size: 1.1rem;
+  color: $text-heading;
+  border: 0;
+}
+
+.markdown-body .dm-compare-intent {
+  font-size: $fs-small;
+}
+
+.markdown-body .dm-stage-items img {
+  width: 44px;
+  height: 28px;
+}
+
+.markdown-body .jd-steps--choice:has(> .jd-step:nth-child(3):last-child) {
+  @container (min-width: 760px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .jd-quickstart + .dm-list {
+  margin-top: 16px;
+}
