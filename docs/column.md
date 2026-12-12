@@ -40,6 +40,7 @@ nav_icon: columns
 </section>
 
 <section class="dm-section" aria-labelledby="data-organization-and-partitioning">
+<span id="2-partitioning-and-query-oriented-data-modeling"></span>
 <h2 id="data-organization-and-partitioning">{{ site.data.wide_column.partitioning.title }}</h2>
 <p class="dm-subtitle">{{ site.data.wide_column.partitioning.subtitle }}</p>
 <p class="dm-intro">{{ site.data.wide_column.partitioning.text }}</p>
@@ -116,108 +117,34 @@ nav_icon: columns
 {% include databases-reference.liquid ref=site.data.wide_column.queries.reference id="understand-query-compatibility" cta=false %}
 
 <section class="dm-section" aria-labelledby="strengths">
+<span id="why-choose-a-wide-column-database"></span>
 <h2 id="strengths">{{ site.data.wide_column.strengths.title }}</h2>
 {% include model-cards.liquid items=site.data.wide_column.strengths.items columns=3 %}
 </section>
 
 <section class="dm-section" aria-labelledby="trade-offs-what-to-consider">
+<span id="trade-offs"></span>
 <h2 id="trade-offs-what-to-consider">{{ site.data.wide_column.tradeoffs.title }}</h2>
 {% include model-cards.liquid items=site.data.wide_column.tradeoffs.items columns=4 %}
 <p class="dm-intro">{{ site.data.wide_column.tradeoffs.note }}</p>
 </section>
 </div>
 
-## 1. Introduction to Wide-Column NoSQL Databases
+## Technical Guide {#technical-guide}
 
-A Wide-Column database, also called a column-family database, organizes information into rows and columns, often grouped into column families or tables. The structure resembles a relational table, but the storage model, data distribution, schema design, and query capabilities can differ substantially.
+The reference documentation for building with Wide-Column databases: dependencies, configuration, mapping, templates, queries, repositories and provider differences. The visual sections above explain the concepts; this guide keeps the detailed examples.
 
-### Why Choose a Wide-Column Database?
 
-Depending on the provider and its configuration, Wide-Column databases offer:
 
-* Distributed storage across multiple nodes and horizontal scalability.
-* Efficient handling of large datasets.
-* High write throughput for suitable workloads.
-* Partition-oriented data access.
-* Availability and fault tolerance.
-* Flexible modeling of large-scale application data.
+### Requirements & Dependencies {#requirements-and-dependencies}
 
-Typical use cases include:
-
-* Financial transaction histories
-* Customer activity tracking
-* Event ingestion
-* Large distributed applications
-* Telemetry and operational data
-* High-volume event records
-
-### Trade-offs
-
-* Schema design is often driven by query patterns.
-* The partition key significantly affects performance, and a poor design can create hotspots or oversized partitions.
-* Secondary indexing may be limited or provider-specific.
-* Joins and arbitrary relational-style queries may not be supported.
-* Data duplication can be an intentional modeling strategy.
-* Consistency, transactions, and batch semantics vary by database.
-
-A Wide-Column database is not inherently faster or more scalable than other models. Suitability depends on the workload and the physical data model.
-
-## 2. Partitioning and Query-Oriented Data Modeling
-
-This is the key architectural difference between Wide-Column databases and other NoSQL models.
-
-* **Partition key:** determines how data is grouped and distributed, depending on the database. A well-chosen key spreads the workload and supports efficient access patterns.
-* **Clustering columns:** where supported, determine the ordering of records within a partition.
-* **Query-driven modeling:** tables are usually designed around the queries the application must run.
-
-For example, a banking application may need the transactions of an account within a time range. A schema could use the account identifier as the partition key and the time as a clustering column. The following is an illustrative **Apache Cassandra** (CQL) definition, not a universal Wide-Column schema:
-
-```sql
-CREATE TABLE account_transactions (
-    account_id text,
-    transaction_id uuid,
-    occurred_at timestamp,
-    amount decimal,
-    PRIMARY KEY (
-        (account_id),
-        occurred_at,
-        transaction_id
-    )
-) WITH CLUSTERING ORDER BY (
-    occurred_at DESC,
-    transaction_id ASC
-);
-```
-
-`@Id` in Jakarta NoSQL does not automatically configure the complete physical partition and clustering strategy. Partitioning and indexing usually require provider-specific schema configuration, which is a concern of the underlying database.
-
-## 3. Minimum Requirements
+<span id="1-introduction-to-wide-column-nosql-databases"></span><span id="3-minimum-requirements"></span><span id="4-choosing-a-wide-column-nosql-database"></span><span id="supported-databases"></span><span id="5-adding-the-eclipse-jnosql-dependency"></span>
 
 Before you start, make sure your application meets the common [Minimum Requirements](/docs/minimum.html) of Eclipse JNoSQL™. They apply to the Wide-Column mapping integration. The database provider you choose may add client dependencies, configuration, and runtime requirements.
 
-## 4. Choosing a Wide-Column NoSQL Database
+Eclipse JNoSQL supports Wide-Column databases through integration modules, and the [Supported Databases](/docs/supported_dbs.html) catalog lists them with their artifacts. The [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository contains the dependencies, configuration options and provider-specific capabilities of each integration. Evaluate partitioning, throughput, consistency, replication, transaction support, query capabilities, TTL behavior and operational complexity for your workload.
 
-Eclipse JNoSQL supports Wide-Column databases through integration modules. Evaluate:
-
-* Partitioning strategy and data distribution
-* Read and write throughput
-* Consistency guarantees
-* Replication and availability
-* Transaction support
-* Query capabilities
-* TTL behavior
-* Operational complexity
-* Managed-cloud or self-hosted deployment
-
-JNoSQL provides common programming abstractions without removing the differences between the underlying databases.
-
-### Supported Databases
-
-The [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository contains the dependencies, configuration options, and provider-specific capabilities of each integration. See also the [Supported Databases](/docs/supported_dbs.html) page.
-
-## 5. Adding the Eclipse JNoSQL™ Dependency
-
-This guide uses Apache Cassandra as the example:
+This guide uses Apache Cassandra as the concrete example:
 
 ```xml
 <dependency>
@@ -229,19 +156,21 @@ This guide uses Apache Cassandra as the example:
 
 Other Wide-Column integrations require their own dependency. Changing the dependency alone does not guarantee identical query behavior or physical data modeling.
 
-## 6. Configuring the Database
+### Database Configuration {#database-configuration}
+
+<span id="6-configuring-the-database"></span>
 
 Eclipse JNoSQL uses [MicroProfile Config](https://microprofile.io/specifications/microprofile-config/), so properties can come from `META-INF/microprofile-config.properties`, environment variables, or system properties.
 
-### Common JNoSQL Configuration
+#### Common JNoSQL Configuration {#common-jnosql-configuration}
 
 ```properties
-jnosql.column.database=banking
+jnosql.column.database=shop
 ```
 
 `jnosql.column.database` selects the database (for Cassandra, the keyspace). When more than one Wide-Column integration is on the classpath, also set `jnosql.column.provider` to the provider's configuration class.
 
-### Provider-Specific Configuration
+#### Provider-Specific Configuration {#provider-specific-configuration}
 
 The Cassandra integration reads these properties:
 
@@ -256,24 +185,28 @@ The Cassandra integration reads these properties:
 
 Do not hardcode credentials; use environment variables or your secrets management.
 
-### Schema Initialization
+#### Schema Initialization {#schema-initialization}
+
+These statements are explicit, user-written native statements executed by the provider when it starts. They are not schema generated from Java entities; see [Schema Management](#schema-management) for the responsibilities involved.
 
 The `jnosql.cassandra.query.N` properties are still supported. Each one is executed when the configuration starts, which is convenient for development:
 
 ```properties
-jnosql.column.database=banking
+jnosql.column.database=shop
 jnosql.cassandra.host.1=localhost
-jnosql.cassandra.query.1=CREATE KEYSPACE IF NOT EXISTS banking WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
-jnosql.cassandra.query.2=CREATE TYPE IF NOT EXISTS banking.payment_address (street text, city text, country text);
-jnosql.cassandra.query.3=CREATE TABLE IF NOT EXISTS banking.bank_transaction (id text PRIMARY KEY, account_id text, amount decimal, occurred_at timestamp, address frozen<payment_address>);
-jnosql.cassandra.query.4=CREATE INDEX IF NOT EXISTS ON banking.bank_transaction (account_id);
+jnosql.cassandra.query.1=CREATE KEYSPACE IF NOT EXISTS shop WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
+jnosql.cassandra.query.2=CREATE TYPE IF NOT EXISTS shop.address (street text, city text, country text);
+jnosql.cassandra.query.3=CREATE TABLE IF NOT EXISTS shop.customer_order (id text PRIMARY KEY, customer_id text, amount decimal, order_date timestamp, shipping_address frozen<address>);
+jnosql.cassandra.query.4=CREATE INDEX IF NOT EXISTS ON shop.customer_order (customer_id);
 ```
 
 `SimpleStrategy` with one replica is only suitable for local development. In production, manage schemas and replication with the database's own tooling. See the [Cassandra integration documentation](https://github.com/eclipse-jnosql/jnosql-databases#cassandra) for all options.
 
-## 7. Mapping Java Entities to Wide-Column Data
+### Entity Mapping {#entity-mapping}
 
-The following entity matches the `bank_transaction` table above; the `address` field is explained in the next subsection. Cassandra folds unquoted identifiers to lowercase, so the mapping uses explicit lowercase names:
+<span id="7-mapping-java-entities-to-wide-column-data"></span>
+
+The following entity matches the `customer_order` table above; the `address` field is explained in the next subsection. Cassandra folds unquoted identifiers to lowercase, so the mapping uses explicit lowercase names:
 
 ```java
 import jakarta.nosql.Column;
@@ -283,45 +216,45 @@ import jakarta.nosql.Id;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-@Entity("bank_transaction")
-public class BankTransaction {
+@Entity("customer_order")
+public class CustomerOrder {
 
     @Id
     private String id;
 
-    @Column("account_id")
-    private String accountId;
+    @Column("customer_id")
+    private String customerId;
 
     @Column
     private BigDecimal amount;
 
-    @Column("occurred_at")
-    private Instant occurredAt;
+    @Column("order_date")
+    private Instant orderDate;
 
-    @Column(udt = "payment_address")
-    private PaymentAddress address;
+    @Column(value = "shipping_address", udt = "address")
+    private Address shippingAddress;
 
-    BankTransaction() {
+    CustomerOrder() {
     }
 
-    public BankTransaction(String id, String accountId, BigDecimal amount,
-                           Instant occurredAt, PaymentAddress address) {
+    public CustomerOrder(String id, String customerId, BigDecimal amount,
+                           Instant orderDate, Address shippingAddress) {
         this.id = id;
-        this.accountId = accountId;
+        this.customerId = customerId;
         this.amount = amount;
-        this.occurredAt = occurredAt;
-        this.address = address;
+        this.orderDate = orderDate;
+        this.shippingAddress = shippingAddress;
     }
 
     public String getId() { return id; }
 
-    public String getAccountId() { return accountId; }
+    public String getCustomerId() { return customerId; }
 
     public BigDecimal getAmount() { return amount; }
 
-    public Instant getOccurredAt() { return occurredAt; }
+    public Instant getOrderDate() { return orderDate; }
 
-    public PaymentAddress getAddress() { return address; }
+    public Address getShippingAddress() { return shippingAddress; }
 }
 ```
 
@@ -330,11 +263,11 @@ public class BankTransaction {
 * `@Column` maps a field to a column; the optional value sets the column name.
 * Entities need a non-private constructor without parameters.
 
-### Important Architectural Distinction
+#### Important Architectural Distinction {#important-architectural-distinction}
 
-Mapping an identifier does not define the database's partition key, clustering key, or indexes. The physical schema must be compatible with the mapping. Here `id` is the whole primary key, so the table differs from the illustrative schema in Section 2, and queries by `account_id` rely on a secondary index.
+Mapping an identifier does not define the database's partition key, clustering key, or indexes. The physical schema must be compatible with the mapping. Here `id` is the whole primary key, so the table differs from the [partitioning example](#partitioning-example), and queries by `customer_id` rely on a secondary index.
 
-### Mapping Structured Data with User-Defined Types
+#### Mapping Structured Data with User-Defined Types {#mapping-structured-data-with-user-defined-types}
 
 Cassandra and ScyllaDB support User-Defined Types (UDTs): named, reusable structures that group related attributes into a single column value. UDTs are useful to:
 
@@ -350,7 +283,7 @@ The Cassandra and ScyllaDB integrations map a nested Java class through the `udt
 ```java
 import jakarta.nosql.Column;
 
-public class PaymentAddress {
+public class Address {
 
     @Column
     private String street;
@@ -361,10 +294,10 @@ public class PaymentAddress {
     @Column
     private String country;
 
-    PaymentAddress() {
+    Address() {
     }
 
-    public PaymentAddress(String street, String city, String country) {
+    public Address(String street, String city, String country) {
         this.street = street;
         this.city = city;
         this.country = country;
@@ -378,27 +311,27 @@ public class PaymentAddress {
 }
 ```
 
-The type must exist in the keyspace before a table can reference it, and the column and field names must match. This CQL is provider-specific, not portable Jakarta NoSQL schema syntax (the startup queries in Section 6 create it):
+The type must exist in the keyspace before a table can reference it, and the column and field names must match. This CQL is provider-specific, not portable Jakarta NoSQL schema syntax (the startup queries in [Schema Initialization](#schema-initialization) create it):
 
 ```sql
-CREATE TYPE payment_address (
+CREATE TYPE address (
     street text,
     city text,
     country text
 );
 
-CREATE TABLE bank_transaction (
+CREATE TABLE customer_order (
     id text PRIMARY KEY,
-    account_id text,
+    customer_id text,
     amount decimal,
-    occurred_at timestamp,
-    address frozen<payment_address>
+    order_date timestamp,
+    shipping_address frozen<address>
 );
 ```
 
-The `ColumnTemplate` code in Section 8 persists and reads this structure: `template.insert(transaction)` writes `address` as a `payment_address` value, and `template.find(BankTransaction.class, "tx-1")` returns an entity whose `getAddress()` is a populated `PaymentAddress`. A `List<PaymentAddress>` field mapped with the same `udt` attribute is also supported by the integration, and the database column would be a collection of frozen UDTs.
+The `ColumnTemplate` code in [ColumnTemplate](#working-with-columntemplate) persists and reads this structure: `template.insert(order)` writes `shippingAddress` as an `address` value, and `template.find(CustomerOrder.class, "ORD-001")` returns an entity whose `getShippingAddress()` is a populated `Address`. A `List<Address>` field mapped with the same `udt` attribute is also supported by the integration, and the database column would be a collection of frozen UDTs.
 
-**Frozen and non-frozen.** A `frozen` UDT is serialized and stored as a single value: it is read and written as a whole, and individual nested attributes cannot be updated in place. JNoSQL writes the complete `PaymentAddress` on every save, which fits this model. Non-frozen UDTs, where available in your database version, allow updating individual attributes, but support and restrictions depend on the database version and driver; check your provider's documentation. This guide has not been validated against a running Cassandra or ScyllaDB instance.
+**Frozen and non-frozen.** A `frozen` UDT is serialized and stored as a single value: it is read and written as a whole, and individual nested attributes cannot be updated in place. JNoSQL writes the complete `Address` on every save, which fits this model. Non-frozen UDTs, where available in your database version, allow updating individual attributes, but support and restrictions depend on the database version and driver; check your provider's documentation. This guide has not been validated against a running Cassandra or ScyllaDB instance.
 
 **UDTs compared with other approaches:**
 
@@ -411,7 +344,11 @@ Use a UDT when several fields form a cohesive value object; it is not automatica
 
 **Portability.** UDT behavior is not guaranteed to be identical across Wide-Column providers. A migration can require changes to physical schemas and UDT definitions, driver codecs, serialization, data migration, and query and update behavior. See the [Cassandra](https://github.com/eclipse-jnosql/jnosql-databases#cassandra) and [ScyllaDB](https://github.com/eclipse-jnosql/jnosql-databases#scylladb) integration documentation. ScyllaDB uses the `jnosql-scylladb` dependency and the `jnosql.scylladb.*` properties, and supports the same `@Column(udt = ...)` mapping.
 
-## 8. ColumnTemplate and the Template API
+See [Mapping Annotations](/docs/annotations.html) for the shared Jakarta NoSQL annotations.
+
+### Working with ColumnTemplate {#working-with-columntemplate}
+
+<span id="8-columntemplate-and-the-template-api"></span>
 
 Jakarta NoSQL defines `jakarta.nosql.Template` as the common persistence abstraction. `ColumnTemplate` (`org.eclipse.jnosql.mapping.column.ColumnTemplate`) specializes it for Wide-Column persistence.
 
@@ -420,7 +357,7 @@ Jakarta NoSQL defines `jakarta.nosql.Template` as the common persistence abstrac
 | `Template` | Common operations: insert, update, find, delete, and supported queries. |
 | `ColumnTemplate` | The Wide-Column entry point to inject, with the same familiar operations for column-oriented data. |
 
-Providers can offer further specializations. For example, the Cassandra integration provides `CassandraTemplate`, which adds CQL execution and consistency levels (see Section 10).
+Providers can offer further specializations. For example, the Cassandra integration provides `CassandraTemplate`, which adds CQL execution and consistency levels (see [Database-Native Queries](#database-native-queries-and-advanced-operations)).
 
 ```java
 import jakarta.enterprise.context.ApplicationScoped;
@@ -432,32 +369,36 @@ import java.time.Instant;
 import java.util.Optional;
 
 @ApplicationScoped
-public class TransactionService {
+public class OrderService {
 
     @Inject
     ColumnTemplate template;
 
     public void crud() {
-        BankTransaction transaction = new BankTransaction("tx-1", "account-123",
+        CustomerOrder order = new CustomerOrder("ORD-001", "customer-123",
                 new BigDecimal("150.00"), Instant.now(),
-                new PaymentAddress("Main Street 1", "Lisbon", "Portugal"));
+                new Address("Main Street 1", "Lisbon", "Portugal"));
 
-        template.insert(transaction);
+        template.insert(order);
 
-        Optional<BankTransaction> found = template.find(BankTransaction.class, "tx-1");
+        Optional<CustomerOrder> found = template.find(CustomerOrder.class, "ORD-001");
 
-        BankTransaction updated = new BankTransaction("tx-1", "account-123",
-                new BigDecimal("175.00"), transaction.getOccurredAt(), transaction.getAddress());
+        CustomerOrder updated = new CustomerOrder("ORD-001", "customer-123",
+                new BigDecimal("175.00"), order.getOrderDate(), order.getShippingAddress());
         template.update(updated);
 
-        template.delete(BankTransaction.class, "tx-1");
+        template.delete(CustomerOrder.class, "ORD-001");
     }
 }
 ```
 
 `ColumnTemplate` converts entities to and from the database representation, so you do not map each field to a driver type manually. Mutation semantics depend on the provider: Cassandra writes are upserts, so do not assume relational-style behavior where inserting an existing key fails or updating a missing row fails.
 
-## 9. Fluent API: Expressive Queries with Java
+### Query Operations {#query-operations}
+
+<span id="9-fluent-api-expressive-queries-with-java"></span>
+
+Identifier-based access (`find`) is the most portable operation. Filtering, ordering and secondary-index requirements depend on the physical schema and the integration; see [Query Capabilities & Limitations](#query-capabilities-and-limitations) and the [query compatibility reference](#understand-query-compatibility).
 
 Wide-Column databases typically have their own query language and driver API; Cassandra, for instance, uses CQL with specific query constraints and modeling conventions. Without an abstraction, application code depends heavily on driver-specific query builders and result conversion.
 
@@ -469,50 +410,52 @@ The Fluent API from Jakarta NoSQL expresses supported operations as Java method 
 * Integration with entity mapping: you use Java attribute names.
 * Less coupling to driver-specific query objects.
 
-### Fluent Select Example
+#### Fluent Select Example {#fluent-select-example}
 
 ```java
-List<BankTransaction> transactions = template.select(BankTransaction.class)
-        .where("accountId").eq("account-123")
+List<CustomerOrder> orders = template.select(CustomerOrder.class)
+        .where("customerId").eq("customer-123")
         .result();
 ```
 
-`where("accountId")` is translated to the mapped column `account_id`. This works in our example only because the schema in Section 6 has an index on that column. JNoSQL does not create partition keys or indexes for queried properties.
+`where("customerId")` is translated to the mapped column `customer_id`. This works in our example only because the schema in [Schema Initialization](#schema-initialization) has an index on that column. JNoSQL does not create partition keys or indexes for queried properties.
 
-### Conditions and Ordering
+#### Conditions and Ordering {#conditions-and-ordering}
 
-With the Section 2 design (partition key `account_id`, clustering column `occurred_at`), a time-range query with ordering is natural:
+With the [partitioning example](#partitioning-example) (partition key `customer_id`, clustering columns `order_date` and `id`), a time-range query with ordering is natural:
 
 ```java
-List<BankTransaction> transactions = template.select(BankTransaction.class)
-        .where("accountId").eq("account-123")
-        .and("occurredAt").gte(Instant.parse("2025-01-01T00:00:00Z"))
-        .orderBy("occurredAt").desc()
+List<CustomerOrder> orders = template.select(CustomerOrder.class)
+        .where("customerId").eq("customer-123")
+        .and("orderDate").gte(Instant.parse("2025-01-01T00:00:00Z"))
+        .orderBy("orderDate").desc()
         .limit(50)
         .result();
 ```
 
-This requires a table whose primary key is built that way and an entity mapped to it, which would not support `find` by `id` alone. Filtering and ordering are constrained by the physical data model: Cassandra, for example, restricts range predicates and sorting to clustering columns. The `id`-keyed table from Section 6 cannot run this query efficiently.
+This requires a table whose primary key is built that way and an entity mapped to it, which would not support `find` by `id` alone. Filtering and ordering are constrained by the physical data model: Cassandra, for example, restricts range predicates and sorting to clustering columns. The `id`-keyed table from [Schema Initialization](#schema-initialization) cannot run this query efficiently.
 
-### Fluent Delete
+#### Fluent Delete {#fluent-delete}
 
 ```java
-template.delete(BankTransaction.class)
-        .where("id").eq("tx-1")
+template.delete(CustomerOrder.class)
+        .where("id").eq("ORD-001")
         .execute();
 ```
 
 Predicate-based deletion depends on the integration and the schema; in Cassandra, a delete normally must identify the full primary key.
 
-### Critical Explanation
+#### Critical Explanation {#critical-explanation}
 
 **The Fluent API simplifies query construction, but it does not eliminate database-specific query restrictions.** A database may require partition-key information in queries or limit range predicates and sorting. JNoSQL does not turn every Java predicate into an efficient database operation.
 
-### When to Use the Fluent API
+#### When to Use the Fluent API {#when-to-use-the-fluent-api}
 
 Use it when you need explicit or dynamically constructed queries beyond straightforward repository operations.
 
-## 10. Database-Native Queries and Advanced Operations
+#### Database-Native Queries and Advanced Operations {#database-native-queries-and-advanced-operations}
+
+<span id="10-database-native-queries-and-advanced-operations"></span>
 
 Some applications need functionality that common Jakarta NoSQL abstractions do not cover, such as provider-specific consistency options, batch operations, conditional mutations, specialized indexing, or native functions. JNoSQL accommodates provider-specific extensions.
 
@@ -525,16 +468,18 @@ import org.eclipse.jnosql.databases.cassandra.mapping.CassandraTemplate;
 @Inject
 CassandraTemplate template;
 
-Stream<BankTransaction> transactions = template.cql(
-        "SELECT * FROM banking.bank_transaction WHERE account_id = :accountId",
-        Map.of("accountId", "account-123"));
+Stream<CustomerOrder> orders = template.cql(
+        "SELECT * FROM shop.customer_order WHERE customer_id = :customerId",
+        Map.of("customerId", "customer-123"));
 
-template.save(transaction, ConsistencyLevel.QUORUM);
+template.save(order, ConsistencyLevel.QUORUM);
 ```
 
 CQL is a native query language for Cassandra; it is not portable across providers, and it is distinct from the Jakarta Common Query Language (JCQL). See the [Cassandra integration documentation](https://github.com/eclipse-jnosql/jnosql-databases#cassandra) for the full list of operations.
 
-## 11. Consistency, Replication, and TTL
+#### Consistency, Replication, and TTL {#consistency-replication-and-ttl}
+
+<span id="11-consistency-replication-and-ttl"></span>
 
 **Consistency.** Distributed Wide-Column databases can offer configurable consistency guarantees, but they do not share a single model. In Cassandra, `CassandraTemplate` accepts a `ConsistencyLevel` per operation, as shown above.
 
@@ -543,12 +488,58 @@ CQL is a native query language for Cassandra; it is not portable across provider
 **Time-to-Live.** Some Wide-Column databases support record or column expiration. The `Template` API accepts a `Duration`:
 
 ```java
-template.insert(transaction, Duration.ofDays(30));
+template.insert(order, Duration.ofDays(30));
 ```
 
 TTL behavior depends on the integration and the database. A provider that does not support it, or does not support the requested duration or granularity, may throw `UnsupportedOperationException`. Do not assume TTL is available for every provider; check yours.
 
-## 12. Serialization and Database-Specific Behavior
+### Jakarta Data Repositories {#jakarta-data-repositories}
+
+<span id="13-jakarta-data-repositories"></span><span id="14-jakarta-ee-data-specifications"></span>
+
+Jakarta Data provides a declarative, repository-oriented programming model. Using the same `CustomerOrder` entity:
+
+```java
+import jakarta.data.repository.BasicRepository;
+import jakarta.data.repository.Repository;
+
+@Repository
+public interface CustomerOrderRepository
+        extends BasicRepository<CustomerOrder, String> {
+}
+```
+
+```java
+@Inject
+CustomerOrderRepository repository;
+
+public void usage() {
+    repository.save(new CustomerOrder("ORD-001", "customer-123",
+            new BigDecimal("150.00"), Instant.now(),
+            new Address("Main Street 1", "Lisbon", "Portugal")));
+
+    Optional<CustomerOrder> order = repository.findById("ORD-001");
+
+    repository.deleteById("ORD-001");
+}
+```
+
+Derived queries such as `findByCustomerId` are only appropriate when the selected integration and physical schema support that query efficiently; in our example it would rely on the secondary index.
+
+#### Repository Versus ColumnTemplate {#repository-versus-columntemplate}
+
+* **Jakarta Data repository:** declarative persistence and application-level repository abstractions.
+* **`ColumnTemplate`:** explicit persistence operations, fluent queries, and more direct control over supported Wide-Column behavior.
+
+They are complementary, and neither removes the database's partitioning or query restrictions.
+
+See the [Jakarta Data](/docs/jakarta-data.html), [Jakarta NoSQL](/docs/jakarta-nosql.html) and [Jakarta Query](/docs/jakarta-query.html) pages for the specifications. Jakarta Query capabilities also depend on the integration and the physical schema.
+
+### Provider Differences & Limitations {#provider-differences-and-limitations}
+
+<span id="12-serialization-and-database-specific-behavior"></span><span id="15-explore-wide-column-database-integrations"></span>
+
+The Java programming model (entities, templates and repositories) is portable across integrations that implement the same abstractions; physical capabilities are not.
 
 JNoSQL maps Java entities to the data structures of the model, while each integration handles communication and value conversion. Differences between providers can include:
 
@@ -560,11 +551,11 @@ JNoSQL maps Java entities to the data structures of the model, while each integr
 * TTL support.
 * Query operators.
 * Schema definitions.
-* Consistency and transaction semantics.
+* Consistency and order semantics.
 
 Verify these details in your provider's documentation.
 
-### Portability
+#### Portability {#portability}
 
 Replacing one Wide-Column database with another can require changes to:
 
@@ -578,58 +569,14 @@ Replacing one Wide-Column database with another can require changes to:
 
 JNoSQL aims to reduce unnecessary coupling while allowing access to database-specific behavior. It does not promise complete interchangeability.
 
-## 13. Jakarta Data Repositories
-
-Jakarta Data provides a declarative, repository-oriented programming model. Using the same `BankTransaction` entity:
-
-```java
-import jakarta.data.repository.BasicRepository;
-import jakarta.data.repository.Repository;
-
-@Repository
-public interface BankTransactionRepository
-        extends BasicRepository<BankTransaction, String> {
-}
-```
-
-```java
-@Inject
-BankTransactionRepository repository;
-
-public void usage() {
-    repository.save(new BankTransaction("tx-1", "account-123",
-            new BigDecimal("150.00"), Instant.now(),
-            new PaymentAddress("Main Street 1", "Lisbon", "Portugal")));
-
-    Optional<BankTransaction> transaction = repository.findById("tx-1");
-
-    repository.deleteById("tx-1");
-}
-```
-
-Derived queries such as `findByAccountId` are only appropriate when the selected integration and physical schema support that query efficiently; in our example it would rely on the secondary index.
-
-### Repository Versus ColumnTemplate
-
-* **Jakarta Data repository:** declarative persistence and application-level repository abstractions.
-* **`ColumnTemplate`:** explicit persistence operations, fluent queries, and more direct control over supported Wide-Column behavior.
-
-They are complementary, and neither removes the database's partitioning or query restrictions.
-
-## 14. Jakarta EE Data Specifications
-
-* **Jakarta NoSQL:** mapping and specialized NoSQL persistence APIs, including the templates and Fluent API used here.
-* **Jakarta Data:** repository-oriented persistence.
-* **[Jakarta Query](/docs/jakarta-query.html):** a common query language for Jakarta persistence technologies, implemented by Eclipse JNoSQL. The capabilities available still depend on the integration and the physical schema.
-
-See the [Introduction](/docs/introduction.html) for the overall architecture.
-
-## 15. Explore Wide-Column Database Integrations
-
-This guide introduces the common programming model and architectural considerations of Wide-Column persistence. For database-specific configuration, partitioning, schema design, and advanced capabilities, see the [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository.
+For database-specific configuration, partitioning, schema design, and advanced capabilities, see the [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository.
 
 * [Supported Databases](/docs/supported_dbs.html)
 * [Cassandra integration documentation](https://github.com/eclipse-jnosql/jnosql-databases#cassandra)
 * [Jakarta NoSQL](https://github.com/jakartaee/nosql)
 * [Jakarta Data](https://github.com/jakartaee/data)
 * JNoSQL examples: [demos-se](https://github.com/JNOSQL/demos-se) and [demos-ee](https://github.com/JNOSQL/demos-ee)
+
+<div class="dm" markdown="0">
+{% include mr-cta.liquid cta=site.data.wide_column.cta id="col-cta-title" %}
+</div>
