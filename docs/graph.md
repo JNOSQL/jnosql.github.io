@@ -7,6 +7,13 @@ nav_group: models
 nav_icon: graph
 ---
 
+<div class="dm">
+{% include model-hero.liquid content=site.data.graph %}
+{% include model-concept.liquid content=site.data.graph %}
+{% include model-workloads.liquid content=site.data.graph %}
+{% include model-integrations.liquid content=site.data.graph model="graph" %}
+</div>
+
 ## 1. Introduction to Graph Databases
 
 A graph database stores data as a graph and treats relationships as first-class data. The model used by the current JNoSQL integrations is the **property graph**:
