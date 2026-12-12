@@ -151,22 +151,22 @@ capabilities:
     - title: Document Modeling
       text: Aggregates, embedding and references.
       icon: graph
-      anchor: trade-offs
+      anchor: document-modeling
       row: 1
     - title: Schema Flexibility
       text: Evolving document structures.
       icon: git-branch
-      anchor: trade-offs
+      anchor: schema-flexibility-and-evolution
       row: 1
     - title: Query Operations
       text: Filtering, sorting and nested queries.
       icon: search
-      anchor: 8-fluent-api--expressive-document-queries
+      anchor: expressive-document-queries
       row: 1
     - title: Indexes & Performance
       text: Optimize document access.
       icon: activity
-      anchor: trade-offs
+      anchor: indexes-and-query-performance
       row: 1
     - title: Jakarta Data
       text: Declarative persistence repositories.
@@ -176,7 +176,7 @@ capabilities:
     - title: Portability & Limitations
       text: Understand provider-specific behavior.
       icon: arrows-horizontal
-      anchor: portability-considerations
+      anchor: query-capabilities-and-limitations
       row: 1
 
 embedded:
@@ -269,3 +269,263 @@ embedded:
         private String country;
     }
   address_note: "This is the generic mapping, so it uses no `udt` attribute: native user-defined types are a separate, provider-specific capability (see Wide-Column). The detailed [mapping example](#6-mapping-java-objects-to-documents), with embedded collections, follows below."
+
+modeling:
+  title: Document Modeling
+  subtitle: Aggregates, Embedding and References.
+  text: "A domain aggregate boundary is a design decision about consistency and ownership. A physical document boundary is where the database stores one document. They often coincide, but they are not the same thing: one aggregate can span several documents, and one document can hold part of several aggregates."
+  diagram:
+    label: "Modeling choices. A Java aggregate can be embedded in a single customer document, with the address nested inside it, or related documents can reference each other through an identifier, such as an order that stores the customer identifier."
+    columns: 2
+    outputs:
+      - title: Embedded
+        text: Related data lives in the same document and is read and written together.
+        icon: layers
+        sample: |-
+          {
+            "id": "101",
+            "name": "Alice",
+            "address": {
+              "city": "Lisbon"
+            }
+          }
+      - title: Referenced
+        text: Related data lives in another document and is linked by an identifier.
+        icon: git-branch
+        sample: |-
+          {
+            "id": "o-9",
+            "customerId": "101",
+            "total": 150.00
+          }
+    note: Abbreviated illustrative documents.
+  considerations:
+    - "**Embed** information that is read together, has the same lifecycle and stays bounded in size."
+    - "**Reference** information that is shared, changes independently or can grow without a limit."
+    - "**No automatic association management:** Jakarta NoSQL does not load referenced documents for you. A reference is an ordinary attribute, and your application resolves it with another `find` or query."
+    - "**Consistency:** updating information that is duplicated across documents is the responsibility of the application, and atomic multi-document updates depend on the provider."
+
+schema:
+  title: Schema Flexibility & Evolution
+  subtitle: Flexible Is Not Schema-Free.
+  text: "Documents of one collection can differ in shape, which lets a model evolve without a rigid table definition. The application still has an implicit schema, which is the Java entity that reads and writes the documents."
+  cards:
+    - title: Flexible Structure
+      text: Add attributes without changing every stored document.
+      icon: file
+    - title: Compatibility
+      text: Existing documents may lack new attributes or hold older shapes that the entity must tolerate.
+      icon: git-pull-request
+    - title: Schema Validation
+      text: Validation rules, where available, are provider-specific configuration.
+      icon: shield-check
+    - title: Mappings & Indexes
+      text: Provider-side mappings and indexes are prepared and evolved with the database tooling.
+      icon: list-filter
+    - title: Data Migration
+      text: Reshaping stored documents is a migration task owned by your application and operations.
+      icon: refresh
+    - title: Provider Differences
+      text: Handling of missing attributes, nulls and unknown fields varies by integration.
+      icon: arrows-horizontal
+  note: Eclipse JNoSQL maps entities to documents. It does not define validation rules, indexes or data migrations for you.
+
+representations:
+  title: Database Representations
+  subtitle: One Java Model. Provider-Specific Representations.
+  text: The mapping layer turns a Java object into a database-neutral document, and each integration decides how that document is stored and which native types are used.
+  diagram:
+    label: "Representation flow: a Java Customer entity is mapped by Eclipse JNoSQL, then each database integration produces its own physical representation, which can differ in identifier field name, native value types and the handling of null values."
+    nodes:
+      - title: Java Entity
+        text: Customer with Address and tags
+        icon: java-app
+      - title: Eclipse JNoSQL Mapping
+        text: Entity · Column · Embeddable · Converters
+        icon: at-sign
+        accent: true
+      - title: Database Integration
+        text: Driver conversion and native types
+        icon: database
+    outputs:
+      - title: Identifiers
+        text: The identifier can be stored under a provider-specific field name.
+        icon: key
+      - title: Value Types
+        text: Dates, decimals and collections use the native types of the driver.
+        icon: braces
+      - title: Missing Values
+        text: Null and missing attributes are handled differently between providers.
+        icon: file
+    note: The same entity does not guarantee an identical physical document across databases.
+  text_after: "For custom conversion, apply an `AttributeConverter` with `@Convert`; see [Mapping Annotations](/docs/annotations.html#5-attribute-conversion). Provider-specific representations are documented with each integration."
+
+queries:
+  title: Expressive Document Queries
+  subtitle: Query the Structure of Your Documents.
+  text: Document databases can filter on attributes and, where supported, on nested information. Eclipse JNoSQL exposes this through the Fluent API, the Jakarta Query language and Jakarta Data repositories, all working with your mapped Java attributes.
+  cards:
+    - title: Selection
+      text: Retrieve entities with select and result.
+      icon: search
+    - title: Filtering
+      text: Combine conditions with and, or and comparisons.
+      icon: filter
+    - title: Sorting & Pagination
+      text: Order results and limit how many are returned.
+      icon: list-ordered
+    - title: Nested Attributes
+      text: Address attributes by path where the provider supports it.
+      icon: layers
+    - title: Updates & Deletion
+      text: Fluent update and delete operations, subject to provider support.
+      icon: edit
+    - title: Textual Queries
+      text: Jakarta Query with bound parameters.
+      icon: jakarta-query
+
+query_examples:
+  title: Interactive Query Examples
+  text: Select an approach to see the same lookup written with each API.
+  steps:
+    - title: Fluent API
+      text: Method chains from Jakarta NoSQL.
+      icon: search
+      anchor: doc-query-fluent
+      code: |
+        List<Customer> customers = template.select(Customer.class)
+                .where("name").eq("Alice")
+                .orderBy("email").asc()
+                .limit(10)
+                .result();
+    - title: Nested Path
+      text: Query an embedded attribute.
+      icon: layers
+      anchor: doc-query-nested
+      code: |
+        List<Customer> customers = template.select(Customer.class)
+                .where("address.city").eq("Lisbon")
+                .result();
+    - title: Jakarta Query
+      text: Textual query with bound parameters.
+      icon: jakarta-query
+      anchor: doc-query-jakarta-query
+      code: |
+        List<Customer> customers = template
+                .typedQuery("FROM Customer WHERE name = :name", Customer.class)
+                .bind("name", "Alice")
+                .result();
+    - title: Jakarta Data
+      text: Declarative repository method.
+      icon: jakarta-data
+      anchor: doc-query-jakarta-data
+      code: |
+        @Repository
+        public interface CustomerRepository
+                extends BasicRepository<Customer, String> {
+
+            @Find
+            List<Customer> byName(@By("name") String name);
+        }
+  notice: "Nested paths are not a portable guarantee: support and path syntax depend on the integration and on the `FLAT` or `GROUPING` mapping. The Jakarta Query API belongs to Jakarta NoSQL 1.1, which is published as milestones; see the [Jakarta NoSQL](/docs/jakarta-nosql.html#select-queries) page for version details. Not every integration supports every query."
+
+indexes:
+  title: Indexes & Query Performance
+  subtitle: Flexible Queries Still Need Access Paths.
+  text: Document databases do not make every query fast. Performance depends on how the query matches the available indexes and on the size and shape of the documents.
+  cards:
+    - title: Index Requirements
+      text: Frequently filtered or sorted attributes, including nested ones, may need indexes.
+      icon: list-filter
+    - title: Index Costs
+      text: Indexes can add write overhead, storage use and maintenance work.
+      icon: activity
+    - title: Document Size
+      text: Large documents and unbounded collections increase read, write and update cost.
+      icon: cube
+  note: Index definitions, supported index types and query planning belong to the database. Eclipse JNoSQL does not analyze your queries, recommend indexes or create missing ones.
+
+limitations:
+  title: Query Capabilities & Limitations
+  subtitle: A Valid Query Is Not Always a Supported Query.
+  text: A standardized query expression does not guarantee that the selected integration can execute it. Document integrations include general-purpose document databases, multimodel databases and search-oriented technologies, and they do not offer identical operators, aggregation, indexing or transactions.
+  depends_title: Query execution can depend on
+  depends:
+    - Document structure and attribute paths
+    - Available indexes
+    - Supported operators and aggregation
+    - Native query capabilities
+    - Integration-specific implementation support
+  reference:
+    title: Understand Query Compatibility
+    text: Query capabilities vary across database integrations. Jakarta Query portability depends on the selected integration and on the capabilities of the persistence model.
+    label: Explore Query Compatibility
+    url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
+
+strengths:
+  title: "Strengths: When to Use the Document Model"
+  items:
+    - title: Natural Object Mapping
+      text: Represent hierarchical Java domain models.
+      icon: java-app
+    - title: Schema Flexibility
+      text: Accommodate evolving document structures.
+      icon: git-branch
+    - title: Rich Query Capabilities
+      text: Query attributes and nested information where supported.
+      icon: search
+    - title: Aggregate-Oriented Modeling
+      text: Keep related business information together.
+      icon: layers
+    - title: Rich Data Types
+      text: Represent arrays, objects and collections.
+      icon: braces
+    - title: Flexible Indexing
+      text: Optimize different access patterns where supported.
+      icon: list-filter
+
+tradeoffs:
+  title: "Trade-offs: What to Consider"
+  items:
+    - title: Data Duplication
+      text: Embedded information may be duplicated across documents.
+      icon: copy
+    - title: Document Growth
+      text: Large documents and unbounded collections can become problematic.
+      icon: cube
+    - title: Index Requirements
+      text: Flexible queries may require additional indexes or access structures.
+      icon: list-filter
+    - title: Index Performance
+      text: Indexes may introduce write overhead, storage costs and maintenance requirements.
+      icon: activity
+    - title: Schema Evolution
+      text: Existing documents may require compatibility handling or migration.
+      icon: git-pull-request
+    - title: Transaction Boundaries
+      text: Atomicity and multi-document transaction capabilities vary by provider.
+      icon: lock-open
+    - title: Relationships & Joins
+      text: Complex cross-document relationships may require different approaches or persistence models.
+      icon: graph
+    - title: Provider Differences
+      text: Query operators, aggregation, native types and persistence operations vary.
+      icon: arrows-horizontal
+    - title: Serialization Portability
+      text: The same Java domain model may produce different database representations.
+      icon: file
+  note: "These are considerations for the model, not limitations of every Document database product. Another model can be a better architectural fit for some workloads: Key-Value for pure identifier-based access, Graph for relationship-intensive workloads, Time Series for temporal workloads and Vector for similarity-oriented workloads. Individual products may support several of these capabilities, so evaluate the product as well as the model."
+
+cta:
+  title: Ready to Build with Documents?
+  text: Model your domain naturally. Persist with flexibility.
+  links:
+    - label: Supported Databases
+      icon: database
+      url: /docs/supported_dbs.html
+    - label: Jakarta Data
+      icon: jakarta-data
+      url: /docs/jakarta-data.html
+    - label: Jakarta NoSQL
+      icon: jakarta-nosql
+      url: /docs/jakarta-nosql.html
