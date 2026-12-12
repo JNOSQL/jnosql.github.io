@@ -1,4 +1,4 @@
-{%- comment -%} Vertical flow of nodes ending in representation cards. Params: diagram (label, nodes, outputs, note). {%- endcomment -%}
+{%- comment -%} Vertical flow of nodes ending in representation cards. Params: diagram (label, nodes, outputs, note, optional columns for the outputs grid). Outputs accept an optional sample and tone (ok, warn, stop). {%- endcomment -%}
 {%- assign diagram = include.diagram -%}
 <figure class="dm-diagram" role="group" aria-label="{{ diagram.label }}">
   <ol class="dm-flow">
@@ -6,11 +6,13 @@
     <li class="dm-node{% if node.accent %} dm-node--accent{% endif %}" aria-hidden="true">{% include icon.liquid name=node.icon %}<span><strong>{{ node.title }}</strong><span>{{ node.text }}</span></span></li>
   {%- endfor %}
   </ol>
-  <ul class="dm-outputs" aria-hidden="true">
+  <ul class="dm-outputs dm-outputs--{{ diagram.columns | default: 3 }}" aria-hidden="true">
   {%- for out in diagram.outputs %}
-    <li class="dm-output">
+    <li class="dm-output{% if out.tone %} dm-output--{{ out.tone }}{% endif %}">
       <span class="dm-output-head">{% include icon.liquid name=out.icon %}<span><strong>{{ out.title }}</strong><span>{{ out.text }}</span></span></span>
+      {%- if out.sample %}
       <div class="dm-sample">{{ out.sample | escape | replace: '  ', '&nbsp;&nbsp;' | newline_to_br | replace: '<br />', '<br>' | strip_newlines }}</div>
+      {%- endif %}
     </li>
   {%- endfor %}
   </ul>
