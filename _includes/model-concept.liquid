@@ -1,5 +1,5 @@
 {%- assign concept = include.content.concept -%}
-{%- comment -%} Renders concept.table (columns, rows, caption, note) or concept.documents when present, otherwise concept.pairs. {%- endcomment -%}
+{%- comment -%} Renders concept.table (columns, rows, caption, note) or concept.documents or concept.graph when present, otherwise concept.pairs. {%- endcomment -%}
 {%- assign model = site.data.home.models | where: "id", include.content.model | first -%}
 <section class="dm-section" aria-labelledby="dm-concept-title">
   <h2 id="dm-concept-title">{{ concept.title }}</h2>
@@ -11,6 +11,8 @@
   {% include model-table.liquid table=concept.table %}
   {%- elsif concept.documents %}
   {% include model-documents.liquid documents=concept.documents %}
+  {%- elsif concept.graph %}
+  {% include model-graph.liquid graph=concept.graph %}
   {%- else %}
   <figure class="dm-pairs">
     <figcaption class="sr-only">Conceptual diagram: each key identifies one value.{% for pair in concept.pairs %} {{ pair.key }} identifies {{ pair.value | downcase }}.{% endfor %}</figcaption>
