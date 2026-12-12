@@ -20,7 +20,7 @@
         <p class="jd-step-file">{{ step.file }}</p>
         {%- endif %}
         {%- capture fenced %}
-```java
+```{{ step.lang | default: 'java' }}
 {{ step.code }}```
         {%- endcapture %}
         {{ fenced | markdownify }}
