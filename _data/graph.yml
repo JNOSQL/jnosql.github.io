@@ -119,12 +119,12 @@ capabilities:
     - title: Object Mapping
       text: Map Java entities to vertices.
       icon: at-sign
-      anchor: 9-mapping-graph-entities
+      anchor: entity-mapping
       row: 1
     - title: GraphTemplate
       text: Specialized graph persistence operations.
       icon: graph
-      anchor: 10-graphtemplate--working-with-graph-data
+      anchor: working-with-graphtemplate
       row: 1
     - title: Edge API
       text: Create relationships with properties.
@@ -154,7 +154,7 @@ capabilities:
     - title: Jakarta Data
       text: Declarative persistence repositories.
       icon: jakarta-data
-      anchor: 14-using-jakarta-data-repositories-with-graph-databases
+      anchor: jakarta-data-repositories
       row: 1
     - title: Portability & Limitations
       text: Understand provider-specific behavior.
@@ -214,7 +214,7 @@ relationships:
             .build();
 
     template.edge(edge);
-  example_note: "`template.edge(edge)` persists the relationship and returns the `Edge`. Here `alice` and `bob` are persisted `Person` instances, as returned by `template.insert`. The existing [Edge API reference](#11-creating-relationships-with-the-edge-api) below also covers `findEdgeById`, `delete(Edge)` and `deleteEdge(id)`."
+  example_note: "`template.edge(edge)` persists the relationship and returns the `Edge`. Here `alice` and `bob` are persisted `Person` instances, as returned by `template.insert`. The existing [edge management reference](#creating-and-managing-edges) below also covers `findEdgeById`, `delete(Edge)` and `deleteEdge(id)`."
 
 modeling:
   title: Multiple Relationships & Graph Modeling
@@ -362,7 +362,7 @@ tinkerpop:
     - Embedded or remote connectivity support.
     - JNoSQL integration requirements.
     - Provider-specific transaction and identifier behavior.
-  text_after: "Eclipse JNoSQL does not claim that every provider listed by Apache TinkerPop has been tested or certified, and not every provider supports both embedded and remote use. The integrations that Eclipse JNoSQL supports are the ones in [Supported Integrations](#dm-integrations-title); the TinkerPop integration does not bundle `gremlin-core`, so add the TinkerPop dependency your provider needs (see [Adding the Graph Dependencies](#7-adding-the-graph-dependencies) and [Configuring a Graph Database](#8-configuring-a-graph-database))."
+  text_after: "Eclipse JNoSQL does not claim that every provider listed by Apache TinkerPop has been tested or certified, and not every provider supports both embedded and remote use. The integrations that Eclipse JNoSQL supports are the ones in [Supported Integrations](#dm-integrations-title); the TinkerPop integration does not bundle `gremlin-core`, so add the TinkerPop dependency your provider needs (see [Requirements & Dependencies](#requirements-and-dependencies) and [Database Configuration](#database-configuration))."
   links:
     - label: Apache TinkerPop
       url: https://tinkerpop.apache.org/
@@ -488,7 +488,7 @@ native_traversal:
     - "**Depth:** two `out` steps, or `*2`, mean exactly two hops."
     - "**Duplicates:** several paths can reach the same vertex, so the examples remove duplicates with `dedup()` and `DISTINCT`."
     - "**Provider behavior:** execution, ordering, performance and cycle handling are provider-specific."
-  note: "These examples do not use a universal traversal API, because JNoSQL does not define one. See the [Gremlin](https://tinkerpop.apache.org/docs/current/reference/#traversal) and [Cypher](https://neo4j.com/docs/cypher-manual/current/) documentation, and the native operations in [Querying Graph Data](#12-querying-graph-data)."
+  note: "These examples do not use a universal traversal API, because JNoSQL does not define one. See the [Gremlin](https://tinkerpop.apache.org/docs/current/reference/#traversal) and [Cypher](https://neo4j.com/docs/cypher-manual/current/) documentation, and the native operations in [Native Graph Integrations](#native-graph-integrations)."
 
 performance:
   title: Graph Performance & Indexing
@@ -623,3 +623,91 @@ limitations:
     text: Query capabilities vary across database integrations. Jakarta Query portability depends on the selected integration and on the capabilities of the persistence model.
     label: Explore Query Compatibility
     url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
+
+strengths:
+  title: "Strengths: When to Use the Graph Model"
+  items:
+    - title: First-Class Relationships
+      text: Represent relationships explicitly as part of the data model.
+      icon: git-branch
+    - title: Natural Connected Modeling
+      text: Represent interconnected domain concepts.
+      icon: graph
+    - title: Multi-Hop Navigation
+      text: Explore indirect relationships where supported.
+      icon: arrows-horizontal
+    - title: Relationship Properties
+      text: Associate meaningful information with relationships.
+      icon: list
+    - title: Pattern Discovery
+      text: Identify connected structures through supported graph operations.
+      icon: search
+    - title: Flexible Graph Structure
+      text: Introduce new relationship types as the domain evolves, subject to provider capabilities.
+      icon: layers
+
+tradeoffs:
+  title: "Trade-offs: What to Consider"
+  note: "Some graph databases require database-specific configuration or schema preparation, and not every graph database is schemaless. Eclipse JNoSQL does not create indexes, constraints or native graph schemas from entity mapping annotations."
+  items:
+    - title: Traversal Complexity
+      text: Deep or broad exploration can become expensive.
+      icon: git-pull-request
+    - title: Supernodes
+      text: Highly connected vertices may increase traversal work and create bottlenecks.
+      icon: warning
+    - title: Query Portability
+      text: Native graph query languages and traversal mechanisms differ.
+      icon: terminal
+    - title: Index Requirements
+      text: Efficient starting-vertex selection and property filtering may require appropriate indexes.
+      icon: list-filter
+    - title: Index Performance
+      text: Indexes may introduce write overhead, storage costs and maintenance requirements.
+      icon: activity
+    - title: Data Distribution
+      text: Traversing relationships across machines may increase execution costs.
+      icon: server
+    - title: Transaction Semantics
+      text: Consistency, atomicity and transaction behavior vary by provider.
+      icon: lock-open
+    - title: Relationship Lifecycle
+      text: Edge deletion, vertex deletion and relationship-management semantics depend on the integration.
+      icon: copy
+    - title: Operational Complexity
+      text: Graph-oriented workloads may require specialized modeling and query optimization.
+      icon: gear
+    - title: Schema & Constraints
+      text: Labels, property types, uniqueness constraints, indexes and other schema requirements vary across providers.
+      icon: shield
+  other:
+    title: When to consider another model
+    text: "Graph may not be the most appropriate primary model when:"
+    items:
+      - title: Simple CRUD
+        text: The workload primarily requires simple identifier-based CRUD.
+        icon: file
+      - title: Peripheral Relationships
+        text: Relationships are not central to the domain.
+        icon: git-branch
+      - title: Analytical Aggregations
+        text: Large analytical aggregations dominate the workload.
+        icon: activity
+      - title: Temporal or Similarity
+        text: Temporal or similarity-based operations require another specialized persistence model.
+        icon: clock
+    note: This describes architectural fit, not the full capabilities of individual graph products, many of which can support some of these workloads.
+
+cta:
+  title: Ready to Build with Graphs?
+  text: Connect your data. Discover meaningful relationships.
+  links:
+    - label: Supported Databases
+      icon: database
+      url: /docs/supported_dbs.html
+    - label: Jakarta Data
+      icon: jakarta-data
+      url: /docs/jakarta-data.html
+    - label: Jakarta NoSQL
+      icon: jakarta-nosql
+      url: /docs/jakarta-nosql.html
