@@ -1,0 +1,83 @@
+# Model-specific content for docs/document.md. The model identity, title and
+# icon come from the models list in home.yml (id: document).
+model: document
+hero:
+  label: Document Databases
+  headline: Flexible Structure. Natural Mapping.
+  subtitle: Let Your Data Reflect Your Domain.
+  text: Persist rich, hierarchical Java domain models with flexible document structures using Eclipse JNoSQL.
+
+concept:
+  title: How Document Databases Work
+  subtitle: Structured Documents. Flexible Representation.
+  text: Document databases represent information through structured documents that contain related attributes, nested objects and collections. Identifiers, collection terminology, supported data structures, schema requirements and query behavior vary between integrations, and JSON is not the mandatory physical representation of every document database.
+  documents:
+    label: Customers (collection or equivalent logical grouping)
+    caption: "Conceptual diagram: two customer documents in one logical collection. Customer 101 has an identifier, scalar attributes, a nested address object and a tags collection. Customer 205 has an identifier, scalar attributes, a nested address object and a company attribute but no tags, so the two documents have different structures."
+    legend:
+      - kind: id
+        label: Identifier
+      - kind: scalar
+        label: Scalar attribute
+      - kind: object
+        label: Nested object
+      - kind: collection
+        label: Collection
+      - kind: diff
+        label: Structure that differs between documents
+    items:
+      - title: Customer 101
+        fields:
+          - {name: id, value: '"101"', kind: id}
+          - {name: name, value: '"Alice"', kind: scalar}
+          - {name: email, value: '"alice@example.com"', kind: scalar}
+          - name: address
+            kind: object
+            children:
+              - {name: city, value: '"Lisbon"'}
+              - {name: country, value: '"Portugal"'}
+          - {name: tags, value: '["premium", "active"]', kind: collection, diff: true}
+      - title: Customer 205
+        fields:
+          - {name: id, value: '"205"', kind: id}
+          - {name: name, value: '"Bob"', kind: scalar}
+          - {name: email, value: '"bob@example.com"', kind: scalar}
+          - name: address
+            kind: object
+            children:
+              - {name: city, value: '"Porto"'}
+              - {name: country, value: '"Portugal"'}
+          - {name: company, value: '"Acme"', kind: scalar, diff: true}
+    note: A conceptual representation, not a guarantee about the physical storage format or schema behavior of every provider. The identifier is shown generically as id; its name and format depend on the integration.
+  cards:
+    - title: Structured Documents
+      text: Represent related information together.
+      icon: file
+    - title: Nested Objects
+      text: Store hierarchical domain structures.
+      icon: layers
+    - title: Attribute-Based Queries
+      text: Search document contents where supported.
+      icon: search
+
+workloads:
+  title: Built for These Workloads
+  items:
+    - title: Product Catalogs
+      text: Represent products with different attributes and specifications.
+      icon: cube
+    - title: Customer Profiles
+      text: Manage rich customer information and preferences.
+      icon: users
+    - title: Content Management
+      text: Store articles, metadata and hierarchical content.
+      icon: pages
+    - title: Orders & Business Aggregates
+      text: Persist related business information as cohesive units.
+      icon: cart
+
+integrations:
+  title: Supported Integrations
+  text: Choose the document database that best fits your application requirements.
+  label: Explore Supported Databases
+  url: /docs/supported_dbs.html
