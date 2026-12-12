@@ -12,6 +12,42 @@ nav_icon: file
 {% include model-concept.liquid content=site.data.document %}
 {% include model-workloads.liquid content=site.data.document %}
 {% include model-integrations.liquid content=site.data.document model="document" %}
+
+<section class="dm-section" aria-labelledby="doc-quickstart-title">
+<h2 id="doc-quickstart-title">{{ site.data.document.quickstart.title }}</h2>
+<p class="dm-intro">{{ site.data.document.quickstart.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.document.quickstart.steps %}
+<p class="dm-intro dm-notice">{{ site.data.document.quickstart.entity_note | markdownify | remove: '<p>' | remove: '</p>' }} {{ site.data.document.quickstart.notice }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="doc-capabilities-title">
+<h2 id="doc-capabilities-title">{{ site.data.document.capabilities.title }}</h2>
+{% include jakarta-data-features.liquid items=site.data.document.capabilities.items grouped=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="embedded-documents">
+<h2 id="embedded-documents">{{ site.data.document.embedded.title }}</h2>
+<p class="dm-subtitle">{{ site.data.document.embedded.subtitle }}</p>
+<p class="dm-intro">{{ site.data.document.embedded.text }}</p>
+{% include model-diagram.liquid diagram=site.data.document.embedded.diagram %}
+{% include model-documents.liquid documents=site.data.document.embedded.documents %}
+<h3 class="dm-subhead" id="flat-versus-grouping">{{ site.data.document.embedded.strategies.title }}</h3>
+<p class="dm-intro">{{ site.data.document.embedded.strategies.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-diagram.liquid diagram=site.data.document.embedded.strategies.diagram %}
+<ul class="dm-list">
+{%- for item in site.data.document.embedded.strategies.considerations %}
+  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+{%- endfor %}
+</ul>
+<h3 class="dm-subhead" id="address-mapping">{{ site.data.document.embedded.address_title }}</h3>
+<p class="dm-intro">{{ site.data.document.embedded.address_text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{%- capture address_code %}
+```java
+{{ site.data.document.embedded.address_code }}```
+{%- endcapture %}
+{{ address_code | markdownify }}
+<p class="dm-intro">{{ site.data.document.embedded.address_note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
 </div>
 
 ## 1. Introduction to Document NoSQL Databases
