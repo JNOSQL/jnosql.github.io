@@ -24,6 +24,37 @@ nav_icon: vector
 
 {% include model-workloads.liquid content=site.data.vector %}
 {% include model-integrations.liquid content=site.data.vector model="vector" %}
+
+<section class="dm-section" aria-labelledby="model-a-vector-entity">
+<h2 id="model-a-vector-entity">{{ site.data.vector.entity.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.entity.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.entity.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-code.liquid code=site.data.vector.entity.code label="Vector entity example" %}
+<p class="dm-intro">{{ site.data.vector.entity.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="anatomy-of-a-vector-record">
+<h2 id="anatomy-of-a-vector-record">{{ site.data.vector.anatomy.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.anatomy.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.anatomy.text }}</p>
+{% include model-diagram.liquid diagram=site.data.vector.anatomy.diagram %}
+</section>
+
+<section class="dm-section" aria-labelledby="vector-representations">
+<h2 id="vector-representations">{{ site.data.vector.representations.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.representations.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.representations.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-diagram.liquid diagram=site.data.vector.representations.diagram %}
+{% include jakarta-data-steps.liquid items=site.data.vector.representations.steps choice=true label="Vector representation" %}
+</section>
+
+<section class="dm-section" aria-labelledby="fluent-vector-search">
+<h2 id="fluent-vector-search">{{ site.data.vector.search_intro.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.search_intro.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.search_intro.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-code.liquid code=site.data.vector.search_intro.code label="Fluent vector search example" %}
+<p class="dm-intro">{{ site.data.vector.search_intro.note }}</p>
+</section>
 </div>
 
 ## 1. Introduction to Vector NoSQL Databases
