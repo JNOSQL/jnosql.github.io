@@ -367,6 +367,10 @@ function setupSpecSteps() {
         tab.tabIndex = on ? 0 : -1;
         panels[i].hidden = !on;
       });
+      /* visuals tied to a step declare it with data-for="<panel id>" */
+      root.querySelectorAll("[data-for]").forEach((el) => {
+        el.toggleAttribute("hidden", el.dataset.for !== panels[index].id);
+      });
       if (focus) tabs[index].focus();
     };
 
