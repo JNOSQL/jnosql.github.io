@@ -1,0 +1,23 @@
+{%- comment -%} Point-in-time event timeline. Params: timeline (label, caption, delay, events[title, time, text]). Events are evenly spaced; delay labels the span between the first and last event. {%- endcomment -%}
+{%- assign t = include.timeline -%}
+{%- assign n = t.events | size -%}
+{%- assign gaps = n | minus: 1 -%}
+<figure class="dm-chart dm-event-timeline">
+  <figcaption class="sr-only">{{ t.caption }}</figcaption>
+  <p class="dm-docs-label">{% include icon.liquid name="clock" %}<span>{{ t.label }}</span></p>
+  <svg class="dm-chart-svg" viewBox="0 0 640 230" aria-hidden="true" focusable="false">
+    <line class="dm-chart-axis" x1="40" x2="600" y1="110" y2="110"/>
+    {%- for e in t.events %}
+    {%- assign x = 480 | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: 80 | round: 1 %}
+    <line class="dm-chart-grid" x1="{{ x }}" x2="{{ x }}" y1="60" y2="110"/>
+    <circle class="dm-chart-point" cx="{{ x }}" cy="110" r="8"/>
+    <text class="dm-chart-title" x="{{ x }}" y="34" text-anchor="middle">{{ e.title }}</text>
+    <text class="dm-chart-value" x="{{ x }}" y="56" text-anchor="middle">{{ e.time }}</text>
+    <text class="dm-chart-tick" x="{{ x }}" y="138" text-anchor="middle">{{ e.text }}</text>
+    {%- endfor %}
+    {%- if t.delay %}
+    <path class="dm-event-delay" d="M 80 160 L 80 172 L 560 172 L 560 160"/>
+    <text class="dm-chart-legend" x="320" y="206" text-anchor="middle">{{ t.delay }}</text>
+    {%- endif %}
+  </svg>
+</figure>
