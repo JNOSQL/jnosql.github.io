@@ -1,0 +1,11 @@
+{%- comment -%} Equal comparison cards, each with a small graph. Params: compare (cards[title, icon, text, intent_label, intention, graph]). {%- endcomment -%}
+<div class="dm-compare">
+{%- for card in include.compare.cards %}
+  <section class="dm-compare-card" aria-label="{{ card.title }}">
+    <h3 class="dm-compare-title">{% include icon.liquid name=card.icon %}<span>{{ card.title }}</span></h3>
+    <p>{{ card.text }}</p>
+    <p class="dm-compare-intent"><strong>{{ card.intent_label | default: 'Example' }}:</strong> {{ card.intention }}</p>
+    {% include model-graph.liquid graph=card.graph bare=true %}
+  </section>
+{%- endfor %}
+</div>
