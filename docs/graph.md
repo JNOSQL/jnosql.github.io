@@ -52,6 +52,96 @@ nav_icon: graph
 {%- endfor %}
 </ul>
 </section>
+
+<section class="dm-section" aria-labelledby="graph-traversal">
+<h2 id="graph-traversal">{{ site.data.graph.traversal.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.traversal.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.traversal.text }}</p>
+{% include model-graph.liquid graph=site.data.graph.traversal.graph %}
+{% include model-cards.liquid items=site.data.graph.traversal.cards columns=3 %}
+<h3 class="dm-subhead" id="graph-oriented-operations">{{ site.data.graph.traversal.operations_title }}</h3>
+{% include model-table.liquid table=site.data.graph.traversal.table plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="one-graph-api-multiple-integrations">
+<h2 id="one-graph-api-multiple-integrations">{{ site.data.graph.architecture.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.architecture.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.architecture.text }}</p>
+{% include model-stages.liquid diagram=site.data.graph.architecture.diagram %}
+{% include model-cards.liquid items=site.data.graph.architecture.cards columns=3 %}
+<p class="dm-intro">{{ site.data.graph.architecture.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="apache-tinkerpop-ecosystem">
+<h2 id="apache-tinkerpop-ecosystem">{{ site.data.graph.tinkerpop.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.tinkerpop.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.tinkerpop.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-stages.liquid diagram=site.data.graph.tinkerpop.diagram %}
+<p class="dm-intro">{{ site.data.graph.tinkerpop.considerations_title }}:</p>
+<ul class="dm-list">
+{%- for item in site.data.graph.tinkerpop.considerations %}
+  <li>{{ item }}</li>
+{%- endfor %}
+</ul>
+<p class="dm-intro">{{ site.data.graph.tinkerpop.text_after | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+<p class="dm-intro">Official references:
+{%- for link in site.data.graph.tinkerpop.links %}
+<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>{% unless forloop.last %} ·{% endunless %}
+{%- endfor %}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="querying-graph-data">
+<h2 id="querying-graph-data">{{ site.data.graph.queries.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.queries.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.queries.text }}</p>
+{% include model-compare.liquid compare=site.data.graph.queries.compare %}
+<p class="dm-intro">{{ site.data.graph.queries.note }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="interactive-query-examples">
+<h2 id="interactive-query-examples">{{ site.data.graph.query_examples.title }}</h2>
+<p class="dm-intro">{{ site.data.graph.query_examples.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.graph.query_examples.steps choice=true label="Query API" %}
+<p class="dm-intro dm-notice">{{ site.data.graph.query_examples.notice | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-table.liquid table=site.data.graph.query_examples.execution plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="native-relationship-traversal">
+<h2 id="native-relationship-traversal">{{ site.data.graph.native_traversal.title }}</h2>
+<p class="dm-intro">{{ site.data.graph.native_traversal.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.graph.native_traversal.steps choice=true label="Native language" %}
+<ul class="dm-list">
+{%- for item in site.data.graph.native_traversal.points %}
+  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+{%- endfor %}
+</ul>
+<p class="dm-intro">{{ site.data.graph.native_traversal.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="graph-performance-and-indexing">
+<h2 id="graph-performance-and-indexing">{{ site.data.graph.performance.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.performance.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.performance.text }}</p>
+{% include model-compare.liquid compare=site.data.graph.performance.compare %}
+<p class="dm-table-note">{{ site.data.graph.performance.diagram_note }}</p>
+{% include model-cards.liquid items=site.data.graph.performance.cards columns=3 %}
+<p class="dm-intro">{{ site.data.graph.performance.index_text }}</p>
+<ul class="dm-list">
+{%- for item in site.data.graph.performance.index_costs %}
+  <li>{{ item }}</li>
+{%- endfor %}
+</ul>
+<p class="dm-intro">{{ site.data.graph.performance.note }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="query-capabilities-and-limitations">
+<h2 id="query-capabilities-and-limitations">{{ site.data.graph.limitations.title }}</h2>
+<p class="dm-subtitle">{{ site.data.graph.limitations.subtitle }}</p>
+<p class="dm-intro">{{ site.data.graph.limitations.text }}</p>
+{% include model-diagram.liquid diagram=site.data.graph.limitations.diagram %}
+</section>
+
+{% include databases-reference.liquid ref=site.data.graph.limitations.reference id="understand-query-compatibility" cta=false %}
 </div>
 
 ## 1. Introduction to Graph Databases
