@@ -7,6 +7,25 @@ nav_group: models
 nav_icon: vector
 ---
 
+<div class="dm">
+{% include model-hero.liquid content=site.data.vector %}
+
+<section class="dm-section" aria-labelledby="vector-why-title">
+<h2 id="vector-why-title">Why Vector Databases Matter</h2>
+<p class="dm-intro">{{ site.data.vector.hero.why }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="vector-quickstart-title">
+<h2 id="vector-quickstart-title">{{ site.data.vector.quickstart.title }}</h2>
+<p class="dm-intro">{{ site.data.vector.quickstart.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.vector.quickstart.steps %}
+<p class="dm-intro dm-notice">{{ site.data.vector.quickstart.notice | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+{% include model-workloads.liquid content=site.data.vector %}
+{% include model-integrations.liquid content=site.data.vector model="vector" %}
+</div>
+
 ## 1. Introduction to Vector NoSQL Databases
 
 A Vector database stores and searches numerical representations of information. A **vector** is an ordered collection of numerical values that represent features or characteristics of some data. Vectors are frequently produced by machine learning models, but their usefulness is not limited to generative AI.
