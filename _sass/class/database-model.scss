@@ -1054,3 +1054,9 @@ $dm-ok-bg: #effaf1;
     gap: 2px;
   }
 }
+
+.markdown-body .dm-docs-grid--single {
+  @container (min-width: 700px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
