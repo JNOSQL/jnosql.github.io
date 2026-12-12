@@ -1,0 +1,68 @@
+# Model-specific content for docs/graph.md. The model identity, title and
+# icon come from the models list in home.yml (id: graph).
+model: graph
+hero:
+  label: Graph Databases
+  headline: Connected Data. Meaningful Relationships.
+  subtitle: Relationships Are First-Class Citizens.
+  text: Model, navigate and explore connected information through vertices and edges using Eclipse JNoSQL.
+
+concept:
+  title: How Graph Databases Work
+  subtitle: "It's Not Just the Data. It's How It Connects."
+  text: Graph databases represent information through vertices and the relationships between them, which lets an application model connected domains such as a professional network. Labels, identifiers, properties and relationship semantics vary between integrations, and the graph abstractions of Eclipse JNoSQL are independent of any single database or graph framework.
+  graph:
+    label: Professional network
+    caption: "Conceptual property graph. Four vertices: Alice, Bob and Carol are people, and Acme is a company. Directed edges: Alice KNOWS Bob, Alice KNOWS Carol, Bob KNOWS Carol, Bob WORKS_AT Acme, and Acme EMPLOYS Carol. Vertices and edges can have properties; Alice has an age of 30, Bob 32 and Carol 29, Acme has a name, and the KNOWS edge from Alice to Bob has a since property of 2020."
+    width: 760
+    height: 340
+    legend:
+      - kind: vertex
+        label: Vertex with a label and properties
+      - kind: edge
+        label: Directed edge with a label and optional properties
+    nodes:
+      - {id: alice, title: Alice, kind: Person, props: "{ age: 30 }", x: 100, y: 150}
+      - {id: bob, title: Bob, kind: Person, props: "{ age: 32 }", x: 380, y: 150}
+      - {id: carol, title: Carol, kind: Person, props: "{ age: 29 }", x: 660, y: 150}
+      - {id: acme, title: Acme, kind: Company, props: "{ name: Acme }", x: 380, y: 285, tone: secondary}
+    edges:
+      - {from: alice, to: bob, label: KNOWS, prop: "since: 2020", path: "M 154 150 L 326 150", x: 240, y: 150}
+      - {from: bob, to: carol, label: KNOWS, path: "M 434 150 L 606 150", x: 520, y: 150}
+      - {from: alice, to: carol, label: KNOWS, path: "M 125 99 C 220 -10, 540 -10, 635 99", x: 380, y: 28}
+      - {from: bob, to: acme, label: WORKS_AT, path: "M 380 204 L 380 231", x: 460, y: 218}
+      - {from: acme, to: carol, label: EMPLOYS, path: "M 430 267 L 625 192", x: 560, y: 252}
+    note: A conceptual property graph, not a representation of every graph data model. The Eclipse JNoSQL Graph API works with property graphs and does not cover other models such as RDF. Properties and their semantics depend on the integration.
+  cards:
+    - title: Vertices
+      text: Represent entities and concepts.
+      icon: cube
+    - title: Edges
+      text: Represent relationships between vertices.
+      icon: arrows-horizontal
+    - title: Properties
+      text: Describe vertices and relationships.
+      icon: list
+
+workloads:
+  title: Built for These Workloads
+  items:
+    - title: Social & Professional Networks
+      text: Explore connections between people and organizations.
+      icon: users
+    - title: Fraud Detection
+      text: Identify suspicious relationships and connected activities, including identity and access relationships.
+      icon: shield
+    - title: Recommendation Systems
+      text: Discover relevant products, content and connections.
+      icon: cube
+    - title: Knowledge Graphs
+      text: Represent connected concepts, dependencies and network topologies.
+      icon: layers
+
+integrations:
+  title: Supported Integrations
+  text: Choose the graph integration that best fits your application requirements.
+  note: Apache TinkerPop is a graph computing framework and ecosystem, not a standalone database. It is counted as one integration, and the graph providers compatible with it are not counted or verified individually.
+  label: Explore Supported Databases
+  url: /docs/supported_dbs.html
