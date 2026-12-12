@@ -17,7 +17,7 @@ nav_icon: columns
 <h2 id="col-quickstart-title">{{ site.data.wide_column.quickstart.title }}</h2>
 <p class="dm-intro">{{ site.data.wide_column.quickstart.text }}</p>
 {% include jakarta-data-steps.liquid items=site.data.wide_column.quickstart.steps %}
-<p class="dm-intro dm-notice">{{ site.data.wide_column.quickstart.notice }} See <a href="#schema-management">Schema Management</a> and <a href="#mapping-structured-data-with-user-defined-types">Rich Data Types &amp; UDTs</a>.</p>
+<p class="dm-intro dm-notice">{{ site.data.wide_column.quickstart.notice }} See <a href="#schema-management">Schema Management</a> and <a href="#rich-data-types-and-udts">Rich Data Types &amp; UDTs</a>.</p>
 </section>
 
 <section class="dm-section" aria-labelledby="col-capabilities-title">
@@ -37,6 +37,93 @@ nav_icon: columns
 {%- endfor %}
 </ul>
 {{ site.data.wide_column.schema.note | markdownify }}
+</section>
+
+<section class="dm-section" aria-labelledby="data-organization-and-partitioning">
+<h2 id="data-organization-and-partitioning">{{ site.data.wide_column.partitioning.title }}</h2>
+<p class="dm-subtitle">{{ site.data.wide_column.partitioning.subtitle }}</p>
+<p class="dm-intro">{{ site.data.wide_column.partitioning.text }}</p>
+{% include model-diagram.liquid diagram=site.data.wide_column.partitioning.diagram %}
+<h3 class="dm-subhead" id="partitioning-example">{{ site.data.wide_column.partitioning.example_title }}</h3>
+<p class="dm-intro">{{ site.data.wide_column.partitioning.example_text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-nodes.liquid cluster=site.data.wide_column.partitioning.cluster %}
+{%- capture part_cql %}
+```sql
+{{ site.data.wide_column.partitioning.cql }}```
+{%- endcapture %}
+{{ part_cql | markdownify }}
+<p class="dm-intro">{{ site.data.wide_column.partitioning.distinction | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="query-driven-modeling">
+<h2 id="query-driven-modeling">{{ site.data.wide_column.query_modeling.title }}</h2>
+<p class="dm-subtitle">{{ site.data.wide_column.query_modeling.subtitle }}</p>
+<p class="dm-intro">{{ site.data.wide_column.query_modeling.text }}</p>
+{% include model-diagram.liquid diagram=site.data.wide_column.query_modeling.diagram %}
+{% include model-cards.liquid items=site.data.wide_column.query_modeling.considerations columns=4 %}
+<p class="dm-intro">{{ site.data.wide_column.query_modeling.note }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="rich-data-types-and-udts">
+<h2 id="rich-data-types-and-udts">{{ site.data.wide_column.types.title }}</h2>
+<p class="dm-subtitle">{{ site.data.wide_column.types.subtitle }}</p>
+<p class="dm-intro">{{ site.data.wide_column.types.text }}</p>
+{% include model-diagram.liquid diagram=site.data.wide_column.types.diagram %}
+{% include model-table.liquid table=site.data.wide_column.types.table plain=true %}
+<h3 class="dm-subhead" id="cassandra-style-types">{{ site.data.wide_column.types.cassandra_title }}</h3>
+{{ site.data.wide_column.types.cassandra_text | markdownify }}
+{%- capture types_cql %}
+```sql
+{{ site.data.wide_column.types.cql }}```
+{%- endcapture %}
+{{ types_cql | markdownify }}
+<h3 class="dm-subhead" id="native-udt-mapping">{{ site.data.wide_column.types.udt_title }}</h3>
+{{ site.data.wide_column.types.udt_text | markdownify }}
+{%- capture udt_code %}
+```java
+{{ site.data.wide_column.types.udt_entity }}```
+
+```java
+{{ site.data.wide_column.types.udt_address }}```
+{%- endcapture %}
+{{ udt_code | markdownify }}
+{{ site.data.wide_column.types.udt_note | markdownify }}
+</section>
+
+<section class="dm-section" aria-labelledby="query-capabilities-and-limitations">
+<h2 id="query-capabilities-and-limitations">{{ site.data.wide_column.queries.title }}</h2>
+<p class="dm-subtitle">{{ site.data.wide_column.queries.subtitle }}</p>
+<p class="dm-intro">{{ site.data.wide_column.queries.text }}</p>
+<p class="dm-intro">{{ site.data.wide_column.queries.depends_title }}:</p>
+<ul class="dm-list">
+{%- for item in site.data.wide_column.queries.depends %}
+  <li>{{ item }}</li>
+{%- endfor %}
+</ul>
+{% include model-diagram.liquid diagram=site.data.wide_column.queries.diagram %}
+<h3 class="dm-subhead" id="secondary-indexes-and-performance">{{ site.data.wide_column.queries.index_title }}</h3>
+<p class="dm-intro">{{ site.data.wide_column.queries.index_text }}</p>
+<ul class="dm-list">
+{%- for item in site.data.wide_column.queries.index_costs %}
+  <li>{{ item }}</li>
+{%- endfor %}
+</ul>
+<p class="dm-intro">{{ site.data.wide_column.queries.index_note }}</p>
+<h3 class="dm-subhead" id="practical-access-patterns">{{ site.data.wide_column.queries.patterns_title }}</h3>
+{% include model-table.liquid table=site.data.wide_column.queries.patterns plain=true %}
+</section>
+
+{% include databases-reference.liquid ref=site.data.wide_column.queries.reference id="understand-query-compatibility" cta=false %}
+
+<section class="dm-section" aria-labelledby="strengths">
+<h2 id="strengths">{{ site.data.wide_column.strengths.title }}</h2>
+{% include model-cards.liquid items=site.data.wide_column.strengths.items columns=3 %}
+</section>
+
+<section class="dm-section" aria-labelledby="trade-offs-what-to-consider">
+<h2 id="trade-offs-what-to-consider">{{ site.data.wide_column.tradeoffs.title }}</h2>
+{% include model-cards.liquid items=site.data.wide_column.tradeoffs.items columns=4 %}
+<p class="dm-intro">{{ site.data.wide_column.tradeoffs.note }}</p>
 </section>
 </div>
 
