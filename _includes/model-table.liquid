@@ -1,0 +1,18 @@
+{%- comment -%} Scrollable conceptual table. Params: table (caption, columns, rows, note), plain=true for a regular first column. {%- endcomment -%}
+{%- assign table = include.table -%}
+<figure class="dm-table-figure">
+  <figcaption class="sr-only">{{ table.caption }}</figcaption>
+  <div class="dm-table-scroll" role="region" aria-label="{{ table.caption }}" tabindex="0">
+    <table class="dm-table{% if include.plain %} dm-table--plain{% endif %}">
+      <thead><tr>{% for col in table.columns %}<th scope="col"{% if forloop.first %} class="dm-table-id"{% endif %}>{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {%- for row in table.rows %}
+        <tr>{% for cell in row %}{% if forloop.first %}<th scope="row" class="dm-table-id">{{ cell | escape_once }}</th>{% else %}<td>{{ cell | escape_once }}</td>{% endif %}{% endfor %}</tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- if table.note %}
+  <p class="dm-table-note">{{ table.note }}</p>
+  {%- endif %}
+</figure>
