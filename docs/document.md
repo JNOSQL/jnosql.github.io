@@ -7,6 +7,13 @@ nav_group: models
 nav_icon: file
 ---
 
+<div class="dm">
+{% include model-hero.liquid content=site.data.document %}
+{% include model-concept.liquid content=site.data.document %}
+{% include model-workloads.liquid content=site.data.document %}
+{% include model-integrations.liquid content=site.data.document model="document" %}
+</div>
+
 ## 1. Introduction to Document NoSQL Databases
 
 A Document database organizes information into documents. Each document contains fields and values, including nested objects, arrays, and other structures supported by the provider. Documents are frequently represented with JSON-like structures, but the physical representation depends on the database.
