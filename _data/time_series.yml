@@ -1,0 +1,67 @@
+# Model-specific content for docs/time-series.md. The model identity, title and
+# icon come from the models list in home.yml (id: time-series).
+model: time-series
+hero:
+  label: Time Series Databases
+  headline: Capture the Moment. Understand the Change.
+  subtitle: Time Is Part of Your Data.
+  text: Store and query temporal information for monitoring, telemetry and time-oriented applications using Eclipse JNoSQL.
+
+concept:
+  title: How Time Series Databases Work
+  subtitle: Every Observation Has a Moment.
+  text: Time Series databases organize timestamped observations, which lets an application understand how measured values evolve over time. The example below follows temperature measurements from one sensor. Timestamp precision, series identity, physical storage organization and terminology depend on the database implementation, and not every Time Series database uses the same measurement, tag or field concepts.
+  chart:
+    id: dm-time-chart
+    label: Sensor temperature
+    series: sensor-101 temperature
+    sensor: sensor-101
+    caption: "Conceptual line chart of temperature observations from sensor-101, in degrees Celsius, between 10:00 and 10:50. The values are 23 at 10:00, 25 at 10:10, 24 at 10:20, 27 at 10:30, 29 at 10:40 and 26 at 10:50. The same values appear in the observation table below."
+    x_title: Time
+    y_title: Temperature (°C)
+    y_min: 22
+    y_max: 30
+    y_step: 2
+    unit: "°C"
+    table_caption: "Observation table for sensor-101: each row is one timestamped temperature observation, with the same values as the chart above."
+    columns: [Timestamp, Sensor, Temperature]
+    note: An educational illustration with illustrative values, not live monitoring data or a performance benchmark.
+    points:
+      - {time: "10:00", value: 23}
+      - {time: "10:10", value: 25}
+      - {time: "10:20", value: 24}
+      - {time: "10:30", value: 27}
+      - {time: "10:40", value: 29}
+      - {time: "10:50", value: 26}
+  cards:
+    - title: Timestamp
+      text: Identify when an observation occurred.
+      icon: clock
+    - title: Measurements
+      text: Represent observed values.
+      icon: activity
+    - title: Context
+      text: Identify the source or associated dimensions.
+      icon: server
+
+workloads:
+  title: Built for These Workloads
+  items:
+    - title: Application Observability
+      text: Monitor application metrics, latency and system health.
+      icon: activity
+    - title: IoT & Telemetry
+      text: Collect measurements from connected devices and sensors.
+      icon: chart
+    - title: Financial Data
+      text: Track prices, market observations and historical trends.
+      icon: database
+    - title: Industrial Monitoring
+      text: Observe equipment behavior, operational metrics and environmental changes.
+      icon: gear
+
+integrations:
+  title: Supported Integrations
+  text: Choose the Time Series database that best fits your application requirements.
+  label: Explore Supported Databases
+  url: /docs/supported_dbs.html
