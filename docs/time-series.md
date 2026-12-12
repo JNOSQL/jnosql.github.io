@@ -47,6 +47,94 @@ nav_icon: chart
 {% include model-table.liquid table=site.data.time_series.semantics.types.table plain=true %}
 <p class="dm-intro">{{ site.data.time_series.semantics.types.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
+
+<section class="dm-section" aria-labelledby="temporal-fluent-api">
+<h2 id="temporal-fluent-api">{{ site.data.time_series.temporal.title }}</h2>
+<p class="dm-subtitle">{{ site.data.time_series.temporal.subtitle }}</p>
+<p class="dm-intro">{{ site.data.time_series.temporal.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+<p class="dm-badges">{% for badge in site.data.time_series.temporal.badges %}<span class="jd-badge">{{ badge }}</span> {% endfor %}</p>
+<p class="dm-intro dm-notice">{{ site.data.time_series.temporal.notice | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+
+<h3 class="dm-subhead" id="interactive-temporal-visualization">{{ site.data.time_series.temporal.visual.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.temporal.visual.text }}</p>
+{% capture ts_chart %}{% include model-temporal-chart.liquid chart=site.data.time_series.temporal.visual.chart %}{% endcapture %}
+{% include jakarta-data-steps.liquid items=site.data.time_series.temporal.visual.steps choice=true label="Temporal operation" between=ts_chart %}
+
+<h3 class="dm-subhead" id="intermediate-versus-terminal-operations">{{ site.data.time_series.temporal.kinds.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.temporal.kinds.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-table.liquid table=site.data.time_series.temporal.kinds.table plain=true %}
+<ul class="dm-list">
+{%- for item in site.data.time_series.temporal.kinds.points %}
+  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+{%- endfor %}
+</ul>
+</section>
+
+<section class="dm-section" aria-labelledby="combine-time-and-business-conditions">
+<h2 id="combine-time-and-business-conditions">{{ site.data.time_series.combine.title }}</h2>
+<p class="dm-intro">{{ site.data.time_series.combine.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-stages.liquid diagram=site.data.time_series.combine.diagram %}
+{% include model-code.liquid code=site.data.time_series.combine.code label="Combined temporal and attribute query" %}
+<p class="dm-intro">{{ site.data.time_series.combine.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="series-modeling">
+<h2 id="series-modeling">{{ site.data.time_series.modeling.title }}</h2>
+<p class="dm-subtitle">{{ site.data.time_series.modeling.subtitle }}</p>
+<p class="dm-intro">{{ site.data.time_series.modeling.text }}</p>
+{% include model-stages.liquid diagram=site.data.time_series.modeling.diagram %}
+<p class="dm-intro">{{ site.data.time_series.modeling.note }}</p>
+
+<h3 class="dm-subhead" id="understand-cardinality">{{ site.data.time_series.modeling.cardinality.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.modeling.cardinality.text }}</p>
+{% include model-cardinality.liquid compare=site.data.time_series.modeling.cardinality %}
+<p class="dm-intro">{{ site.data.time_series.modeling.cardinality.impacts_text }}</p>
+{% include model-cards.liquid items=site.data.time_series.modeling.cardinality.impacts columns=3 %}
+<p class="dm-intro">{{ site.data.time_series.modeling.cardinality.note }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="aggregation-downsampling">
+<h2 id="aggregation-downsampling">{{ site.data.time_series.downsampling.title }}</h2>
+<p class="dm-subtitle">{{ site.data.time_series.downsampling.subtitle }}</p>
+<p class="dm-intro">{{ site.data.time_series.downsampling.text }}</p>
+{% include model-downsample.liquid ds=site.data.time_series.downsampling.ds %}
+{% include model-cards.liquid items=site.data.time_series.downsampling.benefits columns=3 %}
+<p class="dm-intro dm-notice">{{ site.data.time_series.downsampling.lossy }}</p>
+<h3 class="dm-subhead" id="aggregation-is-provider-specific">{{ site.data.time_series.downsampling.kinds.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.downsampling.kinds.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-table.liquid table=site.data.time_series.downsampling.kinds.table plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="retention-data-lifecycle">
+<h2 id="retention-data-lifecycle">{{ site.data.time_series.lifecycle.title }}</h2>
+<p class="dm-subtitle">{{ site.data.time_series.lifecycle.subtitle }}</p>
+<p class="dm-intro">{{ site.data.time_series.lifecycle.text }}</p>
+{% include model-lifecycle.liquid lifecycle=site.data.time_series.lifecycle.timeline %}
+{% include model-cards.liquid items=site.data.time_series.lifecycle.cards columns=3 %}
+<p class="dm-intro">{{ site.data.time_series.lifecycle.ttl | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+<h3 class="dm-subhead" id="separation-of-responsibilities">{{ site.data.time_series.lifecycle.responsibilities.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.lifecycle.responsibilities.text }}</p>
+{% include model-table.liquid table=site.data.time_series.lifecycle.responsibilities.table plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="append-oriented-persistence">
+<h2 id="append-oriented-persistence">{{ site.data.time_series.append.title }}</h2>
+<p class="dm-subtitle">{{ site.data.time_series.append.subtitle }}</p>
+<p class="dm-intro">{{ site.data.time_series.append.text }}</p>
+{% include model-event-timeline.liquid timeline=site.data.time_series.append.timeline %}
+{% include model-cards.liquid items=site.data.time_series.append.cards columns=3 %}
+<p class="dm-intro">{{ site.data.time_series.append.contract | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-table.liquid table=site.data.time_series.append.table plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="query-capabilities-and-limitations">
+<h2 id="query-capabilities-and-limitations">{{ site.data.time_series.limitations.title }}</h2>
+<p class="dm-subtitle">{{ site.data.time_series.limitations.subtitle }}</p>
+<p class="dm-intro">{{ site.data.time_series.limitations.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-diagram.liquid diagram=site.data.time_series.limitations.diagram %}
+</section>
+
+{% include databases-reference.liquid ref=site.data.time_series.limitations.reference id="understand-query-compatibility" cta=false %}
 </div>
 
 ## 1. Introduction to Time Series NoSQL Databases
