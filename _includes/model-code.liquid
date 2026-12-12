@@ -1,0 +1,12 @@
+{%- comment -%} Standalone full-width code panel using the quickstart panel styling. Params: code (the example, required), lang (default java), label (accessible name). {%- endcomment -%}
+<section class="home-tab-panel jd-step-panel dm-code" aria-label="{{ include.label | default: 'Code example' }}">
+  <div class="home-tab-layout home-tab-layout--single">
+    <div class="home-tab-code">
+      {%- capture fenced %}
+```{{ include.lang | default: 'java' }}
+{{ include.code }}```
+      {%- endcapture %}
+      {{ fenced | markdownify }}
+    </div>
+  </div>
+</section>
