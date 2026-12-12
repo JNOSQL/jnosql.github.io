@@ -12,6 +12,41 @@ nav_icon: chart
 {% include model-concept.liquid content=site.data.time_series %}
 {% include model-workloads.liquid content=site.data.time_series %}
 {% include model-integrations.liquid content=site.data.time_series model="time-series" %}
+
+<section class="dm-section" aria-labelledby="ts-quickstart-title">
+<h2 id="ts-quickstart-title">{{ site.data.time_series.quickstart.title }}</h2>
+<p class="dm-intro">{{ site.data.time_series.quickstart.text }}</p>
+{% include jakarta-data-steps.liquid items=site.data.time_series.quickstart.steps %}
+<p class="dm-intro dm-notice">{{ site.data.time_series.quickstart.notice | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="ts-capabilities-title">
+<h2 id="ts-capabilities-title">{{ site.data.time_series.capabilities.title }}</h2>
+{% include jakarta-data-features.liquid items=site.data.time_series.capabilities.items grouped=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="timestamp-semantics">
+<h2 id="timestamp-semantics">{{ site.data.time_series.semantics.title }}</h2>
+<p class="dm-subtitle">{{ site.data.time_series.semantics.subtitle }}</p>
+<p class="dm-intro">{{ site.data.time_series.semantics.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-diagram.liquid diagram=site.data.time_series.semantics.diagram %}
+
+<h3 class="dm-subhead" id="event-time-versus-ingestion-time">{{ site.data.time_series.semantics.time.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.semantics.time.text }}</p>
+{% include model-event-timeline.liquid timeline=site.data.time_series.semantics.time.timeline %}
+{% include model-cards.liquid items=site.data.time_series.semantics.time.cards columns=3 %}
+<p class="dm-intro">{{ site.data.time_series.semantics.time.note }}</p>
+
+<h3 class="dm-subhead" id="timestamp-identity-and-collisions">{{ site.data.time_series.semantics.collisions.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.semantics.collisions.text }}</p>
+{% include model-table.liquid table=site.data.time_series.semantics.collisions.table plain=true %}
+<p class="dm-intro">{{ site.data.time_series.semantics.collisions.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+
+<h3 class="dm-subhead" id="java-temporal-types">{{ site.data.time_series.semantics.types.title }}</h3>
+<p class="dm-intro">{{ site.data.time_series.semantics.types.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-table.liquid table=site.data.time_series.semantics.types.table plain=true %}
+<p class="dm-intro">{{ site.data.time_series.semantics.types.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
 </div>
 
 ## 1. Introduction to Time Series NoSQL Databases
@@ -404,7 +439,7 @@ This separates persistence contexts, such as metrics and audit data. Application
 
 Different Time Series databases may provide retention policies, compression, downsampling, continuous queries, aggregations, tag-based filtering, timestamp precision settings, specialized indexing, and ingestion optimizations. These are database-specific; `TimeSeriesTemplate` does not standardize them.
 
-### Timestamp Semantics
+### Timestamp Semantics in Practice {#provider-timestamp-semantics}
 
 Consider event time versus ingestion time, timestamp precision, duplicate timestamps, timezones, and out-of-order events. These are modeling concerns, not framework guarantees.
 
