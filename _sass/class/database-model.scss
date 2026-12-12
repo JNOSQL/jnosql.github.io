@@ -1060,3 +1060,124 @@ $dm-ok-bg: #effaf1;
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// conceptual property graph
+.markdown-body .dm-graph {
+  display: grid;
+  gap: 12px;
+  padding: 18px 16px;
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-graph-svg {
+  display: none;
+  width: 100%;
+  height: auto;
+
+  @container (min-width: 640px) {
+    display: block;
+  }
+}
+
+.markdown-body .dm-graph-list {
+  display: grid;
+  gap: 8px;
+
+  @container (min-width: 640px) {
+    display: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    align-items: center;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: $radius-md;
+  }
+
+  code {
+    color: $brand-blue;
+    font-weight: 700;
+  }
+}
+
+.markdown-body .dm-graph-edge {
+  fill: none;
+  stroke: $brand-blue;
+  stroke-width: 2.2;
+}
+
+.markdown-body .dm-graph-arrowhead {
+  fill: $brand-blue;
+}
+
+.markdown-body .dm-graph-label rect {
+  fill: #fff;
+  stroke: $brand-blue;
+  stroke-width: 1.2;
+}
+
+.markdown-body .dm-graph-label-text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: $brand-blue;
+  letter-spacing: 0.03em;
+}
+
+.markdown-body .dm-graph-label-prop {
+  font-size: 11px;
+  fill: $text-secondary;
+}
+
+.markdown-body .dm-graph-node circle {
+  fill: #fff;
+  stroke: $brand-navy;
+  stroke-width: 2.4;
+}
+
+.markdown-body .dm-graph-node--secondary circle {
+  fill: $note-bg;
+  stroke: $brand-blue;
+}
+
+.markdown-body .dm-graph-node-title {
+  font-size: 17px;
+  font-weight: 800;
+  fill: $brand-navy;
+}
+
+.markdown-body .dm-graph-node-kind {
+  font-size: 12px;
+  fill: $text-secondary;
+}
+
+.markdown-body .dm-graph-node-props {
+  font-family: monospace;
+  font-size: 11px;
+  fill: $brand-navy;
+}
+
+.markdown-body .dm-legend-mark--graph-vertex {
+  border-radius: 50%;
+  border-color: $brand-navy;
+  border-left-width: 1px;
+}
+
+.markdown-body .dm-legend-mark--graph-edge {
+  height: 0;
+  border-color: $brand-blue;
+  border-width: 0 0 2px;
+  border-radius: 0;
+}
+
+.markdown-body .dm-integration small {
+  font-size: 0.78em;
+  font-weight: 500;
+  color: $text-secondary;
+}
