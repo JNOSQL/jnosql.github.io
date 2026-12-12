@@ -220,6 +220,11 @@ search_intro:
             .vector(queryVector)
             .limit(Limit.of(10))
             .result();
+  points:
+    - "`search(Article.class)` selects the mapped entity."
+    - "`vector(queryVector)` passes the query vector, which your embedding model produces."
+    - "`limit(Limit.of(10))` restricts the number of results and is required before `result()`."
+    - "`result()` executes the query and returns mapped `Article` entities."
   note: "The query vector must be compatible with the stored vectors, for example in the number of dimensions. The API does not define the distance calculation or whether the search is exact; that depends on the provider and its configuration. Metadata conditions and thresholds are covered later."
 
 similarity:
@@ -329,4 +334,104 @@ hybrid:
             .where("year").gte(2024)
             .limit(Limit.of(10))
             .result();
+  matters:
+    title: Business Filters Still Matter
+    text: Similarity finds related content, and business rules decide what is allowed to be returned. The same fluent API expresses both, using mapped attribute names.
+    table:
+      caption: "Business conditions and their Java expressions in a vector search: category equals, year at least, alternative category, and category excluded."
+      markdown: true
+      columns: [Business rule, Fluent API]
+      rows:
+        - [Only one category, '`.where("category").eq("performance")`']
+        - [Published since a year, '`.and("year").gte(2024)`']
+        - [Either of two categories, '`.where("category").eq("java").or("category").eq("jakarta")`']
+        - [Exclude a category, '`.and("category").ne("draft")`']
+      note: "Conditions are `eq`, `ne`, `gt`, `gte`, `lt` and `lte`, joined with `and` or `or`. They must come after `vector(...)` and before `limit(...)`."
   note: Actual filtering support depends on the provider, and filtering is not necessarily applied in the vector index or in the same order everywhere.
+
+metadata:
+  title: Metadata Filtering
+  subtitle: Similar in Meaning. Valid for the Business.
+  text: "Vector search is often combined with metadata filters, so that the results are similar and also satisfy business conditions. The payload attributes of the entity are the metadata available to the conditions."
+  cards:
+    - title: Category
+      text: Search within one area, such as a product line.
+      icon: folder
+    - title: Language
+      text: Return content written in the user's language.
+      icon: globe
+    - title: Tenant
+      text: Keep each customer's data separate.
+      icon: users
+    - title: Tags
+      text: Narrow results with labels, where the model supports them.
+      icon: list-filter
+    - title: Published Status
+      text: Return only content that is ready to be shown.
+      icon: check
+    - title: Year or Date
+      text: Prefer recent or time-bounded content.
+      icon: calendar
+  code: |
+    List<Article> articles = template.search(Article.class)
+            .vector(queryVector)
+            .where("category").eq("performance")
+            .and("year").gte(2024)
+            .limit(Limit.of(10))
+            .result();
+  note: "`category` and `year` are attributes of the `Article` entity shown earlier. Fields such as language, tenant or published status work the same way when you map them. A condition needs a persisted attribute, and whether a provider evaluates it inside the vector index or after retrieval is provider-specific. Do not rely on filters as the only guard for tenant isolation without checking your provider's behavior."
+
+configuration:
+  title: Indexing & Configuration
+  subtitle: The Database Searches. Your Application Persists.
+  text: Similarity search needs a vector-capable database that is prepared for it. Eclipse JNoSQL focuses on the Java side, which is the persistence and query integration.
+  diagram:
+    label: "Four responsibilities of a vector application. Vector indexes are required at the database or provider level, embedding generation is external to the persistence layer, configuration depends on the provider, and Eclipse JNoSQL provides the Java persistence and query integration."
+    columns: 2
+    outputs:
+      - title: Vector Indexes
+        text: Required at the database or provider level for similarity search.
+        icon: database-bolt
+      - title: Embedding Generation
+        text: Usually external to the persistence layer.
+        icon: ai
+      - title: Provider Configuration
+        text: Collection, dimensions and metric depend on the provider.
+        icon: sliders
+      - title: Eclipse JNoSQL
+        text: Maps entities and integrates persistence and search in Java.
+        icon: java-app
+  code_label: Example provider settings (Qdrant)
+  code: |
+    jnosql.vector.database=library
+    jnosql.vector.provider=org.eclipse.jnosql.databases.qdrant.communication.QdrantConfiguration
+    jnosql.qdrant.host=localhost
+    jnosql.qdrant.port=6334
+    jnosql.qdrant.collection.distance=COSINE
+    jnosql.qdrant.collection.vector.size=3
+  note: "Settings are read through MicroProfile Config. In this Qdrant driver, the distance metric and vector size belong to the collection configuration and are not chosen per query. Other providers define their own properties, so consult the documentation of the selected integration."
+
+architecture:
+  title: Where Eclipse JNoSQL Fits in AI Applications
+  subtitle: Bring Semantic Retrieval to Your Java Stack.
+  text: In semantic search and RAG applications, another component creates the embeddings. Eclipse JNoSQL lets the Java application read, write and search the vectors and metadata that live in the vector database.
+  diagram:
+    label: "AI application flow. An embedding model generates embeddings, the Java application uses Eclipse JNoSQL to persist and search vectors and metadata, and the vector database stores them."
+    note: Eclipse JNoSQL is not responsible for model inference or embedding generation. The model that embeds stored data and queries must be the same or a compatible one.
+    stages:
+      - label: Generate
+        items:
+          - title: Embedding Model
+            text: Creates vectors from documents and queries.
+            icon: ai
+      - label: Persist and search
+        items:
+          - title: Eclipse JNoSQL
+            text: Reads, writes and searches entities with VectorTemplate.
+            icon: jnosql-extensions
+            accent: true
+      - label: Store
+        items:
+          - title: Vector Database
+            text: Stores vectors and metadata.
+            icon: vector
