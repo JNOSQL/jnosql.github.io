@@ -1,0 +1,16 @@
+{%- comment -%} Data lifecycle by age. Params: lifecycle (label, axis, stages[title, range, text, icon, tone, weight]). Stage widths follow weight on wide containers; durations are illustrative. {%- endcomment -%}
+{%- assign l = include.lifecycle -%}
+<figure class="dm-lifecycle" role="group" aria-label="{{ l.label }}">
+  <p class="dm-docs-label">{% include icon.liquid name="clock" %}<span>{{ l.axis }}</span></p>
+  <ol class="dm-lifecycle-track">
+  {%- for s in l.stages %}
+    <li class="dm-lifecycle-stage dm-lifecycle-stage--{{ s.tone }}" style="--dm-weight: {{ s.weight }}">
+      <span class="dm-lifecycle-range">{{ s.range }}</span>
+      <span class="dm-lifecycle-body">{% include icon.liquid name=s.icon %}<span><strong>{{ s.title }}</strong><span>{{ s.text }}</span></span></span>
+    </li>
+  {%- endfor %}
+  </ol>
+  {%- if l.note %}
+  <figcaption class="dm-note">{{ l.note }}</figcaption>
+  {%- endif %}
+</figure>
