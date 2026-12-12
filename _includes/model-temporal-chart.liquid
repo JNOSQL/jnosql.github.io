@@ -1,0 +1,81 @@
+{%- comment -%} Temporal line chart whose highlighted observations follow the selected step of a jakarta-data-steps selector (visuals tagged data-for="<step anchor>"). Params: chart (label, legend_selected, legend_other, caption, x_title, y_title, y_min, y_max, y_step, unit, points[time, value], ops[anchor, selected (result order), from, to, markers[time, label], ranked, summary]). The first op is shown without JavaScript. {%- endcomment -%}
+{%- assign c = include.chart -%}
+{%- assign w = 640 -%}{%- assign h = 380 -%}
+{%- assign left = 74 -%}{%- assign right = 28 -%}{%- assign top = 58 -%}{%- assign bottom = 70 -%}
+{%- assign plot_w = w | minus: left | minus: right -%}
+{%- assign plot_h = h | minus: top | minus: bottom -%}
+{%- assign n = c.points | size -%}
+{%- assign gaps = n | minus: 1 -%}
+{%- assign span = c.y_max | minus: c.y_min -%}
+{%- assign ticks = span | divided_by: c.y_step -%}
+{%- assign axis_y = h | minus: bottom -%}
+{%- assign right_x = w | minus: right -%}
+{%- capture line %}{% for p in c.points %}{% assign x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}{% assign y = c.y_max | minus: p.value | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}{% if forloop.first %}M{% else %}L{% endif %} {{ x }} {{ y }} {% endfor %}{% endcapture -%}
+<figure class="dm-chart dm-temporal-chart">
+  <figcaption class="sr-only">{{ c.caption }}</figcaption>
+  <p class="dm-docs-label">{% include icon.liquid name="clock" %}<span>{{ c.label }}</span></p>
+  <svg class="dm-chart-svg" viewBox="0 0 {{ w }} {{ h }}" aria-hidden="true" focusable="false">
+    {%- for i in (0..ticks) %}
+    {%- assign tv = i | times: c.y_step | plus: c.y_min %}
+    {%- assign ty = c.y_max | minus: tv | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}
+    <line class="dm-chart-grid" x1="{{ left }}" x2="{{ right_x }}" y1="{{ ty }}" y2="{{ ty }}"/>
+    <text class="dm-chart-tick" x="{{ left | minus: 10 }}" y="{{ ty }}" text-anchor="end" dominant-baseline="central">{{ tv }}{{ c.unit }}</text>
+    {%- endfor %}
+    <line class="dm-chart-axis" x1="{{ left }}" x2="{{ left }}" y1="{{ top }}" y2="{{ axis_y }}"/>
+    <line class="dm-chart-axis" x1="{{ left }}" x2="{{ right_x }}" y1="{{ axis_y }}" y2="{{ axis_y }}"/>
+    {%- for op in c.ops %}
+    {%- assign from_x = left -%}{%- assign to_x = right_x -%}
+    <g data-for="{{ op.anchor }}"{% unless forloop.first %} hidden{% endunless %}>
+      {%- if op.from or op.to %}
+      {%- for p in c.points %}
+        {%- if p.time == op.from %}{% assign from_x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}{% endif -%}
+        {%- if p.time == op.to %}{% assign to_x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}{% endif -%}
+      {%- endfor %}
+      <rect class="dm-temporal-window" x="{{ from_x }}" y="{{ top }}" width="{{ to_x | minus: from_x }}" height="{{ plot_h }}"/>
+      {%- endif %}
+      {%- for m in op.markers %}
+      {%- for p in c.points %}{% if p.time == m.time %}{% assign mx = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}{% endif %}{% endfor %}
+      {%- assign anchor = "middle" -%}
+      {%- if mx > 520 %}{% assign anchor = "end" %}{% elsif mx < 150 %}{% assign anchor = "start" %}{% endif %}
+      <line class="dm-temporal-boundary" x1="{{ mx }}" x2="{{ mx }}" y1="{{ top | minus: 12 }}" y2="{{ axis_y }}"/>
+      <text class="dm-chart-legend dm-temporal-marker" x="{{ mx }}" y="{{ top | minus: 18 }}" text-anchor="{{ anchor }}">{{ m.label }}</text>
+      {%- endfor %}
+    </g>
+    {%- endfor %}
+    <path class="dm-chart-line dm-temporal-line" d="{{ line | strip }}"/>
+    {%- for p in c.points %}
+    {%- assign x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}
+    {%- assign y = c.y_max | minus: p.value | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}
+    <circle class="dm-chart-point dm-temporal-point" cx="{{ x }}" cy="{{ y }}" r="6"/>
+    <text class="dm-chart-tick" x="{{ x }}" y="{{ axis_y | plus: 22 }}" text-anchor="middle">{{ p.time }}</text>
+    {%- endfor %}
+    {%- for op in c.ops %}
+    <g data-for="{{ op.anchor }}"{% unless forloop.first %} hidden{% endunless %}>
+      {%- for p in c.points %}
+      {%- if op.selected contains p.time %}
+      {%- assign x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}
+      {%- assign y = c.y_max | minus: p.value | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}
+      <circle class="dm-chart-point dm-temporal-selected" cx="{{ x }}" cy="{{ y }}" r="9"/>
+      <text class="dm-chart-value dm-temporal-value" x="{{ x }}" y="{{ y | minus: 18 }}" text-anchor="middle">{{ p.value }}{{ c.unit }}</text>
+      {%- if op.ranked %}
+      {%- for s in op.selected %}{% if s == p.time %}{% assign rank = forloop.index %}{% endif %}{% endfor %}
+      <text class="dm-chart-legend dm-temporal-rank" x="{{ x }}" y="{{ y | plus: 34 }}" text-anchor="middle">#{{ rank }}</text>
+      {%- endif %}
+      {%- endif %}
+      {%- endfor %}
+    </g>
+    {%- endfor %}
+    <text class="dm-chart-title" x="{{ left | plus: plot_w | divided_by: 2 }}" y="{{ h | minus: 14 }}" text-anchor="middle">{{ c.x_title }}</text>
+    <text class="dm-chart-title" transform="translate(18 {{ top | plus: plot_h | divided_by: 2 }}) rotate(-90)" text-anchor="middle">{{ c.y_title }}</text>
+    <circle class="dm-chart-point dm-temporal-selected" cx="{{ left }}" cy="14" r="6"/>
+    <text class="dm-chart-legend" x="{{ left | plus: 14 }}" y="14" dominant-baseline="central">{{ c.legend_selected }}</text>
+    <circle class="dm-chart-point dm-temporal-point" cx="{{ left | plus: 290 }}" cy="14" r="6"/>
+    <text class="dm-chart-legend" x="{{ left | plus: 304 }}" y="14" dominant-baseline="central">{{ c.legend_other }}</text>
+  </svg>
+  <div class="dm-temporal-desc" aria-live="polite">
+  {%- for op in c.ops %}
+    <p data-for="{{ op.anchor }}"{% unless forloop.first %} hidden{% endunless %}>{{ op.summary }}</p>
+  {%- endfor %}
+  </div>
+  <p class="dm-table-note">{{ c.note }}</p>
+</figure>
