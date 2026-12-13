@@ -54,7 +54,7 @@ The annotations cover:
 * Attribute conversion.
 * Query projections.
 
-Not every annotation you will meet belongs to Jakarta NoSQL. CDI qualifiers, Jakarta Data repository annotations, and Eclipse JNoSQL extensions serve different purposes and are defined by different APIs (see [Annotation Ownership and Portability](#9-annotation-ownership-and-portability)).
+Not every annotation you will meet belongs to Jakarta NoSQL. CDI qualifiers, Jakarta Data repository annotations, and Eclipse JNoSQL Specializations serve different purposes and are defined by different APIs (see [Annotation Ownership](#annotation-ownership) and [Mapping Portability & Limitations](#mapping-portability-limitations)).
 
 This page is a quick reference. The individual guides explain persistence operations for each model: [Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html) and [Vector](/docs/vector.html).
 
@@ -336,22 +336,55 @@ Four things are easy to confuse:
 
 Jakarta Data defines `@Repository` and `BasicRepository` in `jakarta.data.repository`. They are part of Jakarta Data, not Jakarta NoSQL object mapping. The `Product` entity is still mapped with the Jakarta NoSQL annotations above, and a Jakarta Data implementation such as Eclipse JNoSQL can provide the repository for it. For repository examples and the complete repository reference, see [Jakarta Data](/docs/jakarta-data.html) and the model guides.
 
-## 9. Annotation Ownership and Portability
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="annotation-ownership">
+{% include mapping-heading.liquid id="annotation-ownership" title=map.ownership.title headline=map.ownership.headline text=map.ownership.text %}
+{% include model-cards.liquid items=map.ownership.cards columns=3 %}
+{% include model-table.liquid table=map.ownership.table plain=true %}
+<p class="dm-intro">{{ map.ownership.note | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
+</section>
 
-| Category | Examples | Defined by |
-|---|---|---|
-| Jakarta NoSQL mapping | `@Entity`, `@Id`, `@Column`, `@MappedSuperclass`, `@Embeddable`, `@Inheritance`, `@DiscriminatorColumn`, `@DiscriminatorValue`, `@Convert`, `@Converter`, `@Projection` | [Jakarta NoSQL](https://github.com/jakartaee/nosql) |
-| Repository | `@Repository`, and Jakarta Data query and lifecycle annotations | [Jakarta Data](https://github.com/jakartaee/data) |
-| CDI qualifier | `@Database`, `DatabaseType` | Eclipse JNoSQL (`org.eclipse.jnosql.mapping`) |
-| JNoSQL-specific extensions | Graph (`GraphTemplate`, `Edge`), Time Series and Vector APIs, provider-specific templates | [Eclipse JNoSQL](https://github.com/eclipse-jnosql/jnosql) and [database integrations](https://github.com/eclipse-jnosql/jnosql-databases) |
+<section class="dm-section" aria-labelledby="mapping-across-database-models">
+{% include mapping-heading.liquid id="mapping-across-database-models" title=map.across.title headline=map.across.headline text=map.across.text %}
+{% include mapping-models.liquid content=map.across %}
+</section>
 
-Standardized annotations give a consistent programming model, but the persistence behavior depends on the database model and provider. The same annotation does not have identical semantics across all six models, and some features, such as `GROUPING` embeddables, inheritance and `typedQuery`, are available only where a provider supports them.
+<section class="dm-section" aria-labelledby="mapping-portability-limitations">
+{% include mapping-heading.liquid id="mapping-portability-limitations" title=map.portability.title headline=map.portability.headline text=map.portability.text %}
+{% include model-diagram.liquid diagram=map.portability.diagram %}
+{% include model-table.liquid table=map.portability.table plain=true %}
+<h3 class="dm-subhead" id="architectural-distinctions">Important Architectural Distinctions</h3>
+<ul class="dm-list dm-list--columns">
+  <li>Jakarta NoSQL annotations do not imply Jakarta Persistence semantics.</li>
+  <li>Entity mapping does not universally create a database schema.</li>
+  <li>Object mapping does not guarantee identical query capabilities.</li>
+  <li>Embedded mapping does not automatically create native UDTs.</li>
+  <li>Provider-specific capabilities may require explicit configuration.</li>
+  <li>Unsupported operations are not automatically emulated, and a provider may throw <code>UnsupportedOperationException</code>.</li>
+</ul>
+<p class="dm-intro">Standardized annotations give a consistent programming model, but the persistence behavior depends on the database model and provider. The same annotation does not have identical semantics across all six models, and some features, such as <code>GROUPING</code> embeddables, inheritance and <code>typedQuery</code>, are available only where a provider supports them. Specializations such as the Graph <code>GraphTemplate</code> and <code>Edge</code>, the Time Series and Vector APIs and provider templates are Eclipse JNoSQL APIs, not Jakarta mapping annotations.</p>
+</section>
 
-## 10. Further Reading
+{% include databases-reference.liquid ref=map.portability.reference id="mapping-compatibility" cta=false %}
 
-* [Jakarta NoSQL specification and Javadoc](https://github.com/jakartaee/nosql)
-* [Jakarta Data specification](https://github.com/jakartaee/data)
-* [Eclipse JNoSQL source repository](https://github.com/eclipse-jnosql/jnosql)
-* Model guides: [Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html), [Vector](/docs/vector.html)
+<section class="dm-section" aria-labelledby="mapping-best-practices">
+{% include mapping-heading.liquid id="mapping-best-practices" title=map.practices.title subtitle=map.practices.subtitle text=map.practices.text %}
+{% include model-cards.liquid items=map.practices.cards columns=3 %}
+</section>
 
-This page is a mapping reference; the guides explain the persistence operations for each database model.
+<section class="dm-section" aria-labelledby="references">
+{% include mapping-heading.liquid id="references" title=map.references.title text=map.references.text %}
+<ul class="dm-cards dm-cards--3">
+{%- for group in map.references.groups %}
+  <li class="dm-card">{% include icon.liquid name=group.icon %}<span><strong>{{ group.title }}</strong><span>{{ group.text }}</span>
+    <ul class="dm-list">
+    {%- for link in group.links %}
+      <li>{{ link | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
+    {%- endfor %}
+    </ul></span></li>
+{%- endfor %}
+</ul>
+</section>
+
+{% include mr-cta.liquid cta=map.cta id="mapping-cta-title" %}
+</div>
