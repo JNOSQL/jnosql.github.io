@@ -158,7 +158,7 @@ capabilities:
   title: Explore Key Capabilities
   items:
     - {title: Object Mapping, text: "Entities, vectors and metadata", icon: at-sign, anchor: model-a-vector-entity, row: 1}
-    - {title: VectorTemplate, text: Specialized persistence, icon: vector, anchor: 9-vectortemplate-and-the-jakarta-nosql-template-api, row: 1}
+    - {title: VectorTemplate, text: Specialized persistence, icon: vector, anchor: vectortemplate-and-the-jakarta-nosql-template-api, row: 1}
     - {title: Vector Representations, text: "Dense, sparse and multi-vector", icon: layers, anchor: vector-representations, row: 1}
     - {title: Similarity & Distance, text: Understand similarity metrics, icon: calculator, anchor: similarity-and-distance, row: 2}
     - {title: Semantic Search, text: Go beyond keyword matching, icon: search, anchor: lexical-versus-semantic-search, row: 2}
@@ -168,7 +168,7 @@ capabilities:
     - {title: Indexing & Performance, text: Balance recall and latency, icon: activity, anchor: vector-indexing-and-performance, row: 3}
     - {title: Database Configuration, text: "Dimensions, metrics and indexes", icon: sliders, anchor: prepare-your-vector-database, row: 4}
     - {title: AI Integration, text: Embeddings and RAG, icon: ai, anchor: ai-and-rag-architecture, row: 4}
-    - {title: Portability & Limitations, text: Database-specific capabilities, icon: globe, anchor: trade-offs-what-to-consider, row: 4}
+    - {title: Portability & Limitations, text: Database-specific capabilities, icon: globe, anchor: query-capabilities-and-limitations, row: 4}
 
 entity:
   title: Model a Vector Entity
@@ -848,89 +848,427 @@ configuration:
         - [jnosql.qdrant.collection.vector.size, "Vector dimension used when a collection is created."]
     note: "In this Qdrant driver, the distance metric and vector size belong to the collection and are not chosen per query. When a collection does not exist, the driver creates it on the first persisted vector using these settings, and it fails if the distance is not configured. Do not assume that other providers create or configure collections the same way."
 
-architecture:
-  title: Where Eclipse JNoSQL Fits in AI Applications
-  subtitle: Bring Semantic Retrieval to Your Java Stack.
-  text: In semantic search and RAG applications, another component creates the embeddings. Eclipse JNoSQL lets the Java application read, write and search the vectors and metadata that live in the vector database.
+embeddings:
+  title: From Information to Embeddings
+  subtitle: Separate AI Processing from Persistence.
+  text: Another component turns text, images, audio or other features into numerical representations. Eclipse JNoSQL maps, persists and retrieves those vectors, and the database executes the supported similarity retrieval. AI inference remains a separate application concern, and Eclipse JNoSQL is not an embedding-generation framework or a language-model inference engine.
   diagram:
-    label: "AI application flow. An embedding model generates embeddings, the Java application uses Eclipse JNoSQL to persist and search vectors and metadata, and the vector database stores them."
-    note: Eclipse JNoSQL is not responsible for model inference or embedding generation. The model that embeds stored data and queries must be the same or a compatible one.
+    label: "Embedding flow. Text, images or audio go to an external embedding model that produces a numerical representation. Eclipse JNoSQL maps and persists it in the vector database."
+    note: The embedding model is external to Eclipse JNoSQL. The application obtains the vector and hands it to the persistence layer; no specific AI framework is required.
     stages:
-      - label: Generate
+      - label: Source information
+        items:
+          - title: Text
+            text: Documents and passages
+            icon: file
+          - title: Images
+            text: Pictures and visual features
+            icon: grid
+          - title: Audio
+            text: Recordings and signals
+            icon: activity
+      - label: Generate (external)
         items:
           - title: Embedding Model
-            text: Creates vectors from documents and queries.
+            text: External AI or feature-generation component
             icon: ai
-      - label: Persist and search
+      - items:
+          - title: Numerical Representation
+            code: "[0.12, 0.45, 0.78, ...]"
+            text: The vector the application persists and queries with
+            icon: function
+      - label: Map and persist
         items:
           - title: Eclipse JNoSQL
-            text: Reads, writes and searches entities with VectorTemplate.
+            text: Vector Mapping & Persistence
             icon: jnosql-extensions
             accent: true
       - label: Store
         items:
           - title: Vector Database
-            text: Stores vectors and metadata.
+            text: Stores and searches vectors
             icon: vector
+  responsibilities:
+    title: Separation of Responsibilities
+    items:
+      - "Applications or external components generate numerical representations."
+      - "Eclipse JNoSQL maps, persists and retrieves vector representations."
+      - "The database executes the supported similarity retrieval."
+      - "AI inference remains a separate application concern."
+  compatibility:
+    title: Embedding Compatibility
+    items:
+      - title: Model Compatibility
+        text: Stored and query embeddings must use compatible numerical representations.
+        icon: arrows-horizontal
+      - title: Dimensions
+        text: Vectors must satisfy the configured dimensionality and representation requirements.
+        icon: grid
+      - title: Model Evolution
+        text: Changing embedding models may require re-embedding, migration or reindexing.
+        icon: refresh
+    note: Matching dimensions alone does not guarantee compatible embedding spaces. Different embedding models can produce incompatible representations even when their dimensions are identical. Eclipse JNoSQL does not detect semantic incompatibility and does not migrate embeddings.
+
+dependencies:
+  title: Requirements & Dependencies
+  text: "Vector mapping uses the common platform requirements described in [Minimum Requirements](/docs/minimum.html). Database integrations can add runtime dependencies, vector-type restrictions and configuration requirements. Add the vector mapping module:"
+  mapping: |
+    <dependency>
+        <groupId>org.eclipse.jnosql.mapping</groupId>
+        <artifactId>jnosql-mapping-vector</artifactId>
+        <version>${jnosql.version}</version>
+    </dependency>
+  provider_text: "Set `jnosql.version` in your build to a release that contains the Vector Mapping module. A database integration is a separate dependency. For example, for Qdrant:"
+  provider: |
+    <dependency>
+        <groupId>org.eclipse.jnosql.databases</groupId>
+        <artifactId>jnosql-qdrant</artifactId>
+        <version>@VERSION@</version>
+    </dependency>
+  note: "The site's current databases version is `@VERSION@`. The Vector module and the fluent search API are only available in builds that include them, which may be a milestone or development build rather than a final release, so confirm the artifact you depend on."
+  choosing:
+    title: Choosing a Vector Database
+    text: "Eclipse JNoSQL connects to vector databases through provider integrations. When choosing one, consider:"
+    items:
+      - Supported vector types and maximum dimensions.
+      - Similarity metrics.
+      - Exact versus approximate search and index configuration.
+      - Filtering capabilities.
+      - Data consistency and update semantics.
+      - Availability, scalability and operational costs.
+      - Authentication and deployment options.
+    note: "The [jnosql-databases](https://github.com/eclipse-jnosql/jnosql-databases) repository is the primary reference. At the time of writing it contains vector drivers for **Qdrant** (`jnosql-qdrant`), **Milvus** (`jnosql-milvus`) and **Weaviate** (`jnosql-weaviate`). API-level support is not provider-level support, so check the driver documentation."
+
+rag:
+  title: Vector Persistence in RAG
+  subtitle: Retrieve Relevant Knowledge. Generate Informed Answers.
+  text: Retrieval-Augmented Generation (RAG) supplies a language model with relevant knowledge. In this flow the application sends the query vector through Eclipse JNoSQL to the vector database and receives retrieved candidates. Embedding generation, context construction and language-model inference stay separate application components.
+  diagram:
+    label: "RAG flow. A user question is embedded by an external model. Eclipse JNoSQL sends the query vector to the vector database, which returns retrieved context. The application assembles the original question and the retrieved context for a language model, which produces the response."
+    note: The original user question also reaches Context Assembly, so the language model receives the question together with the retrieved context, not the retrieved documents alone.
+    stages:
+      - label: Application
+        items:
+          - title: User Question
+            text: Kept by the application for context assembly
+            icon: users
+      - label: Embed (external)
+        items:
+          - title: Embedding Model
+            text: Creates the query vector
+            icon: ai
+      - label: Search and retrieve
+        items:
+          - title: Eclipse JNoSQL Vector Search
+            text: VectorTemplate sends the query vector and maps the results
+            icon: jnosql-extensions
+            accent: true
+      - items:
+          - title: Vector Database
+            text: Returns similar candidates
+            icon: vector
+      - label: Application
+        items:
+          - title: Retrieved Context
+            text: Candidates returned to the application
+            icon: pages
+      - items:
+          - title: Context Assembly
+            text: Combines the original user question with the retrieved context
+            icon: blocks
+      - label: Generate (external)
+        items:
+          - title: Language Model
+            text: Produces an answer from the question and the context
+            icon: cpu
+      - label: Application
+        items:
+          - title: Application Response
+            text: Returned to the user
+            icon: check
+  note: The database retrieves relevant candidates. It does not guarantee that the generated answer is factually correct.
+
+polyglot:
+  title: Polyglot Persistence & Two-Stage Retrieval
+  subtitle: Retrieve by Similarity. Validate with Business Data.
+  text: Numerical similarity and authoritative business information solve different problems. This architecture is particularly useful when the vector database holds searchable representations while another database maintains the authoritative domain records. Not every RAG system requires two stages, and the application, not Eclipse JNoSQL, coordinates them. It is not an automatic distributed query or cross-database join.
+  diagram:
+    label: "Two-stage retrieval. Stage 1 retrieves similar candidates from the vector database with VectorTemplate. The application extracts candidate identifiers such as article-101, article-205 and article-308. Stage 2 retrieves current domain information from an authoritative persistence model and applies business validation. The result is validated context."
+    note: Similarity is not the same as business validity.
+    stages:
+      - label: Stage 1 — Vector Database
+        items:
+          - title: Similar Candidates
+            text: Retrieve similar candidates using Eclipse JNoSQL VectorTemplate.
+            icon: vector
+            accent: true
+      - label: Candidate Identifiers
+        items:
+          - title: Illustrative reference
+            code: article-101
+            text: Application-level reference
+            icon: key
+          - title: Illustrative reference
+            code: article-205
+            text: Application-level reference
+            icon: key
+          - title: Illustrative reference
+            code: article-308
+            text: Application-level reference
+            icon: key
+      - label: Stage 2 — Authoritative Persistence
+        items:
+          - title: Document
+            text: Document persistence
+            icon: file
+          - title: Key-Value
+            text: Key-Value persistence
+            icon: key
+          - title: Relational
+            text: Through a suitable Jakarta Data or Jakarta Persistence provider
+            icon: database
+      - label: Business validation
+        items:
+          - title: Apply Business Rules
+            text: Publication status · Information validity · Access authorization · Tenant ownership · Applicable business rules
+            icon: shield-check
+      - items:
+          - title: Validated Context
+            text: Relevant information that also satisfies business requirements.
+            icon: check
+  identifiers:
+    text: The identifiers are application-level candidate references. The API does not necessarily return only identifiers. The application can extract them from the retrieved entities or use another verified projection mechanism where available.
+  principle: This reinforces the polyglot persistence philosophy, which is to use each database model for the problem it solves best, with the application coordinating them.
+
+models:
+  title: Two Complementary Programming Models
+  subtitle: Declarative Persistence. Specialized Similarity Retrieval.
+  text: Common Jakarta Data repository operations and specialized Eclipse JNoSQL vector search can complement one another. Repository abstractions do not automatically expose every vector-specific capability.
+  cards:
+    - title: Jakarta Data
+      text: "Declarative Persistence. Repository-based entity persistence, identifier-based retrieval, supported repository operations and a familiar standard programming model."
+      icon: jakarta-data
+    - title: VectorTemplate
+      text: "Specialized Similarity Retrieval. Vector search, supported metadata conditions, metric-dependent thresholds, result limiting and specialized search composition."
+      icon: vector
+  template:
+    title: VectorTemplate and the Jakarta NoSQL Template API
+    text: "`VectorTemplate` (`org.eclipse.jnosql.mapping.vector.VectorTemplate`) builds on the Jakarta NoSQL `Template` model, so the regular mapping and persistence operations still apply. It adds `search(Class)` for vector search."
+    code: |
+      import jakarta.inject.Inject;
+      import org.eclipse.jnosql.mapping.vector.VectorTemplate;
+
+      @Inject
+      VectorTemplate template;
+
+      // article is a previously constructed Article
+      // with a compatible vector in its embedding attribute.
+      template.insert(article);
+
+      Optional<Article> result =
+              template.find(Article.class, "article-123");
+    note: "`insert` persists the entity, mapping the `Vector` attribute and the payload attributes, and `find` retrieves it by identifier. Ordinary persistence operations stay in the common model; `search(...)` is the specialized vector operation, described in [Fluent Vector Search](#fluent-vector-search). Jakarta NoSQL does not standardize these vector operations: `VectorTemplate`, `Vector` and the search API are Eclipse JNoSQL extensions."
+  multiple:
+    title: Multiple Vector Providers
+    text: "The `@Database` qualifier with `DatabaseType.VECTOR` selects the Vector persistence context. When several providers are installed, add the `provider` attribute to select one by name; unqualified injection is not guaranteed to be unambiguous."
+    code: |
+      import org.eclipse.jnosql.mapping.Database;
+      import org.eclipse.jnosql.mapping.DatabaseType;
+
+      @Inject
+      @Database(DatabaseType.VECTOR)
+      VectorTemplate defaultTemplate;
+
+      @Inject
+      @Database(value = DatabaseType.VECTOR, provider = "named")
+      VectorTemplate namedTemplate;
+    note: "`provider` is a string that selects one of several databases of the same type, and the empty default selects the default provider. The Eclipse JNoSQL tests exercise this qualifier with a producer named `named`; the provider names you can use depend on how your integration registers its configuration, so check its documentation."
+  repository:
+    title: Jakarta Data Repository
+    text: The Vector mapping module supports Jakarta Data repositories; its tests use a `BasicRepository` for the `Article` entity. Use the repository for the common operations, and `VectorTemplate` when you need vector search.
+    code: |
+      import jakarta.data.repository.BasicRepository;
+      import jakarta.data.repository.Repository;
+
+      @Repository
+      public interface ArticleRepository
+              extends BasicRepository<Article, String> {
+      }
+    inject: |
+      @Inject
+      @Database(DatabaseType.VECTOR)
+      ArticleRepository repository;
+
+      repository.save(article);
+      Optional<Article> found = repository.findById("article-123");
+      repository.deleteById("article-123");
+    inject_text: "The `@Database(DatabaseType.VECTOR)` qualifier selects the Vector persistence context. `save`, `findById` and `deleteById` are `BasicRepository` operations; which of them a provider supports depends on the integration."
+    note: "Repository method-name derivation does not express similarity queries. There is no `findSimilarByEmbedding` or `findNearestNeighbors` method, so use `VectorTemplate.search(...)` for similarity search."
+  links:
+    - "[Jakarta Data](/docs/jakarta-data.html)"
+    - "[Jakarta NoSQL](/docs/jakarta-nosql.html)"
+
+limitations:
+  title: Query Capabilities & Limitations
+  subtitle: Common Java APIs. Specialized Search Engines.
+  text: A search that can be written is not necessarily a search the selected integration can execute. Eclipse JNoSQL provides common Java APIs, while the database provides the search engine.
+  diagram:
+    label: "Query flow. An application query reaches Eclipse JNoSQL, then the database integration and its search capabilities. Three conceptual outcomes are possible: supported, requires configuration or specialization, or unsupported."
+    columns: 3
+    nodes:
+      - title: Application Query
+        text: VectorTemplate · Jakarta Data · Common Persistence Queries
+        icon: search
+      - title: Eclipse JNoSQL
+        text: Mapping and persistence abstractions
+        icon: gear
+        accent: true
+      - title: Database Integration & Search Capabilities
+        text: Vector representations · Metrics · Indexes · Metadata filtering
+        icon: database
+    outputs:
+      - title: Supported
+        text: Available through the selected API and integration.
+        icon: check
+        tone: ok
+      - title: Requires Configuration or Specialization
+        text: May require specific database configuration, indexes, metrics or native capabilities.
+        icon: warning
+        tone: warn
+      - title: Unsupported
+        text: Not available through the selected integration.
+        icon: x-circle
+        tone: stop
+    note: The three outcomes are conceptual explanations, not an automatic capability analysis, query conversion or configuration recommendation mechanism.
+  differences:
+    title: Where Integrations Differ
+    items:
+      - Dense vector support.
+      - Sparse vector support.
+      - Multi-vector support.
+      - Similarity metrics.
+      - Threshold interpretation.
+      - Vector dimensionality requirements.
+      - Metadata filtering.
+      - Index configuration.
+      - Update and deletion support.
+      - Native search capabilities.
+      - Transaction behavior.
+    note: "The [query capabilities reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc) covers the supported query operations; this page does not reproduce its matrix. Complement it with the documentation of the individual driver for the vector-specific capabilities it does not cover. Choose a provider in the [Supported Databases](/docs/supported_dbs.html) catalog."
+  reference:
+    title: Understand Query Compatibility
+    text: Query capabilities vary across database integrations. Compatibility depends on the selected integration and on the capabilities of the persistence model.
+    label: Explore Query Compatibility
+    url: https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc
+  portability: "Switching providers can require changes to dependencies, configuration, index definitions, vector dimensions and formats, similarity metrics, serialization, data migration and query behavior. Eclipse JNoSQL reduces coupling at the Java API level but does not remove database differences. Transparent provider replacement is not promised."
 
 strengths:
-  title: "Strengths: Why Use the Vector Model"
+  title: "Strengths: When to Use the Vector Model"
   items:
-    - title: Semantic Search
-      text: Retrieve content by meaning rather than exact words.
-      icon: search
-    - title: Similarity Search
-      text: Find the nearest items to a query vector.
+    - title: Similarity-Based Retrieval
+      text: Discover related information beyond exact matches.
       icon: vector
-    - title: AI & RAG Use Cases
-      text: Supply relevant context to AI-powered applications.
+    - title: Semantic Search
+      text: Retrieve information using meaningful numerical representations.
+      icon: search
+    - title: Rich Vector Representations
+      text: Use dense, sparse and multi-vector representations where supported.
+      icon: layers
+    - title: Multimodal Applications
+      text: Represent text, images, audio and numerical features.
+      icon: grid
+    - title: Context-Aware Retrieval
+      text: Combine similarity with business metadata.
+      icon: filter
+    - title: AI Integration
+      text: Support recommendation systems, semantic search and RAG.
       icon: ai
-    - title: Java Integration
-      text: Use mapped entities, CDI and a fluent API.
-      icon: java-app
-    - title: Metadata-Aware Persistence
-      text: Store vectors with the attributes that describe them.
+    - title: Complementary Retrieval
+      text: Combine lexical and semantic approaches where supported by the selected architecture.
+      icon: blocks
+    - title: Polyglot Persistence
+      text: Complement other database models with similarity-based retrieval.
       icon: database
-    - title: Provider Portability
-      text: Keep the Java model while choosing the provider that fits.
-      icon: arrows-horizontal
 
 tradeoffs:
   title: "Trade-offs: What to Consider"
   items:
-    - title: External Embeddings
-      text: Embeddings are usually generated outside the persistence layer.
+    - title: Embedding Quality
+      text: Retrieval quality depends on the numerical representation.
       icon: ai
-    - title: Provider Capabilities Vary
-      text: Metrics, filtering and sparse or multi-vector support differ by provider.
+    - title: Storage & Memory
+      text: High-dimensional vectors and indexes may require significant resources.
       icon: server
-    - title: Provider-Specific Indexing
-      text: Vector indexes are created and tuned at the database level.
-      icon: database-bolt
-    - title: Approximate or Exact
-      text: Search may be approximate or exact, depending on the database.
+    - title: Recall versus Latency
+      text: Approximate retrieval may miss true nearest neighbors.
+      icon: activity
+    - title: Metric Selection
+      text: Different metrics can produce different rankings.
       icon: calculator
-    - title: Embedding Model Quality
-      text: Semantic quality depends on the embedding model you choose.
-      icon: info
-    - title: Filters Still Matter
-      text: Vector search complements business filtering and does not replace it.
+    - title: Index Management
+      text: Indexes may require configuration, tuning and maintenance.
+      icon: database-bolt
+    - title: Model Compatibility
+      text: Stored and query embeddings must use compatible representations.
+      icon: arrows-horizontal
+    - title: Model Evolution
+      text: Changing embedding models may require re-embedding and migration.
+      icon: refresh
+    - title: Filtering Performance
+      text: Metadata conditions can affect efficiency and retrieval recall.
       icon: filter
+    - title: Provider Differences
+      text: Vector types, dimensions, metrics and operations vary by integration.
+      icon: globe
+    - title: Business Relevance
+      text: Mathematical similarity does not guarantee factual correctness or business suitability.
+      icon: shield-check
+    - title: Embedding Costs
+      text: Generating and regenerating vectors consumes computational resources.
+      icon: cpu
+    - title: Exact Matching
+      text: Structured or lexical retrieval may be more appropriate for precise queries.
+      icon: list-filter
   note: "Eclipse JNoSQL provides the Java-side mapping and query integration. Always check the documentation of the selected provider before relying on a specific capability."
+  other:
+    title: When to consider another model
+    text: "Vector may not be the most appropriate primary model when the workload is dominated by:"
+    items:
+      - title: Identifier-Based Access
+        text: Direct lookup by key or identifier.
+        icon: key
+      - title: Deterministic Business Rules
+        text: Exact, rule-driven decisions.
+        icon: shield
+      - title: Complex Transactions
+        text: Complex transactional operations.
+        icon: lock-open
+      - title: Relationship Traversal
+        text: Navigating connected data.
+        icon: git-branch
+      - title: Ordinary Structured Filtering
+        text: Filtering on well-known fields.
+        icon: filter
+      - title: Exact Terminology
+        text: Keyword-oriented retrieval.
+        icon: search
+    note: This describes architectural fit, not the full capabilities of individual vector database products, many of which can support some of these workloads.
 
 references:
-  title: Developer References
+  title: References
   text: Continue with the specifications and the integration sources.
   links:
-    - "[Eclipse JNoSQL documentation](/docs/introduction.html)"
-    - "[Jakarta NoSQL](/docs/jakarta-nosql.html) and [Jakarta Data](/docs/jakarta-data.html)"
+    - "[Eclipse JNoSQL documentation](/docs/introduction.html) and [Minimum Requirements](/docs/minimum.html)"
+    - "[Jakarta NoSQL](/docs/jakarta-nosql.html), [Jakarta Data](/docs/jakarta-data.html) and [Jakarta Query](/docs/jakarta-query.html)"
     - "[Supported Databases](/docs/supported_dbs.html)"
-    - "[Provider integrations (jnosql-databases)](https://github.com/eclipse-jnosql/jnosql-databases)"
+    - "[Provider integrations (jnosql-databases)](https://github.com/eclipse-jnosql/jnosql-databases) and [Eclipse JNoSQL](https://github.com/eclipse-jnosql/jnosql)"
+    - "[Query capabilities reference](https://github.com/eclipse-jnosql/jnosql-databases/blob/main/docs/query-capabilities.adoc)"
     - "[Example applications: demos-se](https://github.com/JNOSQL/demos-se) and [demos-ee](https://github.com/JNOSQL/demos-ee)"
+  note: "Jakarta NoSQL defines the mapping annotations and the `Template` model, Jakarta Data the repositories, and [Jakarta Query](/docs/jakarta-query.html) a common query language, all implemented by Eclipse JNoSQL. `VectorTemplate`, `Vector` and the vector search API are Eclipse JNoSQL-specific extensions that these specifications do not define. See the [Introduction](/docs/introduction.html) for the overall architecture."
 
 cta:
-  title: Ready to Build with Vector?
-  text: Choose your database and start building semantic search with Eclipse JNoSQL.
+  title: Ready to Build with Vectors?
+  text: Discover similarity. Build intelligent retrieval experiences.
   links:
     - label: Supported Databases
       icon: database
