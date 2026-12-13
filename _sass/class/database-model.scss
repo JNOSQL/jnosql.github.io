@@ -2406,3 +2406,87 @@ $chart-cyan: #00b8d9;
   font-size: 14px;
   fill: $text-heading;
 }
+
+// mapping annotations
+.markdown-body .map-layer {
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+
+  &--head::after {
+    display: none;
+  }
+
+  img {
+    width: 96px;
+    height: auto;
+  }
+}
+
+.markdown-body .map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+
+  code {
+    padding: 2px 8px;
+    font-size: $fs-small;
+  }
+}
+
+.markdown-body .map-models {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @container (min-width: 480px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 760px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .map-model {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  font-weight: 600;
+  color: $text-heading;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  svg.icon {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    color: $brand-blue;
+  }
+
+  &:hover {
+    border-color: $brand-blue;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+}
+
+.markdown-body .map-detail {
+  font-size: $fs-small;
+  color: $text-secondary;
+}
+
+.markdown-body .map-row[hidden],
+.markdown-body .map-empty[hidden] {
+  display: none;
+}
