@@ -146,13 +146,13 @@ annotations:
     purpose: Select an attribute converter
     target: Field, constructor parameter
     details: Applies an `AttributeConverter` to an attribute.
-    anchor: 5-attribute-conversion
+    anchor: mapping-the-attribute
   - name: "@Converter"
     category: attribute-conversion
     purpose: Declare an attribute converter
     target: Class
     details: Optional `autoApply` (default `false`).
-    anchor: 5-attribute-conversion
+    anchor: attribute-converter
   - name: "@Projection"
     category: query-projections
     purpose: Map selected query results
@@ -638,3 +638,241 @@ inheritance:
       - [Discriminator requirement, Not used., "`@DiscriminatorColumn` names the attribute and `@DiscriminatorValue` identifies each concrete type."]
       - [Polymorphic retrieval, "Not provided. `Product` and `Service` are queried as separate entities.", "Depends on the provider. Do not assume polymorphic queries without checking it."]
       - [Provider restrictions, Applied by the provider in the context of each entity., Inheritance support and hierarchy storage differ between databases.]
+
+conversion:
+  title: Attribute Conversion
+  headline: Keep Your Domain Expressive.
+  subtitle: Convert Values, Not Your Domain.
+  text: A domain-specific Java type may need a representation that the selected database integration supports. An attribute converter converts one attribute value in each direction. It does not serialize or transform the entity, which the mapping still handles attribute by attribute.
+  diagram:
+    label: "Bidirectional conversion: the Money value with currency EUR and amount 149.90 is converted by MoneyConverter, an AttributeConverter of Money and String, to the database representation EUR 149.90 stored as a String, and back."
+    bidirectional: true
+    stages:
+      - label: Java domain value
+        items:
+          - title: Money
+            icon: code
+            text: "Currency: EUR · Amount: 149.90"
+      - label: Attribute converter
+        items:
+          - title: MoneyConverter
+            icon: arrows-horizontal
+            accent: true
+            code: "AttributeConverter<Money, String>"
+            text: One attribute value in each direction
+      - label: Database representation
+        items:
+          - title: "\"EUR 149.90\""
+            icon: database
+            text: String
+    note: The converter handles a single attribute value. It is not an entity serializer, and the entity is still mapped attribute by attribute.
+  value_object:
+    title: Domain Value Object
+    text: A `Money` type states what the value means. Passing a currency code and an amount as unrelated `String` and `BigDecimal` values through the application loses that meaning, and the persistence-specific representation leaks into domain code. The converter keeps that representation at the mapping boundary.
+    code: |
+      public record Money(
+              Currency currency,
+              BigDecimal amount
+      ) {
+      }
+  converter:
+    title: Attribute Converter
+    text: A converter implements `jakarta.nosql.AttributeConverter<X, Y>`, where `X` is the type of the entity attribute and `Y` is a type the database integration can persist, and it is declared with `@Converter`. The methods are `convertToDatabaseColumn` and `convertToEntityAttribute`.
+    code: |
+      import jakarta.nosql.AttributeConverter;
+      import jakarta.nosql.Converter;
+
+      @Converter
+      public class MoneyConverter
+              implements AttributeConverter<Money, String> {
+
+          @Override
+          public String convertToDatabaseColumn(Money value) {
+              if (value == null) {
+                  return null;
+              }
+
+              return value.currency().getCurrencyCode()
+                      + " " + value.amount().toPlainString();
+          }
+
+          @Override
+          public Money convertToEntityAttribute(String value) {
+              if (value == null) {
+                  return null;
+              }
+
+              String[] parts = value.split(" ", 2);
+
+              return new Money(
+                      Currency.getInstance(parts[0]),
+                      new BigDecimal(parts[1])
+              );
+          }
+      }
+  mapping:
+    title: Mapping the Attribute
+    text: "`@Convert` applies a converter to a mapped attribute. This `Product` is a variation of the earlier model in which `price` is a `Money` value instead of a `BigDecimal`. The other examples keep the `BigDecimal` version."
+    code: |
+      @Entity
+      public class Product {
+
+          @Id
+          private String id;
+
+          @Column
+          @Convert(MoneyConverter.class)
+          private Money price;
+      }
+  modes:
+    title: Explicit vs. Automatic Conversion
+    headline: Choose Where Conversion Applies.
+    text: A converter can be selected for one attribute or applied by type.
+    cards:
+      - title: Explicit Conversion
+        icon: sliders
+        text: Apply a converter to a selected mapped attribute.
+        code: "@Convert(MoneyConverter.class)"
+      - title: Automatic Conversion
+        icon: function
+        text: Apply a converter to every mapped attribute of the converted type.
+        code: "@Converter(autoApply = true)"
+    table:
+      caption: Explicit and automatic conversion compared
+      markdown: true
+      columns: [Aspect, Explicit conversion, Automatic conversion]
+      rows:
+        - [Application scope, "The attribute that declares `@Convert`.", "Every mapped attribute whose type is the converter's attribute type."]
+        - [Configuration, "`@Convert(MoneyConverter.class)` on a field or constructor parameter.", "`@Converter(autoApply = true)` on the converter class."]
+        - [Default behavior, "Nothing is converted unless `@Convert` is present.", "`autoApply` is `false` by default, so a converter applies only where `@Convert` selects it."]
+        - [Explicit selection, "Chooses the converter for that attribute.", "An explicit `@Convert` overrides automatic conversion."]
+        - [Automatic selection, "Not applicable.", "The converter is found from the first type argument of `AttributeConverter`, which must be a plain class."]
+        - [Converter precedence, "Wins over an automatic converter, as Eclipse JNoSQL checks `@Convert` first.", "Used when the attribute has no `@Convert`."]
+        - [Conflicting converters, "Not applicable.", "The specification does not define two automatic converters for the same type, so keep one per type."]
+        - [Supported types, "Any type the converter declares, producing a type the database supports.", "The same, matched by the declared attribute type."]
+        - [Provider limitations, "The converted type must be supported by the provider.", "Automatic conversion is available since Jakarta NoSQL 1.1, and the provider must support it."]
+    note: Automatic conversion applies your own converters. It does not add conversion for common Java types, which the integration handles itself.
+
+projection:
+  title: Query Projections
+  headline: Retrieve Only What You Need.
+  text: A projection represents the selected attributes of a query result, not a complete persistent entity. It is a read-only mapping that does not affect inserts or updates.
+  diagram:
+    label: "Projection flow: the Product entity with the attributes id, name, price and tags, where name and price are highlighted, is read by a typed query that selects result attributes into ProductSummary with name and price."
+    stages:
+      - label: Source entity
+        items:
+          - title: Product Entity
+            icon: database
+            attrs:
+              - {name: id, selected: false}
+              - {name: name, selected: true}
+              - {name: price, selected: true}
+              - {name: tags, selected: false}
+      - label: Query
+        items:
+          - title: Typed Query
+            icon: search
+            text: Selected result attributes
+      - label: Projection
+        items:
+          - title: ProductSummary
+            icon: list-filter
+            accent: true
+            code: "@Projection"
+            attrs:
+              - {name: name, selected: true}
+              - {name: price, selected: true}
+    note: "ProductSummary is not a persistent entity. It only receives query results."
+  projection_code: |
+    import jakarta.nosql.Projection;
+
+    @Projection(from = Product.class)
+    public record ProductSummary(
+            String name,
+            BigDecimal price
+    ) {
+    }
+  query_code: |
+    List<ProductSummary> summaries = template
+            .typedQuery(
+                    "WHERE price < :max",
+                    ProductSummary.class
+            )
+            .bind("max", new BigDecimal("100"))
+            .result();
+
+providers:
+  title: Selecting Database Providers
+  headline: One Application. Multiple Persistence Contexts.
+  text: "`@Database` is a JNoSQL Specialization and a CDI qualifier. It is not a standard Jakarta NoSQL mapping annotation. An application does not need several databases, and a single database model needs no qualifier."
+  diagram:
+    label: "Provider selection: a Java application uses CDI provider selection with Inject and Database, which resolves three illustrative persistence contexts: Cache, a Key-Value context, Catalog, a Document context, and Search, a Vector context."
+    stages:
+      - items:
+          - title: Java Application
+            icon: java-app
+            text: Injects templates and managers
+      - items:
+          - title: CDI Provider Selection
+            icon: plug
+            accent: true
+            code: "@Inject + @Database"
+            text: CDI resolves the qualifier to a bean
+      - label: Illustrative persistence contexts
+        items:
+          - title: Cache
+            icon: key
+            text: Key-Value
+          - title: Catalog
+            icon: file
+            text: Document
+          - title: Search
+            icon: vector
+            text: Vector
+    note: Three contexts illustrate the idea. A real application may use one, or several.
+  model_code: |
+    import org.eclipse.jnosql.mapping.Database;
+    import org.eclipse.jnosql.mapping.DatabaseType;
+
+    @Inject
+    @Database(DatabaseType.DOCUMENT)
+    DocumentTemplate catalog;
+  provider_code: |
+    @Inject
+    @Database(
+            value = DatabaseType.DOCUMENT,
+            provider = "reporting"
+    )
+    DocumentTemplate reporting;
+
+integration:
+  title: Jakarta Data Integration
+  headline: Map Your Entities. Define Your Repositories.
+  text: Jakarta NoSQL provides the object mapping annotations, and Jakarta Data provides repository abstractions. Eclipse JNoSQL is the implementation that connects both to the databases.
+  diagram:
+    label: "Integration: Jakarta NoSQL provides entity mapping and Jakarta Data provides repository abstraction. Both are implemented by Eclipse JNoSQL, which provides implementation and database integration."
+    stages:
+      - items:
+          - title: Jakarta NoSQL
+            icon: jakarta-nosql
+            text: Entity Mapping
+          - title: Jakarta Data
+            icon: jakarta-data
+            text: Repository Abstraction
+      - items:
+          - title: Eclipse JNoSQL
+            image: /assets/images/jnosql-logo.png
+            image_width: 2172
+            image_height: 724
+            accent: true
+            text: Implementation and Database Integration
+    note: The Jakarta icons shown are documentation icons, not official Jakarta logos.
+  code: |
+    import jakarta.data.repository.BasicRepository;
+    import jakarta.data.repository.Repository;
+
+    @Repository
+    public interface ProductRepository
+            extends BasicRepository<Product, String> {
+    }
