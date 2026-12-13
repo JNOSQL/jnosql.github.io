@@ -2643,9 +2643,10 @@ $chart-cyan: #00b8d9;
 
 .markdown-body .sp-avatar {
   flex: none;
-  width: 56px;
-  height: 56px;
+  width: 80px;
+  height: 80px;
   object-fit: cover;
+  object-position: center;
   border-radius: 50%;
 
   &.sp-avatar--icon {
@@ -2656,8 +2657,8 @@ $chart-cyan: #00b8d9;
     background: $bg-active;
 
     svg.icon {
-      width: 1.7rem;
-      height: 1.7rem;
+      width: 2.4rem;
+      height: 2.4rem;
     }
   }
 }
