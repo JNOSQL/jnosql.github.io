@@ -10,34 +10,31 @@ nav_icon: vector
 <div class="dm">
 {% include model-hero.liquid content=site.data.vector %}
 
-<section class="dm-section" aria-labelledby="vector-why-title">
-<h2 id="vector-why-title">Why Vector Databases Matter</h2>
-<p class="dm-intro">{{ site.data.vector.hero.why }}</p>
-</section>
+{% include model-concept.liquid content=site.data.vector %}
+{% include model-workloads.liquid content=site.data.vector %}
+{% include model-integrations.liquid content=site.data.vector model="vector" %}
 
 <section class="dm-section" aria-labelledby="vector-quickstart-title">
 <h2 id="vector-quickstart-title">{{ site.data.vector.quickstart.title }}</h2>
 <p class="dm-intro">{{ site.data.vector.quickstart.text }}</p>
 {% include jakarta-data-steps.liquid items=site.data.vector.quickstart.steps %}
-<p class="dm-intro dm-notice">{{ site.data.vector.quickstart.notice | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
 
-{% include model-workloads.liquid content=site.data.vector %}
-{% include model-integrations.liquid content=site.data.vector model="vector" %}
-
-<section class="dm-section" aria-labelledby="model-a-vector-entity">
-<h2 id="model-a-vector-entity">{{ site.data.vector.entity.title }}</h2>
-<p class="dm-subtitle">{{ site.data.vector.entity.subtitle }}</p>
-<p class="dm-intro">{{ site.data.vector.entity.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
-{% include model-code.liquid code=site.data.vector.entity.code label="Vector entity example" %}
-<p class="dm-intro">{{ site.data.vector.entity.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+<section class="dm-section" aria-labelledby="vector-capabilities-title">
+<h2 id="vector-capabilities-title">{{ site.data.vector.capabilities.title }}</h2>
+{% include jakarta-data-features.liquid items=site.data.vector.capabilities.items grouped=true %}
 </section>
 
-<section class="dm-section" aria-labelledby="anatomy-of-a-vector-record">
-<h2 id="anatomy-of-a-vector-record">{{ site.data.vector.anatomy.title }}</h2>
+<section class="dm-section" aria-labelledby="anatomy-of-a-vector-entity">
+<h2 id="anatomy-of-a-vector-entity">{{ site.data.vector.anatomy.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.anatomy.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.anatomy.text }}</p>
 {% include model-diagram.liquid diagram=site.data.vector.anatomy.diagram %}
+
+<h3 class="dm-subhead" id="model-a-vector-entity">{{ site.data.vector.entity.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.entity.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-code.liquid code=site.data.vector.entity.code label="Vector entity example" %}
+<p class="dm-intro">{{ site.data.vector.entity.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
 
 <section class="dm-section" aria-labelledby="vector-representations">
@@ -45,7 +42,28 @@ nav_icon: vector
 <p class="dm-subtitle">{{ site.data.vector.representations.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.representations.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 {% include model-diagram.liquid diagram=site.data.vector.representations.diagram %}
-{% include jakarta-data-steps.liquid items=site.data.vector.representations.steps choice=true label="Vector representation" %}
+
+{% assign dense = site.data.vector.representations.dense %}
+<h3 class="dm-subhead" id="{{ dense.anchor }}">{{ dense.title }}</h3>
+<p class="dm-intro">{{ dense.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-vector-cells.liquid cells=dense.cells label=dense.label %}
+{% include model-code.liquid code=dense.code label="DenseVector example" %}
+<p class="dm-intro">{{ dense.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+
+{% assign sparse = site.data.vector.representations.sparse %}
+<h3 class="dm-subhead" id="{{ sparse.anchor }}">{{ sparse.title }}</h3>
+<p class="dm-intro">{{ sparse.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-vector-cells.liquid cells=sparse.cells label=sparse.label sparse=true %}
+{% include model-cards.liquid items=sparse.summary columns=3 %}
+{% include model-code.liquid code=sparse.code label="SparseVector example" %}
+<p class="dm-intro">{{ sparse.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+
+{% assign multi = site.data.vector.representations.multi %}
+<h3 class="dm-subhead" id="{{ multi.anchor }}">{{ multi.title }}</h3>
+<p class="dm-intro">{{ multi.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-diagram.liquid diagram=multi.diagram %}
+{% include model-code.liquid code=multi.code label="MultiVector example" %}
+<p class="dm-intro">{{ multi.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
 
 <section class="dm-section" aria-labelledby="fluent-vector-search">
@@ -152,7 +170,7 @@ nav_icon: vector
 
 A Vector database stores and searches numerical representations of information. A **vector** is an ordered collection of numerical values that represent features or characteristics of some data. Vectors are frequently produced by machine learning models, but their usefulness is not limited to generative AI.
 
-Traditional retrieval is field-based: you ask for the article whose author or title matches a condition. Similarity-oriented retrieval is different: you ask for the articles whose numerical representations are close to a query vector, according to a configured similarity or distance metric.
+Traditional retrieval is field-based: you ask for the article whose category or year matches a condition. Similarity-oriented retrieval is different: you ask for the articles whose numerical representations are close to a query vector, according to a configured similarity or distance metric.
 
 ### Why Choose a Vector Database?
 
@@ -301,34 +319,13 @@ public class Article {
     private String content;
 
     @Column
-    private String author;
+    private String category;
 
     @Column
     private int year;
 
     @Column
     private Vector embedding;
-
-    Article() {
-    }
-
-    public Article(String id, String content, String author, int year, Vector embedding) {
-        this.id = id;
-        this.content = content;
-        this.author = author;
-        this.year = year;
-        this.embedding = embedding;
-    }
-
-    public String getId() { return id; }
-
-    public String getContent() { return content; }
-
-    public String getAuthor() { return author; }
-
-    public int getYear() { return year; }
-
-    public Vector getEmbedding() { return embedding; }
 }
 ```
 
@@ -340,7 +337,7 @@ Article
 ├── embedding  → vector
 └── payload
     ├── content
-    ├── author
+    ├── category
     └── year
 ```
 
@@ -437,14 +434,8 @@ import org.eclipse.jnosql.mapping.vector.VectorTemplate;
 @Inject
 VectorTemplate template;
 
-Article article = new Article(
-        "article-123",
-        "Jakarta NoSQL and vector databases",
-        "Example Author",
-        2026,
-        DenseVector.of(0.12F, 0.45F, 0.78F)
-);
-
+// article is a previously constructed Article
+// with a compatible vector in its embedding attribute.
 template.insert(article);
 
 Optional<Article> result =
@@ -488,13 +479,13 @@ The query vector must be compatible with the stored representation and the provi
 List<Article> articles =
         template.search(Article.class)
                 .vector(queryVector)
-                .where("author").eq("Example Author")
+                .where("category").eq("databases")
                 .and("year").gte(2024)
                 .limit(Limit.of(10))
                 .result();
 ```
 
-Vector search combines with ordinary conditions, so applications can express similarity together with domain constraints such as author, year, category, document type, or a tenant identifier. The condition steps offered are `eq`, `ne`, `gt`, `gte`, `lt`, and `lte`, joined with `and` or `or`. Actual filtering support depends on the provider, and filtering is not necessarily pushed into the vector index or evaluated in the same order everywhere.
+Vector search combines with ordinary conditions, so applications can express similarity together with domain constraints such as category, year, language, document type, or a tenant identifier. The condition steps offered are `eq`, `ne`, `gt`, `gte`, `lt`, and `lte`, joined with `and` or `or`. Actual filtering support depends on the provider, and filtering is not necessarily pushed into the vector index or evaluated in the same order everywhere.
 
 ### 10.3 Similarity and Distance Thresholds
 
@@ -515,7 +506,7 @@ A threshold constrains the results using the similarity or distance metric confi
 List<Article> articles =
         template.search(Article.class)
                 .vector(queryVector)
-                .where("author").eq("Example Author")
+                .where("category").eq("databases")
                 .and("year").gte(2024)
                 .threshold(0.85F)
                 .limit(Limit.of(10))
