@@ -4,7 +4,9 @@
 {%- else -%}
 <h2 id="{{ include.id }}">{{ include.prefix }}{{ include.title }}</h2>
 {%- endif %}
+{%- if include.headline %}
 <p class="dm-subtitle">{{ include.headline }}</p>
+{%- endif -%}
 {%- if include.subtitle or include.text %}
 <p class="dm-intro">{% if include.subtitle %}<strong>{{ include.subtitle }}</strong> {% endif %}{{ include.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
 {%- endif %}
