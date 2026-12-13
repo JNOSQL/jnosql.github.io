@@ -42,3 +42,68 @@ community:
       - Documentation improvements.
       - Open-source contributions.
     note: Community support is provided on a voluntary basis, without guaranteed response times or service level agreements. Paid services are never required to report issues or take part in the project.
+
+services:
+  title: Independent Professional Services
+  subtitle: Specialized Expertise. Enterprise Solutions.
+  text: Independent professionals and organizations can help businesses adopt Eclipse JNoSQL, design persistence architectures and develop their engineering teams.
+  cards:
+    - title: Architecture & Consulting
+      icon: network
+      text: Software architecture, database selection, polyglot persistence and scalable Java applications.
+      items:
+        - Persistence architecture
+        - Database selection
+        - Polyglot persistence
+        - Enterprise Java architecture
+        - Integration design
+        - Scalability and performance considerations
+    - title: Training & Hands-On Workshops
+      icon: graduation-cap
+      text: Practical Java, Jakarta EE, NoSQL and polyglot persistence training for engineering teams.
+      items:
+        - Java development
+        - Jakarta EE
+        - Jakarta NoSQL
+        - Jakarta Data
+        - Polyglot persistence
+        - Enterprise application architecture
+    - title: Migration & Modernization
+      icon: refresh
+      text: Modernize existing applications and adopt open persistence standards.
+      items:
+        - Legacy Java application modernization
+        - Persistence migration
+        - Adoption of Jakarta specifications
+        - Database integration modernization
+        - Architectural improvements
+    - title: Enterprise Support
+      icon: shield
+      text: Independent technical guidance, integration assistance and troubleshooting.
+      items:
+        - Technical troubleshooting
+        - Integration assistance
+        - Persistence architecture reviews
+        - Production-readiness guidance
+        - Performance investigation
+  scope: These cards describe services independent providers may offer. A listed provider does not necessarily offer every category, and any contract is solely between the customer and that provider.
+  notice: Professional services are offered independently by the listed providers. They are not operated, endorsed or guaranteed by the Eclipse JNoSQL project or the Eclipse Foundation.
+
+directory:
+  title: Connect with Independent Experts
+  text: Find professionals and organizations offering services related to Eclipse JNoSQL.
+  leaving: Provider websites open in a new tab and are outside the Eclipse JNoSQL project website. Providers are listed alphabetically, under the same criteria and with the same presentation.
+  empty: No independent professional service providers are currently listed. Interested providers can review the listing criteria and request inclusion through the project repository.
+
+listing:
+  title: Become a Listed Service Provider
+  text: "Do you or your organization provide professional services related to Eclipse JNoSQL? We welcome independent service providers who meet our published listing criteria."
+  privacy: Do not post private contact details, contracts or customer information in a public GitHub issue. A listing only needs a name, a factual description and a professional website or public professional email.
+  criteria:
+    label: View Listing Criteria
+    icon: list
+    url: "#listing-criteria"
+  request:
+    label: Request a Listing on GitHub
+    icon: github
+    url: https://github.com/JNOSQL/jnosql.github.io/issues/new
