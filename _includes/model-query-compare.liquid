@@ -1,0 +1,24 @@
+{%- comment -%} Two related comparison cards with illustrative results. Params: cards (title, icon, question, label, items[title, tag], text, ordered). The results are illustrative, not measured scores. {%- endcomment -%}
+<div class="dm-compare">
+{%- for card in include.cards %}
+  <section class="dm-compare-card" aria-label="{{ card.title }}">
+    <h3 class="dm-compare-title">{% include icon.liquid name=card.icon %}<span>{{ card.title }}</span></h3>
+    <p class="dm-compare-intent"><strong>Question:</strong> {{ card.question }}</p>
+    {%- if card.ordered %}
+    <ol class="dm-results-list" aria-label="{{ card.label }}">
+    {%- else %}
+    <ul class="dm-results-list" aria-label="{{ card.label }}">
+    {%- endif %}
+    {%- for item in card.items %}
+      <li class="dm-result">{% if card.ordered %}<span class="dm-result-rank" aria-hidden="true">{{ forloop.index }}</span>{% endif %}<span class="dm-result-title">{{ item.title }}</span>{% if item.tag %}<span class="dm-result-tag">{{ item.tag }}</span>{% endif %}</li>
+    {%- endfor %}
+    {%- if card.ordered %}
+    </ol>
+    {%- else %}
+    </ul>
+    {%- endif %}
+    <p class="dm-compare-intent">{{ card.label }}</p>
+    <p>{{ card.text }}</p>
+  </section>
+{%- endfor %}
+</div>
