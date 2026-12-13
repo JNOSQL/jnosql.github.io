@@ -1,0 +1,9 @@
+{%- comment -%} Illustrative search results. Params: results (label, items[title, tag]), query, title. The order is illustrative, not a measured ranking. {%- endcomment -%}
+<figure class="dm-results" role="group" aria-label="{{ include.results.label }}">
+  <p class="dm-results-query"><span>{% include icon.liquid name="search" %}</span><span><strong>Query</strong> {{ include.query }}</span></p>
+  <ol class="dm-results-list">
+  {%- for item in include.results.items %}
+    <li class="dm-result"><span class="dm-result-rank" aria-hidden="true">{{ forloop.index }}</span><span class="dm-result-title">{{ item.title }}</span><span class="dm-result-tag">{{ item.tag }}</span></li>
+  {%- endfor %}
+  </ol>
+</figure>
