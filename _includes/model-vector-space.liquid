@@ -1,0 +1,31 @@
+{%- comment -%} Conceptual two-dimensional vector space. Params: space (note, label, caption, width, height, query[x, y, label_y, label], groups[label, label_x, label_y, cx, cy, rx, ry, tone, points[x, y, near]], legend[label, y]), note. Geometry is given in SVG units. Points flagged near are the nearest candidates and are joined to the query vector by a dashed line. {%- endcomment -%}
+{%- assign s = include.space -%}
+<figure class="dm-chart dm-vspace">
+  <figcaption class="sr-only">{{ s.caption }}</figcaption>
+  <p class="dm-docs-label">{% include icon.liquid name="vector" %}<span>{{ s.label }}</span></p>
+  <svg class="dm-vspace-svg" viewBox="0 0 {{ s.width }} {{ s.height }}" aria-hidden="true" focusable="false">
+    {%- for g in s.groups %}
+    <ellipse class="dm-vspace-group dm-vspace-group--{{ g.tone }}" cx="{{ g.cx }}" cy="{{ g.cy }}" rx="{{ g.rx }}" ry="{{ g.ry }}"/>
+    <text class="dm-vspace-label" x="{{ g.label_x }}" y="{{ g.label_y }}" text-anchor="middle">{{ g.label }}</text>
+    {%- endfor %}
+    {%- for g in s.groups %}{% for p in g.points %}{% if p.near %}
+    <line class="dm-vspace-link" x1="{{ s.query.x }}" y1="{{ s.query.y }}" x2="{{ p.x }}" y2="{{ p.y }}"/>
+    {%- endif %}{% endfor %}{% endfor %}
+    {%- for g in s.groups %}{% for p in g.points %}
+    <circle class="dm-vspace-point dm-vspace-point--{{ g.tone }}{% if p.near %} dm-vspace-point--near{% endif %}" cx="{{ p.x }}" cy="{{ p.y }}" r="{% if p.near %}8{% else %}6{% endif %}"/>
+    {%- endfor %}{% endfor %}
+    <polygon class="dm-vspace-query" points="0,-14 4,-5 14,-4.5 6.5,2.5 9,12 0,7 -9,12 -6.5,2.5 -14,-4.5 -4,-5" transform="translate({{ s.query.x }} {{ s.query.y }})"/>
+    <text class="dm-vspace-label dm-vspace-label--query" x="{{ s.query.x }}" y="{{ s.query.label_y }}" text-anchor="middle">{{ s.query.label }}</text>
+    {%- for item in s.legend %}
+    <g class="dm-vspace-legend" transform="translate(24 {{ item.y }})">
+      {%- if item.kind == "query" %}<polygon class="dm-vspace-query" points="0,-10 3,-4 10,-3 5,2 6.5,9 0,5 -6.5,9 -5,2 -10,-3 -3,-4"/>
+      {%- elsif item.kind == "near" %}<circle class="dm-vspace-point dm-vspace-point--software dm-vspace-point--near" r="7"/>
+      {%- else %}<circle class="dm-vspace-point dm-vspace-point--travel" r="5"/>{% endif %}
+      <text x="18" y="1" dominant-baseline="central">{{ item.label }}</text>
+    </g>
+    {%- endfor %}
+  </svg>
+  {%- if s.note %}
+  <p class="dm-chart-note">{{ s.note }}</p>
+  {%- endif %}
+</figure>
