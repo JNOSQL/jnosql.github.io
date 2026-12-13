@@ -339,6 +339,99 @@ function setupHomeTabs() {
   });
 }
 
+/* similarity calculator: pure metrics for a two-dimensional reference and visitor vector */
+function similarityMetrics(ref, vec) {
+  const dot = ref[0] * vec[0] + ref[1] * vec[1];
+  const norms = Math.hypot(ref[0], ref[1]) * Math.hypot(vec[0], vec[1]);
+  return {
+    cosine: norms === 0 ? null : dot / norms,
+    euclidean: Math.hypot(ref[0] - vec[0], ref[1] - vec[1]),
+    dot,
+    manhattan: Math.abs(ref[0] - vec[0]) + Math.abs(ref[1] - vec[1]),
+  };
+}
+
+function formatSimilarity(kind, value) {
+  if (value === null) return "Undefined";
+  if (kind === "cosine") return value.toFixed(3);
+  if (kind === "euclidean") return value.toFixed(2);
+  return String(value);
+}
+
+function setupSimilarityCalculators() {
+  const pair = (text) => text.split(",").map(Number);
+  const SCALE = 40;
+
+  document.querySelectorAll("[data-sim-calc]").forEach((root) => {
+    const ref = pair(root.dataset.ref);
+    const inputs = {
+      action: root.querySelector("[data-sim-input='action']"),
+      comedy: root.querySelector("[data-sim-input='comedy']"),
+    };
+    const outputs = {
+      action: root.querySelector("[data-sim-out='action']"),
+      comedy: root.querySelector("[data-sim-out='comedy']"),
+    };
+    const vec = root.querySelector("[data-sim-vec]");
+    const dist = root.querySelector("[data-sim-dist]");
+    const mark = root.querySelector("[data-sim-mark]");
+    const label = root.querySelector("[data-sim-label]");
+    const caption = root.querySelector("[data-sim-caption]");
+    const presets = Array.from(root.querySelectorAll("[data-sim-preset]"));
+    if (!inputs.action || !inputs.comedy || !vec || !dist || !mark || !label) return;
+
+    const toX = (value) => 60 + value * SCALE;
+    const toY = (value) => 430 - value * SCALE;
+
+    function render() {
+      const v = [Number(inputs.action.value), Number(inputs.comedy.value)];
+      const x = toX(v[0]);
+      const y = toY(v[1]);
+      outputs.action.textContent = v[0];
+      outputs.comedy.textContent = v[1];
+      inputs.action.setAttribute("aria-valuetext", `${v[0]} out of 10`);
+      inputs.comedy.setAttribute("aria-valuetext", `${v[1]} out of 10`);
+
+      vec.setAttribute("x2", x);
+      vec.setAttribute("y2", y);
+      dist.setAttribute("x2", x);
+      dist.setAttribute("y2", y);
+      mark.setAttribute("x", x - 8);
+      mark.setAttribute("y", y - 8);
+      label.setAttribute("x", x + 14);
+      label.setAttribute("y", y + 26);
+      label.textContent = `You [${v[0]}, ${v[1]}]`;
+      if (caption) {
+        caption.textContent = `Graph with the fixed reference vector Alice at ${ref[0]} and ${ref[1]} and your vector at ${v[0]} and ${v[1]}. A dashed line shows the Euclidean distance between them.`;
+      }
+
+      const metrics = similarityMetrics(ref, v);
+      root.querySelectorAll("[data-sim-metric]").forEach((el) => {
+        const kind = el.dataset.simMetric;
+        el.textContent = formatSimilarity(kind, metrics[kind]);
+      });
+      presets.forEach((button) => {
+        const [a, c] = pair(button.dataset.simPreset);
+        button.setAttribute("aria-pressed", String(a === v[0] && c === v[1]));
+      });
+    }
+
+    function setVector(values) {
+      inputs.action.value = values[0];
+      inputs.comedy.value = values[1];
+      render();
+    }
+
+    Object.values(inputs).forEach((input) => input.addEventListener("input", render));
+    presets.forEach((button) =>
+      button.addEventListener("click", () => setVector(pair(button.dataset.simPreset)))
+    );
+    const reset = root.querySelector("[data-sim-reset]");
+    if (reset) reset.addEventListener("click", () => setVector(pair(reset.dataset.simReset)));
+    render();
+  });
+}
+
 /* specification quickstarts: the step cards select the example shown below them */
 function setupSpecSteps() {
   document.querySelectorAll("[data-spec-steps]").forEach((root) => {
@@ -508,6 +601,7 @@ setupAnchors();
 setupCodeBlocks();
 setupHomeTabs();
 setupSpecSteps();
+setupSimilarityCalculators();
 setupTables();
 setupDatabaseCatalog();
 restore();
