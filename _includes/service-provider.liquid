@@ -1,0 +1,38 @@
+{%- comment -%} One independent service provider card. Params: provider (see _data/service_providers.yml), categories (id and label list). Callers must pass only valid providers. {%- endcomment -%}
+{%- assign p = include.provider -%}
+{%- assign fallback_icon = "user" -%}
+{%- if p.type == "organization" %}{% assign fallback_icon = "building" %}{% endif -%}
+<li class="sp-card">
+  <article aria-labelledby="sp-{{ p.name | slugify }}">
+    <div class="sp-identity">
+      {%- if p.image %}
+      <img class="sp-avatar" src="{{ p.image | relative_url }}" width="56" height="56" alt="{{ p.image_alt | default: p.name }}">
+      {%- else %}
+      <span class="sp-avatar sp-avatar--icon">{% include icon.liquid name=fallback_icon %}</span>
+      {%- endif %}
+      <div>
+        <h3 class="sp-name" id="sp-{{ p.name | slugify }}">{{ p.name }}</h3>
+        {%- if p.title %}<p class="sp-title">{{ p.title }}</p>{% endif %}
+        {%- if p.credentials %}<p class="sp-credentials">{{ p.credentials }}</p>{% endif %}
+      </div>
+    </div>
+    <p class="sp-description">{{ p.description }}</p>
+    {%- if p.services and p.services.size > 0 %}
+    <ul class="sp-services" aria-label="Services offered by {{ p.name }}">
+      {%- for id in p.services %}
+        {%- assign category = include.categories | where: "id", id | first %}
+      <li>{{ category.label | default: id }}</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    <ul class="sp-contacts">
+      {%- if p.website %}
+      <li><a href="{{ p.website }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name="external-link" %}<span><strong>Visit professional website</strong><span class="sp-url">{{ p.website | remove_first: "https://" | remove_first: "http://" }}</span><span class="sr-only"> (opens in a new tab and leaves the Eclipse JNoSQL project website)</span></span></a></li>
+      {%- endif %}
+      {%- if p.email %}
+      <li><a href="mailto:{{ p.email }}">{% include icon.liquid name="mail" %}<span><strong>Email {{ p.name }}</strong><span class="sp-url">{{ p.email }}</span></span></a></li>
+      {%- endif %}
+    </ul>
+    <p class="sp-notice">Independent provider. Not operated, endorsed or guaranteed by the Eclipse JNoSQL project or the Eclipse Foundation.</p>
+  </article>
+</li>
