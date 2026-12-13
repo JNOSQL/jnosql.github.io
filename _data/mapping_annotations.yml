@@ -1,0 +1,162 @@
+# Content for docs/annotations.md. The six database models come from the
+# models list in home.yml; the annotation inventory below drives the
+# capability cards, the Quick Annotation Reference and its filters.
+hero:
+  label: Mapping Annotations
+  headline: Your Domain. Your Persistence Model.
+  subtitle: Map Once. Persist with Confidence.
+  text: Map Java domain models to different NoSQL databases using familiar annotations and open standards.
+
+architecture:
+  title: One Mapping Model. Six Database Models.
+  subtitle: Your Java Domain Comes First.
+  text: Jakarta NoSQL provides standardized object mapping concepts, and Eclipse JNoSQL implements them across the supported database models.
+  label: Mapping architecture from the Java domain model to the six database models
+  layers:
+    - title: Java Domain Model
+      text: Classes · Records · Value Objects
+      icon: code
+    - title: Jakarta NoSQL
+      text: Standardized Object Mapping
+      icon: jakarta-nosql
+      chips: ["@Entity", "@Id", "@Column", "@Embeddable"]
+    - title: Eclipse JNoSQL
+      text: Mapping · Conversion · Database Integration
+      logo: /assets/images/jnosql-logo.png
+      logo_width: 2172
+      logo_height: 724
+    - title: Database Models
+      text: Each model links to its documentation.
+      models: true
+  note: Common mapping annotations do not guarantee identical physical representations or persistence capabilities across database models. Each model and provider decides how an entity is stored and which features it supports.
+
+benefits:
+  title: Why Annotation-Based Mapping?
+  items:
+    - title: Open Standards
+      icon: shield
+      text: Use object mapping annotations defined by Jakarta NoSQL.
+    - title: Domain-Focused Development
+      icon: code
+      text: Express persistence mapping directly in Java domain models.
+    - title: Polyglot Persistence
+      icon: layers
+      text: Reuse familiar mapping concepts across database models.
+    - title: Less Infrastructure Code
+      icon: refresh
+      text: Reduce manual translation between Java objects and database representations.
+
+explore:
+  title: Explore Mapping Annotations
+  text: Start from what you need to model. Each card opens the detailed section on this page.
+
+reference:
+  title: Quick Annotation Reference
+  text: Explore the Jakarta NoSQL mapping annotations and their responsibilities.
+  package: jakarta.nosql
+  placeholder: Search annotations, categories or purposes
+  all_categories: All categories
+  empty_title: No annotations found
+  empty_text: Try a different search term or clear the filters.
+
+# Each category becomes a capability card; anchors point to existing sections.
+categories:
+  - id: entity-mapping
+    title: Entity Mapping
+    icon: database
+    text: Define persistent classes and attributes
+    anchor: 2-basic-entity-mapping
+  - id: embedded-objects
+    title: Embedded Objects
+    icon: blocks
+    text: Map owned value types
+    anchor: 3-embedded-objects
+  - id: inheritance
+    title: Inheritance
+    icon: layers
+    text: Share mapped attributes and model hierarchies
+    anchor: 4-inheritance-mapping
+  - id: discriminators
+    title: Discriminators
+    icon: filter
+    text: Distinguish concrete entity types
+    anchor: entity-hierarchy
+  - id: attribute-conversion
+    title: Attribute Conversion
+    icon: refresh
+    text: Adapt domain-specific types
+    anchor: 5-attribute-conversion
+  - id: query-projections
+    title: Query Projections
+    icon: search
+    text: Map selected query results
+    anchor: 6-query-projections
+
+annotations:
+  - name: "@Entity"
+    category: entity-mapping
+    purpose: Define a persistent entity
+    target: Class
+    details: Optional `value` (structure name) and `name` (name used in queries).
+    anchor: 2-basic-entity-mapping
+  - name: "@Id"
+    category: entity-mapping
+    purpose: Identify an entity
+    target: Field, constructor parameter
+    details: Optional `value` (identifier name, default `_id`).
+    anchor: 2-basic-entity-mapping
+  - name: "@Column"
+    category: entity-mapping
+    purpose: Map persistent attributes
+    target: Field, constructor parameter
+    details: Optional `value` (name) and `udt`.
+    anchor: 2-basic-entity-mapping
+  - name: "@Embeddable"
+    category: embedded-objects
+    purpose: Map owned value types
+    target: Class
+    details: "`FLAT` (default) or `GROUPING`."
+    anchor: 3-embedded-objects
+  - name: "@MappedSuperclass"
+    category: inheritance
+    purpose: Share mapped attributes
+    target: Class
+    details: Shares persistent mapping with entities that extend it.
+    anchor: mapped-superclass
+  - name: "@Inheritance"
+    category: inheritance
+    purpose: Map an entity hierarchy
+    target: Class
+    details: Placed on the root of the hierarchy.
+    anchor: entity-hierarchy
+  - name: "@DiscriminatorColumn"
+    category: discriminators
+    purpose: Define the discriminator attribute
+    target: Class
+    details: Default name `dtype`.
+    anchor: entity-hierarchy
+  - name: "@DiscriminatorValue"
+    category: discriminators
+    purpose: Identify a concrete entity type
+    target: Class
+    details: Default value is the simple class name.
+    anchor: entity-hierarchy
+  - name: "@Convert"
+    category: attribute-conversion
+    purpose: Select an attribute converter
+    target: Field, constructor parameter
+    details: Applies an `AttributeConverter` to an attribute.
+    anchor: 5-attribute-conversion
+  - name: "@Converter"
+    category: attribute-conversion
+    purpose: Declare an attribute converter
+    target: Class
+    details: Optional `autoApply` (default `false`).
+    anchor: 5-attribute-conversion
+  - name: "@Projection"
+    category: query-projections
+    purpose: Map selected query results
+    target: Record
+    details: Optional `from`. Read-only.
+    anchor: 6-query-projections
+    badge: Since Jakarta NoSQL 1.1
