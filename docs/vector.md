@@ -84,33 +84,57 @@ nav_icon: vector
 <p class="dm-subtitle">{{ site.data.vector.metadata.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.metadata.text }}</p>
 {% include model-cards.liquid items=site.data.vector.metadata.cards columns=3 %}
-{% include model-code.liquid code=site.data.vector.metadata.code label="Vector search with metadata filters" %}
+{% include model-code.liquid code=site.data.vector.metadata.code label="Filtered vector search example" %}
 <p class="dm-intro">{{ site.data.vector.metadata.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+
+<h3 class="dm-subhead" id="business-filters-still-matter">{{ site.data.vector.metadata.matters.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.metadata.matters.text }}</p>
+{% include model-table.liquid table=site.data.vector.metadata.matters.table plain=true %}
 </section>
 
 <section class="dm-section" aria-labelledby="similarity-and-distance">
 <h2 id="similarity-and-distance">{{ site.data.vector.similarity.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.similarity.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.similarity.text }}</p>
-{% include model-diagram.liquid diagram=site.data.vector.similarity.diagram %}
+{% include model-metric-cards.liquid items=site.data.vector.similarity.metrics %}
+<p class="dm-intro dm-notice">{{ site.data.vector.similarity.note }}</p>
+</section>
 
-<h3 class="dm-subhead" id="similarity-in-everyday-life">{{ site.data.vector.analogy.title }}</h3>
+<section class="dm-section" aria-labelledby="similarity-in-everyday-life">
+<h2 id="similarity-in-everyday-life">{{ site.data.vector.analogy.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.analogy.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.analogy.text }}</p>
 {% include model-table.liquid table=site.data.vector.analogy.table plain=true %}
-{% include model-cards.liquid items=site.data.vector.analogy.cards columns=3 %}
+{% include model-movie-graph.liquid graph=site.data.vector.analogy.graph %}
+{% include model-metric-cards.liquid items=site.data.vector.analogy.explain %}
+</section>
 
-<h3 class="dm-subhead" id="compare-the-results">{{ site.data.vector.compare.title }}</h3>
+<section class="dm-section" aria-labelledby="compare-the-results">
+<h2 id="compare-the-results">{{ site.data.vector.compare.title }}</h2>
 <p class="dm-intro">{{ site.data.vector.compare.text }}</p>
 {% include model-table.liquid table=site.data.vector.compare.table plain=true %}
 </section>
 
+{% include model-similarity-calculator.liquid calculator=site.data.vector.calculator %}
+
 <section class="dm-section" aria-labelledby="lexical-versus-semantic-search">
 <h2 id="lexical-versus-semantic-search">{{ site.data.vector.lexical.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.lexical.subtitle }}</p>
-<p class="dm-intro">{{ site.data.vector.lexical.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
-{% include model-cards.liquid items=site.data.vector.lexical.cards columns=3 %}
-{% include model-table.liquid table=site.data.vector.lexical.table plain=true %}
+<p class="dm-intro">{{ site.data.vector.lexical.text }}</p>
+
+<h3 class="dm-subhead" id="lexical-search-example">{{ site.data.vector.lexical.lexical.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.lexical.lexical.text }}</p>
+{% include model-search-results.liquid results=site.data.vector.lexical.lexical query=site.data.vector.lexical.query %}
+
+<h3 class="dm-subhead" id="semantic-search-example">{{ site.data.vector.lexical.semantic.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.lexical.semantic.text }}</p>
+{% include model-search-results.liquid results=site.data.vector.lexical.semantic query=site.data.vector.lexical.query %}
+<p class="dm-intro">{{ site.data.vector.lexical.note }}</p>
+
+<h3 class="dm-subhead" id="complementary-retrieval-approaches">{{ site.data.vector.lexical.approaches.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.lexical.approaches.text }}</p>
+{% include model-cards.liquid items=site.data.vector.lexical.approaches.cards columns=3 %}
+{% include model-table.liquid table=site.data.vector.lexical.approaches.table plain=true %}
 </section>
 
 <section class="dm-section" aria-labelledby="hybrid-search">
@@ -118,13 +142,11 @@ nav_icon: vector
 <p class="dm-subtitle">{{ site.data.vector.hybrid.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.hybrid.text }}</p>
 {% include model-stages.liquid diagram=site.data.vector.hybrid.diagram %}
-{% include model-code.liquid code=site.data.vector.hybrid.code label="Hybrid search example" %}
-
-<h3 class="dm-subhead" id="business-filters-still-matter">{{ site.data.vector.hybrid.matters.title }}</h3>
-<p class="dm-intro">{{ site.data.vector.hybrid.matters.text }}</p>
-{% include model-table.liquid table=site.data.vector.hybrid.matters.table plain=true %}
-<p class="dm-intro">{{ site.data.vector.hybrid.note }}</p>
+<p class="dm-intro">{{ site.data.vector.hybrid.fusion }}</p>
+{% include model-table.liquid table=site.data.vector.hybrid.table plain=true %}
+<p class="dm-intro dm-notice">{{ site.data.vector.hybrid.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
+
 <section class="dm-section" aria-labelledby="indexing-and-configuration">
 <h2 id="indexing-and-configuration">{{ site.data.vector.configuration.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.configuration.subtitle }}</p>
@@ -179,7 +201,7 @@ Traditional retrieval is field-based: you ask for the article whose category or 
 * Recommendation systems.
 * Image and multimedia similarity.
 * Feature-based matching.
-* Hybrid searches that combine vector similarity with metadata conditions.
+* Filtered vector searches that combine vector similarity with metadata conditions.
 * Integration with machine learning applications.
 
 ### Representative Use Cases
