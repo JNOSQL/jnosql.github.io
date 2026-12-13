@@ -333,51 +333,90 @@ search_intro:
 similarity:
   title: Similarity & Distance
   subtitle: Different Metrics. Different Perspectives.
-  text: A vector database compares meaning, not only exact words. Each item becomes a vector, and the database retrieves the vectors closest to the query vector. A metric defines what closest means, and different metrics look at the same vectors from different perspectives. Which metrics are available depends on the provider and its configuration.
-  diagram:
-    label: "Four ways to compare vectors. Cosine similarity compares direction, Euclidean distance measures the straight-line distance, dot product considers direction and magnitude, and Manhattan distance sums the absolute coordinate differences."
-    columns: 2
-    outputs:
-      - title: Cosine Similarity
-        text: Compare vector direction, independently of magnitude. Higher is more similar.
-        icon: search
-      - title: Euclidean Distance
-        text: Measure the straight-line distance between vectors. Lower is closer.
-        icon: arrows-horizontal
-      - title: Dot Product
-        text: Consider both alignment and magnitude. Higher means a stronger match.
-        icon: calculator
-      - title: Manhattan Distance
-        text: Add up the absolute differences of each coordinate. Lower is closer.
-        icon: grid
+  text: "Mathematical similarity is not an absolute property. The selected metric determines how two numerical representations are compared, and it can change the ranking of the retrieved candidates. Each item becomes a vector, and the database retrieves the vectors closest to the query vector according to that metric."
+  note: "These are mathematical definitions for education. Which metrics an integration supports, whether a provider reports a similarity or a distance, and where the metric is configured, such as on the collection or index, depend on the provider. Raw scores are not comparable across metrics or providers, and they are not percentages of relevance."
+  metrics:
+    - kind: cosine
+      title: Cosine Similarity
+      caption: "Two vectors start at the same point, and the angle between them is highlighted."
+      formula: "cosine(a, b) = (a · b) / (||a|| × ||b||)"
+      text: Compares the direction of two vectors, independently of their magnitude, through the angle between them.
+      interpretation: "Higher raw cosine similarity indicates stronger directional alignment. For nonzero real vectors the mathematical range is -1 to 1."
+      limits: "Undefined when either vector has zero magnitude. The raw value is not a percentage of semantic relevance."
+    - kind: euclidean
+      title: Euclidean Distance
+      caption: "Two points are connected by a straight dashed line."
+      formula: "distance(a, b) = sqrt(sum((a[i] - b[i])²))"
+      text: Measures the straight-line distance between two vectors. Differences in both direction and magnitude can affect it.
+      interpretation: Lower raw Euclidean distance indicates closer numerical values.
+      limits: It does not measure magnitude alone, and the raw value depends on the scale of the data.
+    - kind: dot
+      title: Dot Product
+      caption: "Two vectors and the projection of one onto the other, which shows their alignment."
+      formula: "dot(a, b) = sum(a[i] × b[i])"
+      text: Combines alignment and magnitude, so longer vectors that point the same way produce larger values.
+      interpretation: A higher dot product is commonly preferred in maximum inner product search.
+      limits: It is not normalized and is affected by vector magnitude. It is not a bounded similarity percentage.
+    - kind: manhattan
+      title: Manhattan Distance
+      caption: "A horizontal path and a vertical path connect two points."
+      formula: "distance(a, b) = sum(abs(a[i] - b[i]))"
+      text: Sums the absolute differences across all dimensions, like walking along the streets of a grid.
+      interpretation: Lower distance indicates closer numerical values according to this metric.
+      limits: Like Euclidean distance, it depends on the scale of the data. Some integrations do not support it, which does not change the definition.
 
 analogy:
-  title: Similarity in Everyday Life
-  subtitle: Movie Preferences. Same Taste, Different Enthusiasm.
-  text: Imagine rating how much you like action and comedy movies from 0 to 10. Each person becomes a small vector with two dimensions, and Alice is the reference.
+  title: "Similarity in Everyday Life: Movie Preferences"
+  subtitle: Same Taste. Different Enthusiasm.
+  text: "Imagine four people rating how much they enjoy Action and Comedy movies from 0 to 10, and Alice is the reference. Each person becomes a vector with two dimensions. These are manually defined preference vectors, not AI-generated embeddings, and real embeddings usually have hundreds or thousands of dimensions."
   table:
-    caption: "Movie preference vectors. Alice rates action 10 and comedy 5, Bob rates action 4 and comedy 2, Carol rates action 9 and comedy 6, and David rates action 2 and comedy 9."
-    columns: [Person, Action, Comedy]
+    caption: "Movie preference vectors. Alice rates Action 10 and Comedy 5, Bob rates Action 4 and Comedy 2, Carol rates Action 9 and Comedy 6, and David rates Action 2 and Comedy 9."
+    columns: [Person, Action, Comedy, Vector]
     rows:
-      - [Alice, "10", "5"]
-      - [Bob, "4", "2"]
-      - [Carol, "9", "6"]
-      - [David, "2", "9"]
-    note: Illustrative ratings. Real embeddings usually have hundreds or thousands of dimensions.
-  cards:
-    - title: Same Taste
-      text: "Bob likes action twice as much as comedy, like Alice, only with less enthusiasm. Cosine similarity sees the same direction."
+      - [Alice, "10", "5", "[10, 5]"]
+      - [Bob, "4", "2", "[4, 2]"]
+      - [Carol, "9", "6", "[9, 6]"]
+      - [David, "2", "9", "[2, 9]"]
+  graph:
+    label: Movie preference vectors
+    caption: "Graph of four preference vectors drawn from the origin. The horizontal axis is Action and the vertical axis is Comedy, both from 0 to 10 with the same scale. Alice at 10 and 5 is the reference. Bob at 4 and 2 lies on the same line as Alice, so it has exactly the same direction with lower ratings. Carol at 9 and 6 ends close to Alice. David at 2 and 9 points mostly toward Comedy."
+    x_title: Action
+    y_title: Comedy
+    note: Both axes use the same scale, so angles and distances are not distorted.
+    people:
+      - {name: Alice, x: 10, y: 5, shape: circle, tone: reference, label: "Alice (reference)"}
+      - {name: Bob, x: 4, y: 2, shape: square, tone: navy}
+      - {name: Carol, x: 9, y: 6, shape: triangle, tone: cyan}
+      - {name: David, x: 2, y: 9, shape: diamond, tone: neutral}
+  explain:
+    - kind: cosine
+      title: Cosine Similarity
+      question: Do we have the same taste?
+      text: "Alice and Bob prefer Action over Comedy in exactly the same proportions, even though Bob's ratings are lower. Their vectors have identical direction."
+      example: "[10, 5] and [4, 2] both keep a 2 : 1 ratio, so the angle between them is 0."
       icon: search
-    - title: Different Intensity
-      text: "Bob's ratings are much lower than Alice's. Euclidean distance sees the difference in intensity."
+    - kind: euclidean
+      title: Euclidean Distance
+      question: Do we enjoy the same things to a similar degree?
+      text: "Alice and Carol have closer numerical ratings. Bob has the same relative taste as Alice but expresses lower enthusiasm, and Euclidean distance considers the differences in the actual preference values."
+      example: "Alice and Carol: sqrt(1² + 1²) = 1.41. Alice and Bob: sqrt(6² + 3²) = 6.71."
       icon: arrows-horizontal
-    - title: Close Overall
-      text: "Carol's ratings are close to Alice's in both direction and intensity. Every metric ranks her as a strong match."
-      icon: check
+    - kind: dot
+      title: Dot Product
+      question: How strongly do our interests align?
+      text: "High values in shared dimensions contribute to a larger dot product, so magnitude affects the result. Carol's higher ratings give a larger value than Bob's, and even David scores higher than Bob although his taste points elsewhere. A larger dot product does not always mean more closely matching individual preferences."
+      example: "Alice · Carol = 10 × 9 + 5 × 6 = 120. Alice · Bob = 10 × 4 + 5 × 2 = 50."
+      icon: calculator
+    - kind: manhattan
+      title: Manhattan Distance
+      question: How many rating points separate us?
+      text: Add up the absolute differences between the Action ratings and between the Comedy ratings.
+      example: "Alice and Carol: |10 - 9| + |5 - 6| = 2. Alice and Bob: |10 - 4| + |5 - 2| = 9."
+      icon: grid
 
 compare:
   title: Compare the Results
-  text: "The same data can produce different answers depending on how similarity is measured. Here Alice is the reference."
+  text: "The same data can produce different rankings depending on the selected metric. Each value compares the candidate with Alice, and cosine similarity is shown with three decimal places and Euclidean distance with two. The raw results are not normalized to a common percentage scale."
   table:
     caption: "Metric results for Bob, Carol and David compared with Alice. Cosine similarity: Bob 1.000, Carol 0.992, David 0.631. Euclidean distance: Bob 6.71, Carol 1.41, David 8.94. Dot product: Bob 50, Carol 120, David 65. Manhattan distance: Bob 9, Carol 2, David 12."
     columns: [Metric, Bob, Carol, David, Best match]
@@ -386,76 +425,120 @@ compare:
       - ["Euclidean distance (lower is closer)", "6.71", "1.41", "8.94", Carol]
       - ["Dot product (higher is closer)", "50", "120", "65", Carol]
       - ["Manhattan distance (lower is closer)", "9", "2", "12", Carol]
-    note: "Cosine similarity ranks Bob first because he has exactly Alice's proportions, while the other metrics prefer Carol, whose ratings are closer in intensity. Choose the metric that matches how your embedding model was trained and what your application means by similar."
+    note: "Cosine similarity ranks Bob first because he has exactly Alice's proportions, while the other metrics prefer Carol, whose ratings are closer in value. Choose the metric that matches how your embedding model was trained and what your application means by similar."
+
+calculator:
+  title: Find Your Movie Match
+  subtitle: Change your preferences and discover how different metrics respond.
+  text: "Alice is the fixed reference vector. Move the sliders or choose a profile to place your own preference vector, and watch how each metric responds. The calculation runs entirely in your browser, and your values are neither stored nor sent anywhere."
+  reference: {name: Alice, action: 10, comedy: 5}
+  default: {action: 4, comedy: 2}
+  action_label: Action preference
+  comedy_label: Comedy preference
+  presets_label: Preset profiles
+  presets:
+    - {name: Alice, action: 10, comedy: 5}
+    - {name: Bob, action: 4, comedy: 2}
+    - {name: Carol, action: 9, comedy: 6}
+    - {name: David, action: 2, comedy: 9}
+  results_label: Metric results
+  results:
+    - {kind: cosine, title: Cosine Similarity, hint: Higher is closer}
+    - {kind: euclidean, title: Euclidean Distance, hint: Lower is closer}
+    - {kind: dot, title: Dot Product, hint: Higher is closer}
+    - {kind: manhattan, title: Manhattan Distance, hint: Lower is closer}
+  reset: Reset Preferences
+  hint: "Try [2, 1], [4, 2] and [10, 5]. Notice how cosine similarity remains unchanged while the other metrics change."
+  hint_note: These three vectors have identical direction but different magnitudes, so cosine similarity stays at 1.000. The zero vector [0, 0] has no direction, so cosine similarity is shown as Undefined.
 
 lexical:
-  title: From Matching Words to Understanding Meaning
-  subtitle: Lexical Search Matches Words. Semantic Search Matches Meaning.
-  text: "Lexical search looks for the words of the query in the content. Semantic search compares the vector of the query with the vectors of the content, so it can find conceptually related items that use different words. Take the query *space adventure movie*."
-  table:
-    caption: "Three illustrative documents for the query space adventure movie. The first document shares query words but is not about the topic. The second and third documents share no query words but are related in meaning."
-    columns: [Document, Shares query words, Related in meaning]
-    rows:
-      - ["Space Adventure Cooking Show", "Yes", "No"]
-      - ["A crew crosses the galaxy to find a new home", "No", "Yes"]
-      - ["Interstellar voyage to a distant star", "No", "Yes"]
-    note: "Lexical search would rank the first document highest and may miss the other two. Semantic search can rank the two related documents first. The results depend on the embedding model and the provider, and neither approach is always better."
-  cards:
-    - title: Lexical Search
-      text: Match words and textual patterns.
-      icon: file
-    - title: Semantic Search
-      text: Match related numerical representations.
-      icon: vector
+  title: Lexical vs. Semantic Search
+  subtitle: From Matching Words to Understanding Meaning.
+  text: "Lexical search primarily uses terms and textual matching signals. It is not limited to exact strings: lexical engines can use stemming, synonyms, analyzers, fuzzy matching and other relevance techniques. Semantic vector search compares numerical representations that may capture related concepts, so it can retrieve content that uses different words. Neither approach guarantees relevant results, and semantic quality depends on the embedding model. The following examples use one query and one illustrative collection."
+  query: How to fix a slow Java application
+  lexical:
+    title: Lexical Search
+    text: Textual relevance rewards documents that share the terms of the query, so the document that repeats the words ranks first.
+    label: "Illustrative lexical results for the query How to fix a slow Java application"
+    items:
+      - {title: How to fix a slow Java application, tag: Strong keyword overlap}
+      - {title: Troubleshooting slow Java applications, tag: Related keywords}
+      - {title: JVM performance tuning and optimization, tag: Less direct keyword overlap}
+  semantic:
+    title: Semantic Search
+    text: With compatible embeddings, the query and the documents are compared by meaning, so conceptually related documents can be retrieved even when the words differ.
+    label: "Illustrative semantic results for the query How to fix a slow Java application"
+    items:
+      - {title: JVM performance tuning and optimization, tag: Related technical concept}
+      - {title: Reducing latency in enterprise applications, tag: Related problem}
+      - {title: Identifying application bottlenecks, tag: Related intention}
+  note: "Both examples search the same illustrative collection and show only the top three results. They are not measured rankings from an actual database or embedding model, and no precision, recall or relevance scores are implied."
+  approaches:
+    title: Three Complementary Retrieval Approaches
+    text: Structured predicates, full-text lexical retrieval and semantic vector retrieval answer different questions. They are not interchangeable, not every traditional database is a lexical search engine, and they can coexist in the same application or database system.
+    cards:
+      - title: Structured Search
+        text: "Match attributes and business conditions. Example: year >= 2024"
+        icon: filter
+      - title: Lexical Search
+        text: "Match terms and textual relevance signals. Example: Java performance"
+        icon: file
+      - title: Semantic Search
+        text: "Retrieve related numerical representations. Example: Application optimization"
+        icon: vector
+    table:
+      caption: "Comparison of structured, lexical and semantic search by search basis, typical mechanism, exact matching, synonyms and conceptual similarity."
+      columns: [Aspect, Structured Search, Lexical Search, Semantic Search]
+      rows:
+        - [Search basis, Attribute values and conditions, Terms and textual signals, Numerical representations]
+        - [Typical mechanism, Comparisons and boolean predicates, Analyzed terms and relevance scoring, Nearest-neighbor retrieval by a similarity or distance measure]
+        - [Exact matching, Yes. Conditions match exactly., Yes. Terms and phrases can match exactly., Not the goal. Results are approximate or ranked by closeness.]
+        - [Synonyms, Only if the data models them, Possible through analyzers or synonym lists, May be captured by the embedding model]
+        - [Conceptual similarity, "No", Limited, Possible and dependent on the embedding model]
 
 hybrid:
   title: Hybrid Search
   subtitle: Combine Words and Meaning.
-  text: "Hybrid search combines traditional conditions with vector similarity. A query can require business conditions, such as a year or a category, and rank the remaining candidates by similarity. With Eclipse JNoSQL, metadata conditions are expressed in the same fluent search. Keyword relevance and result fusion are not part of this API, and they depend on the selected provider."
+  text: "In this documentation, hybrid search combines lexical and vector retrieval signals. A lexical branch contributes keyword relevance, a vector branch contributes semantic relevance, and a fusion step produces one ranked list."
   diagram:
-    label: "Hybrid search. A user query is evaluated through metadata conditions and vector similarity, and the two are combined into the matching results."
+    label: "Hybrid search. The user query Java application performance is evaluated by lexical search for keyword relevance and by vector search for semantic relevance. Ranking and fusion merge both results into ranked results."
     stages:
       - items:
           - title: User Query
-            text: Search for recent articles about Java performance.
+            text: Java application performance
             icon: search
       - items:
-          - title: Metadata Conditions
-            text: year >= 2024
-            icon: filter
-          - title: Vector Similarity
-            text: Closest embeddings
+          - title: Lexical Search
+            text: Keyword relevance
+            icon: file
+          - title: Vector Search
+            text: Semantic relevance
             icon: vector
       - items:
-          - title: Combined Results
-            text: Similar articles that satisfy the conditions.
+          - title: Ranking & Fusion
+            text: Merge the candidate lists
+            icon: layers
+      - items:
+          - title: Ranked Results
+            text: One combined list
             icon: check
             accent: true
-  code: |
-    List<Article> articles = template.search(Article.class)
-            .vector(queryVector)
-            .where("year").gte(2024)
-            .limit(Limit.of(10))
-            .result();
-  matters:
-    title: Business Filters Still Matter
-    text: Similarity finds related content, and business rules decide what is allowed to be returned. The same fluent API expresses both, using mapped attribute names.
-    table:
-      caption: "Business conditions and their Java expressions in a vector search: category equals, year at least, alternative category, and category excluded."
-      markdown: true
-      columns: [Business rule, Fluent API]
-      rows:
-        - [Only one category, '`.where("category").eq("performance")`']
-        - [Published since a year, '`.and("year").gte(2024)`']
-        - [Either of two categories, '`.where("category").eq("java").or("category").eq("jakarta")`']
-        - [Exclude a category, '`.and("category").ne("draft")`']
-      note: "Conditions are `eq`, `ne`, `gt`, `gte`, `lt` and `lte`, joined with `and` or `or`. They must come after `vector(...)` and before `limit(...)`."
-  note: Actual filtering support depends on the provider, and filtering is not necessarily applied in the vector index or in the same order everywhere.
+  fusion: "Fusion may combine ranks or appropriately normalized scores. Reciprocal Rank Fusion (RRF), for example, adds up the reciprocal of each candidate's rank position in every list, so it does not need comparable scores. Fusion is different from reranking, which reevaluates already retrieved candidates with another relevance mechanism."
+  table:
+    caption: "Retrieval approaches. Vector search retrieves by similarity, filtered vector search adds metadata conditions, hybrid search combines lexical and vector signals, and reranking reevaluates retrieved candidates."
+    plain: true
+    columns: [Approach, Description]
+    rows:
+      - [Vector Search, Retrieve candidates by vector similarity]
+      - [Filtered Vector Search, Combine similarity with structured metadata conditions]
+      - [Hybrid Search, Combine lexical and vector retrieval signals]
+      - [Reranking, Reevaluate retrieved candidates using another relevance mechanism]
+  note: "Hybrid search, fusion and reranking are architectural capabilities that depend on the provider or on additional components. `VectorTemplate` offers vector search with metadata conditions and does not combine lexical and semantic rankings automatically."
 
 metadata:
-  title: Metadata Filtering
+  title: Filtered Vector Search
   subtitle: Similar in Meaning. Valid for the Business.
-  text: "Vector search is often combined with metadata filters, so that the results are similar and also satisfy business conditions. The payload attributes of the entity are the metadata available to the conditions."
+  text: "Filtered vector search combines vector similarity retrieval with structured metadata conditions, so the results are similar and also satisfy business conditions. The payload attributes of the entity are the metadata available to the conditions."
   cards:
     - title: Category
       text: Search within one area, such as a product line.
@@ -476,13 +559,26 @@ metadata:
       text: Prefer recent or time-bounded content.
       icon: calendar
   code: |
-    List<Article> articles = template.search(Article.class)
+    var articles = template.search(Article.class)
             .vector(queryVector)
             .where("category").eq("performance")
             .and("year").gte(2024)
             .limit(Limit.of(10))
             .result();
   note: "`category` and `year` are attributes of the `Article` entity shown earlier. Fields such as language, tenant or published status work the same way when you map them. A condition needs a persisted attribute, and whether a provider evaluates it inside the vector index or after retrieval is provider-specific. Do not rely on filters as the only guard for tenant isolation without checking your provider's behavior."
+  matters:
+    title: Business Filters Still Matter
+    text: Similarity finds related content, and business rules decide what is allowed to be returned. The same fluent API expresses both, using mapped attribute names.
+    table:
+      caption: "Business conditions and their Java expressions in a vector search: category equals, year at least, alternative category, and category excluded."
+      markdown: true
+      columns: [Business rule, Fluent API]
+      rows:
+        - [Only one category, '`.where("category").eq("performance")`']
+        - [Published since a year, '`.and("year").gte(2024)`']
+        - [Either of two categories, '`.where("category").eq("java").or("category").eq("jakarta")`']
+        - [Exclude a category, '`.and("category").ne("draft")`']
+      note: "Conditions are `eq`, `ne`, `gt`, `gte`, `lt` and `lte`, joined with `and` or `or`. They must come after `vector(...)` and before `limit(...)`. Actual filtering support depends on the provider, and filtering is not necessarily applied in the vector index or in the same order everywhere."
 
 configuration:
   title: Indexing & Configuration
