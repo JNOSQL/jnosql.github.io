@@ -6,59 +6,106 @@ hero:
   headline: Beyond Exact Matches. Discover Similarity.
   subtitle: Search by Meaning, Not Just by Value.
   text: Build semantic search, recommendation and AI-powered applications with vector persistence using Eclipse JNoSQL.
-  why: Embeddings turn text, images and other data into numerical vectors, and similarity search retrieves the closest candidates for a query. Java applications use this for semantic search, recommendations and retrieval-augmented generation (RAG), keeping a familiar entity-based programming model instead of a provider-specific client.
+
+concept:
+  title: How Vector Databases Work
+  subtitle: Similar Information. Nearby Representations.
+  text: Information can be represented numerically, and a vector database retrieves the entries whose representations are most similar to, or closest to, a query vector according to a similarity or distance measure.
+  space:
+    caption: "Simplified two-dimensional illustration of a vector space with three groups of information, Software Engineering, Finance and Travel. A query vector is placed inside the Software Engineering group, and dashed lines connect it to its three nearest candidates."
+    label: Conceptual vector space
+    width: 640
+    height: 380
+    note: "A simplified two-dimensional illustration. Real embeddings usually have hundreds or thousands of dimensions, models do not always produce cleanly separated groups, and this is not an actual search result or benchmark."
+    query: {x: 170, y: 150, label: Query Vector, label_y: 184}
+    groups:
+      - label: Software Engineering
+        tone: software
+        cx: 190
+        cy: 150
+        rx: 150
+        ry: 105
+        label_x: 190
+        label_y: 40
+        points:
+          - {x: 115, y: 105, near: true}
+          - {x: 240, y: 120, near: true}
+          - {x: 205, y: 205, near: true}
+          - {x: 90, y: 175}
+          - {x: 275, y: 175}
+          - {x: 150, y: 70}
+      - label: Finance
+        tone: finance
+        cx: 500
+        cy: 100
+        rx: 105
+        ry: 65
+        label_x: 500
+        label_y: 22
+        points:
+          - {x: 445, y: 90}
+          - {x: 500, y: 60}
+          - {x: 545, y: 105}
+          - {x: 480, y: 120}
+      - label: Travel
+        tone: travel
+        cx: 470
+        cy: 280
+        rx: 120
+        ry: 65
+        label_x: 470
+        label_y: 365
+        points:
+          - {x: 410, y: 270}
+          - {x: 470, y: 245}
+          - {x: 520, y: 290}
+          - {x: 445, y: 310}
+    legend:
+      - {kind: query, label: Query vector, y: 340}
+      - {kind: near, label: Nearby candidates, y: 365}
+  cards:
+    - title: Vector Representations
+      text: Encode information numerically.
+      icon: vector
+    - title: Similarity
+      text: Compare numerical representations using a configured measure.
+      icon: calculator
+    - title: Nearest Neighbors
+      text: Retrieve candidates according to their similarity or distance.
+      icon: search
 
 workloads:
   title: Built for These Workloads
+  text: Vector databases are useful well beyond large language models and generative AI. Vector persistence stores and retrieves vectors; it does not generate embeddings, run AI inference or classify data on its own.
   items:
     - title: Semantic Search
-      text: Retrieve information based on meaning rather than exact keyword matches.
+      text: Retrieve related information beyond exact keyword matches.
       icon: search
+    - title: Retrieval-Augmented Generation
+      text: Retrieve relevant context for AI-powered applications.
+      icon: ai
     - title: Recommendation Systems
       text: Discover related products, content and user interests.
       icon: cart
-    - title: AI Assistants & RAG
-      text: Retrieve relevant context for AI-powered applications.
-      icon: ai
-    - title: Similarity Matching
-      text: Find near-duplicate or closely related items, such as similar articles, images or records.
-      icon: arrows-horizontal
-    - title: Hybrid Search
-      text: Combine vector similarity with metadata conditions.
-      icon: list-filter
-    - title: Classification & Clustering Support
-      text: Provide similar examples and nearest neighbors as context for classification and grouping workflows.
-      icon: blocks
+    - title: Multimodal Search
+      text: Find similar text, images, audio and other encoded information.
+      icon: layers
 
 integrations:
   title: Supported Integrations
-  text: Eclipse JNoSQL connects to vector databases through provider integrations, so the same mapped entities and search API can be used with the database that best fits your application requirements. Qdrant, Milvus and Weaviate are currently supported, and the list may grow as new integrations are added.
+  text: Eclipse JNoSQL connects to vector databases through provider integrations, so the same mapped entities and search API can be used with the database that best fits your application requirements. The list below is generated from the integration catalog and grows as new integrations are added.
   note: Supported features, similarity metrics and configuration options depend on the selected provider.
   label: Explore Supported Databases
   url: /docs/supported_dbs.html
 
 quickstart:
   title: Get Started in Three Steps
-  text: Start working with vector databases using Jakarta NoSQL and Eclipse JNoSQL.
+  text: Start working with Vector databases using Jakarta NoSQL and Eclipse JNoSQL.
   steps:
-    - title: Define Your Entity
-      text: Declare an identifier and the payload.
+    - title: Map Your Entity
+      text: Define vectors and metadata.
       icon: at-sign
-      anchor: vector-step-1-define-your-entity
-      code: |
-        @Entity
-        public class Article {
-
-            @Id
-            private String id;
-
-            @Column
-            private String content;
-        }
-    - title: Add Vector Fields & Metadata
-      text: Add the embedding and its attributes.
-      icon: vector
-      anchor: vector-step-2-add-vector-fields-and-metadata
+      anchor: vector-step-1-map-your-entity
       code: |
         @Entity
         public class Article {
@@ -70,7 +117,7 @@ quickstart:
             private String content;
 
             @Column
-            private String author;
+            private String category;
 
             @Column
             private int year;
@@ -78,36 +125,60 @@ quickstart:
             @Column
             private Vector embedding;
         }
-    - title: Search by Similarity
-      text: Retrieve the closest entities.
-      icon: search
-      anchor: vector-step-3-search-by-similarity
+      below: |
+        The attribute whose type implements `Vector` holds the numerical data, and the other persisted attributes are the payload associated with it. An entity declares one vector attribute, annotated with `@Column`. Getters, setters and constructors are omitted for brevity.
+    - title: Inject a Template
+      text: Obtain the vector persistence component.
+      icon: plug
+      anchor: vector-step-2-inject-a-template
       code: |
         @Inject
         VectorTemplate template;
+      below: |
+        `VectorTemplate` (`org.eclipse.jnosql.mapping.vector`) is a JNoSQL Specialization for vector databases, not a standardized Jakarta NoSQL interface. It extends the common template and is obtained through CDI injection when a vector integration is configured.
+    - title: Persist & Search
+      text: Store and retrieve similar information.
+      icon: search
+      anchor: vector-step-3-persist-and-search
+      code: |
+        template.insert(article);
 
-        // queryVector is produced by your embedding model.
-        Vector queryVector = DenseVector.of(0.10F, 0.42F, 0.80F);
+        var queryVector = DenseVector.of(
+                0.10F, 0.42F, 0.80F
+        );
 
-        List<Article> articles = template.search(Article.class)
+        var articles = template.search(Article.class)
                 .vector(queryVector)
                 .limit(Limit.of(10))
                 .result();
-  notice: "The attribute whose type implements `Vector` holds the numerical data, and the other persisted attributes are metadata (payload) associated with it. An entity declares one vector attribute, and it must be annotated with `@Column`. `VectorTemplate` belongs to the JNoSQL Specialization for vector databases, not to a standardized Jakarta NoSQL interface. The query vector must be compatible with the stored vectors and the provider's requirements, such as the number of dimensions. The embedding model that produces the vectors is outside the scope of the persistence layer."
+      below: |
+        `article` is a previously constructed `Article` containing a compatible vector representation, and `articles` is a `List<Article>`. The three-dimensional vector is illustrative: the query vector must be compatible with the stored vectors and the database configuration, for example in the number of dimensions. See [Indexing & Configuration](#indexing-and-configuration) and [Configuring a Vector Database](#6-configuring-a-vector-database) for the prerequisites.
+
+capabilities:
+  title: Explore Key Capabilities
+  items:
+    - {title: Object Mapping, text: "Entities, vectors and metadata", icon: at-sign, anchor: model-a-vector-entity, row: 1}
+    - {title: VectorTemplate, text: Specialized persistence, icon: vector, anchor: 9-vectortemplate-and-the-jakarta-nosql-template-api, row: 1}
+    - {title: Vector Representations, text: "Dense, sparse and multi-vector", icon: layers, anchor: vector-representations, row: 1}
+    - {title: Similarity & Distance, text: Understand similarity metrics, icon: calculator, anchor: similarity-and-distance, row: 2}
+    - {title: Semantic Search, text: Go beyond keyword matching, icon: search, anchor: lexical-versus-semantic-search, row: 2}
+    - {title: Fluent Vector Search, text: Retrieve similar entities, icon: list-filter, anchor: fluent-vector-search, row: 2}
+    - {title: Metadata & Thresholds, text: Apply business conditions, icon: filter, anchor: metadata-filtering, row: 3}
+    - {title: Hybrid Search, text: Combine retrieval approaches, icon: blocks, anchor: hybrid-search, row: 3}
+    - {title: Indexing & Performance, text: Balance recall and latency, icon: activity, anchor: indexing-and-configuration, row: 3}
+    - {title: Database Configuration, text: "Dimensions, metrics and indexes", icon: sliders, anchor: 6-configuring-a-vector-database, row: 4}
+    - {title: AI Integration, text: Embeddings and RAG, icon: ai, anchor: ai-and-rag-architecture, row: 4}
+    - {title: Portability & Limitations, text: Database-specific capabilities, icon: globe, anchor: trade-offs-what-to-consider, row: 4}
 
 entity:
   title: Model a Vector Entity
-  subtitle: A Regular Entity With One Vector Attribute.
-  text: A vector entity is a regular Jakarta NoSQL entity. It declares an identifier, descriptive attributes and one persisted attribute whose type implements `Vector`, annotated with `@Column`.
+  text: A vector entity is a regular Jakarta NoSQL entity with an identifier, descriptive attributes and one persisted attribute whose type implements `Vector`.
   code: |
     @Entity
     public class Article {
 
         @Id
         private String id;
-
-        @Column
-        private String title;
 
         @Column
         private String content;
@@ -121,49 +192,45 @@ entity:
         @Column
         private Vector embedding;
     }
-  note: "`title` and `content` describe the article, `category` and `year` are optional metadata that can be used in conditions, and `embedding` holds the numerical representation. The vector attribute is identified by its `Vector` type, not by its name. Constructors, getters and the embedding generation are omitted for brevity."
+  note: "`content`, `category` and `year` are the payload, and `category` and `year` can be used in metadata conditions. The vector attribute is identified by its `Vector` type, not by its name. Use `org.eclipse.jnosql.mapping.vector.Vector`, not `java.util.Vector`. A concrete type such as `DenseVector` can also be declared when the entity always stores that representation."
 
 anatomy:
-  title: Anatomy of a Vector Record
+  title: Anatomy of a Vector Entity
   subtitle: Identity. Representation. Context.
-  text: Conceptually, a persisted vector entity has an identifier, a vector and a payload. How each part is stored is up to the selected provider.
+  text: "Conceptually, a persisted vector entity has an identifier, a vector and a payload. The vector is the numerical representation used for similarity, while the payload holds ordinary business attributes that give it context and can be used in conditions. How each part is stored is up to the selected provider."
   diagram:
-    label: "Anatomy of the Article vector entity. An Article has four components: an identifier, business metadata, a vector representation and optional filtering attributes."
-    note: A conceptual model. Providers may serialize the identifier, vector and payload differently.
-    columns: 2
+    label: "Anatomy of the Article entity, a Java entity with three components: an identifier, a vector and a payload containing content, category and year."
+    note: "The mapping contract describes one vector attribute per entity. A MultiVector can hold several dense vectors inside that single attribute; it is not several independently mapped vector attributes. The generic example uses no provider-specific annotations."
+    columns: 3
     nodes:
       - title: Article
-        text: Java entity
+        text: Java Entity
         icon: database
         accent: true
     outputs:
-      - title: ID
-        text: Identifies the persisted entity.
+      - title: Identifier
+        text: Identify the persisted entity.
         icon: key
-        sample: "id = article-123"
-      - title: Business Metadata
-        text: Describes the content in domain terms.
-        icon: file
-        sample: "title, content"
-      - title: Vector Representation
-        text: Numerical data used for similarity search.
+        sample: "article-123"
+      - title: Vector
+        text: Represent numerical features.
         icon: vector
         sample: "[0.12, 0.45, 0.78]"
-      - title: Filtering Attributes
-        text: Optional attributes, such as category or year, used in metadata conditions.
-        icon: filter
-        sample: "category, year"
+      - title: Payload
+        text: Associate contextual information.
+        icon: file
+        sample: "content\ncategory\nyear"
 
 representations:
   title: Vector Representations
   subtitle: One Abstraction. Three Representations.
-  text: "`Vector` is the common Java abstraction. Choose the representation that matches the output of your embedding model and the capabilities of your provider."
+  text: "`Vector` is the common Java abstraction implemented by `DenseVector`, `SparseVector` and `MultiVector`. Choose the representation that matches the output of your embedding model and the capabilities of your provider; not every integration supports all three."
   diagram:
-    label: "Vector is the common abstraction with three implementations: DenseVector, SparseVector and MultiVector."
+    label: "Vector is the common Java abstraction with three implementations: DenseVector, SparseVector and MultiVector."
     columns: 3
     nodes:
       - title: Vector
-        text: Common Java abstraction
+        text: Common Java Abstraction
         icon: vector
         accent: true
     outputs:
@@ -171,43 +238,79 @@ representations:
         text: A value for every dimension.
         icon: grid
       - title: SparseVector
-        text: Only the non-zero values.
+        text: Indices and values.
         icon: list
       - title: MultiVector
         text: Several dense vectors.
         icon: layers
-  steps:
-    - title: DenseVector
-      text: One value per dimension.
-      icon: grid
-      anchor: vector-dense-vector
-      code: |
-        DenseVector vector = DenseVector.of(0.12F, 0.45F, 0.78F);
-      below: |
-        **When it makes sense:** semantic text embeddings, image similarity, recommendations and other machine learning features. Memory grows with the number of dimensions, so the dimension count affects storage and search cost. A dense vector needs at least one dimension, and every component must be finite.
-    - title: SparseVector
-      text: Indexed non-zero values.
-      icon: list
-      anchor: vector-sparse-vector
-      code: |
-        // [0, 0, 7, 0, 0, 0, 0, 0, 3, 0]
-        SparseVector vector = SparseVector.of(
-                10,
-                SparseVector.element(2, 7.0F),
-                SparseVector.element(8, 3.0F));
-      below: |
-        **When it makes sense:** many dimensions with few explicit values, such as lexical representations or sparse embedding models. Indices must be within range, unique and strictly increasing, and values must be finite and non-zero. Not every provider supports sparse vector indexing.
-    - title: MultiVector
-      text: Several dense vectors.
-      icon: layers
-      anchor: vector-multi-vector
-      code: |
-        MultiVector vector = MultiVector.of(
-                DenseVector.of(0.2F, 0.8F, 0.1F),
-                DenseVector.of(0.7F, 0.1F, 0.4F),
-                DenseVector.of(0.3F, 0.6F, 0.9F));
-      below: |
-        **When it makes sense:** one logical value represented by several parts, such as text segments, image regions or document sections. The vectors must not be empty and must have the same number of dimensions. Ranking and aggregation semantics depend on the provider.
+  dense:
+    title: Dense Representation
+    anchor: vector-dense-vector
+    text: "A `DenseVector` explicitly represents a value for every dimension. Dense vectors can also contain zero or negative values where the model and provider permit them; the positive values below are illustrative."
+    label: "Dense vector with six dimensions: 0.12, 0.45, 0.78, 0.31, 0.65 and 0.24."
+    cells:
+      - {index: 0, value: "0.12", height: 15}
+      - {index: 1, value: "0.45", height: 58}
+      - {index: 2, value: "0.78", height: 100}
+      - {index: 3, value: "0.31", height: 40}
+      - {index: 4, value: "0.65", height: 83}
+      - {index: 5, value: "0.24", height: 31}
+    code: |
+      var vector = DenseVector.of(
+              0.12F, 0.45F, 0.78F,
+              0.31F, 0.65F, 0.24F
+      );
+    note: "**Typical applications:** semantic embeddings, recommendation systems and image similarity. `DenseVector.of(float...)` requires at least one value and rejects `NaN` and infinite components. `values()` returns a copy, so the vector cannot be changed through the returned array."
+  sparse:
+    title: Sparse Representation
+    anchor: vector-sparse-vector
+    text: "A `SparseVector` represents selected dimensions using indices and values; every other dimension is implicitly zero. Sparse vectors are not always lexical, and dense vectors are not always semantic."
+    label: "Sparse vector with ten dimensions. Index 2 holds the value 7 and index 8 holds the value 3. All other positions are empty."
+    cells:
+      - {index: 0, value: "0", height: 0}
+      - {index: 1, value: "0", height: 0}
+      - {index: 2, value: "7", height: 100, active: true}
+      - {index: 3, value: "0", height: 0}
+      - {index: 4, value: "0", height: 0}
+      - {index: 5, value: "0", height: 0}
+      - {index: 6, value: "0", height: 0}
+      - {index: 7, value: "0", height: 0}
+      - {index: 8, value: "3", height: 43, active: true}
+      - {index: 9, value: "0", height: 0}
+    summary:
+      - {title: "Dimensions: 10", text: Positions in the vector, icon: grid}
+      - {title: "Indices: [2, 8]", text: Explicitly stored positions, icon: list}
+      - {title: "Values: [7, 3]", text: Values at those positions, icon: calculator}
+    code: |
+      var vector = SparseVector.of(
+              10,
+              SparseVector.element(2, 7.0F),
+              SparseVector.element(8, 3.0F)
+      );
+    note: "**Typical applications:** lexical embeddings and other high-dimensional sparse features. The dimension count must be positive, indices must be within range, unique and in strictly increasing order, and values must be finite and non-zero. `indices()` and `values()` return copies. Not every provider supports sparse vector indexing."
+  multi:
+    title: Multiple Representations
+    anchor: vector-multi-vector
+    text: "A `MultiVector` associates several dense representations with one logical vector attribute. It does not chunk documents, perform multimodal inference or generate embeddings; those steps happen before persistence."
+    diagram:
+      label: "One Article is represented by three dense vectors: [0.2, 0.8, 0.1], [0.7, 0.1, 0.4] and [0.3, 0.6, 0.9]."
+      columns: 3
+      nodes:
+        - title: Article
+          text: One logical vector attribute
+          icon: database
+          accent: true
+      outputs:
+        - {title: Dense Vector 1, text: "", icon: grid, sample: "[0.2, 0.8, 0.1]"}
+        - {title: Dense Vector 2, text: "", icon: grid, sample: "[0.7, 0.1, 0.4]"}
+        - {title: Dense Vector 3, text: "", icon: grid, sample: "[0.3, 0.6, 0.9]"}
+    code: |
+      var vector = MultiVector.of(
+              DenseVector.of(0.2F, 0.8F, 0.1F),
+              DenseVector.of(0.7F, 0.1F, 0.4F),
+              DenseVector.of(0.3F, 0.6F, 0.9F)
+      );
+    note: "**Typical applications:** document sections, image regions and multi-part representations. The vectors must not be empty and must all have the same number of dimensions. `vectors()` returns an immutable copy. Ranking and aggregation semantics, and whether the type is supported at all, depend on the provider."
 
 search_intro:
   title: Fluent Vector Search
