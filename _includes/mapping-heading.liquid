@@ -1,0 +1,10 @@
+{%- comment -%} Section heading block. Params: id, title, headline, subtitle (optional), text (optional, inline markdown), level (2 default, or 3 for a subsection), prefix (optional, such as "2. "). {%- endcomment -%}
+{%- if include.level == 3 -%}
+<h3 class="dm-subhead" id="{{ include.id }}">{{ include.prefix }}{{ include.title }}</h3>
+{%- else -%}
+<h2 id="{{ include.id }}">{{ include.prefix }}{{ include.title }}</h2>
+{%- endif %}
+<p class="dm-subtitle">{{ include.headline }}</p>
+{%- if include.subtitle or include.text %}
+<p class="dm-intro">{% if include.subtitle %}<strong>{{ include.subtitle }}</strong> {% endif %}{{ include.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
+{%- endif %}
