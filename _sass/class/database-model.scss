@@ -2490,3 +2490,47 @@ $chart-cyan: #00b8d9;
 .markdown-body .map-empty[hidden] {
   display: none;
 }
+
+// two-way stage arrows, attribute chips and logo images
+.markdown-body .dm-stages--both .dm-stage:not(:last-child)::after {
+  transform: translateX(8px) rotate(45deg);
+}
+
+.markdown-body .dm-stages--both .dm-stage:not(:last-child)::before {
+  position: absolute;
+  bottom: -19px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  content: "";
+  border: solid $brand-blue;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-16px) rotate(-135deg);
+}
+
+.markdown-body .dm-attrs {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.markdown-body .dm-attr {
+  padding: 1px 10px;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: #fff;
+  background: $brand-blue;
+  border-radius: 999px;
+}
+
+.markdown-body .dm-attr--muted {
+  font-weight: 400;
+  color: $text-secondary;
+  background: $note-bg;
+}
+
+.markdown-body .dm-stage-items img.dm-node-logo {
+  width: auto;
+  height: 28px;
+}
