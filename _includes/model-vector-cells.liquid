@@ -1,0 +1,12 @@
+{%- comment -%} Numerical vector visualization. Params: cells (list of index, value, height 0-100, active), label (accessible description). Each dimension is a cell with an optional bar. {%- endcomment -%}
+<figure class="dm-vcells{% if include.sparse %} dm-vcells--sparse{% endif %}" role="group" aria-label="{{ include.label }}">
+  <ol class="dm-vcells-list" aria-hidden="true">
+  {%- for cell in include.cells %}
+    <li class="dm-vcell{% if cell.active %} dm-vcell--active{% endif %}">
+      <span class="dm-vcell-index">{{ cell.index }}</span>
+      <span class="dm-vcell-bar"><span style="height: {{ cell.height }}%"></span></span>
+      <span class="dm-vcell-value">{{ cell.value }}</span>
+    </li>
+  {%- endfor %}
+  </ol>
+</figure>
