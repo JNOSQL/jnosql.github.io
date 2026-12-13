@@ -340,9 +340,9 @@ temporal:
           to: "15:00"
           selected: ["13:00", "14:00", "15:00"]
           markers:
-            - {time: "13:00", label: "now − 2h = 13:00"}
-            - {time: "15:00", label: "now = 15:00 (reference)"}
-          summary: "last(Duration.ofHours(2)) with a fixed reference time of 15:00 selects the window from 13:00 to 15:00, both inclusive: 13:00 (22.6°C), 14:00 (22.9°C) and 15:00 (23.8°C). The five earlier observations are outside the result."
+            - {time: "13:00", label: "Start: 13:00"}
+            - {time: "15:00", label: "Reference: 15:00"}
+          summary: "last(Duration.ofHours(2)) selects observations within the two-hour window relative to the fixed reference time of 15:00 UTC, from 13:00 (now - 2h) to 15:00 (now), both inclusive: 13:00 (22.6°C), 14:00 (22.9°C) and 15:00 (23.8°C). The five earlier observations are outside the result."
   kinds:
     title: Intermediate Versus Terminal Operations
     text: "The operations differ in what they return. Intermediate operations add a temporal condition and return a stage that can be composed further, where the integration supports it. Terminal operations execute the query and return a `List` directly."
