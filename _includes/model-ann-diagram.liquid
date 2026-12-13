@@ -1,0 +1,45 @@
+{%- comment -%} Related exact and approximate nearest-neighbor illustrations over the same query and candidates. Params: ann (label, exact[title, text, description], approximate[title, text, description], legend[query, candidate, result, explored]). The drawings are concepts, not execution traces. {%- endcomment -%}
+{%- assign points = "A:212:108,B:152:152,C:205:168,D:140:100,E:60:60,F:80:190,G:300:60,H:310:200,I:250:230,J:120:230,K:40:130,L:330:120,M:270:140,N:200:30" | split: "," -%}
+{%- assign kinds = "exact,approximate" | split: "," -%}
+<div class="dm-ann" role="group" aria-label="{{ include.ann.label }}">
+{%- for kind in kinds %}
+  {%- assign data = include.ann[kind] -%}
+  {%- if kind == "exact" -%}{%- assign results = "A,B,C" | split: "," -%}{%- assign lined = "A,B,C,D,E,F,G,H,I,J,K,L,M,N" | split: "," -%}{%- else -%}{%- assign results = "A,B,D" | split: "," -%}{%- assign lined = "A,B,D" | split: "," -%}{%- endif %}
+  <figure class="dm-ann-card">
+    <h3 class="dm-ann-title">{{ data.title }}</h3>
+    <p class="dm-ann-text">{{ data.text }}</p>
+    <svg class="dm-ann-svg" viewBox="0 0 360 290" role="img" aria-label="{{ data.title }}. {{ data.description }}" focusable="false">
+      {%- if kind == "approximate" %}
+      <ellipse class="dm-ann-region" cx="170" cy="115" rx="62" ry="42"/>
+      {%- endif %}
+      {%- for point in points %}
+        {%- assign p = point | split: ":" -%}
+        {%- if lined contains p[0] %}
+      <line class="dm-ann-line{% if results contains p[0] %} dm-ann-line--result{% endif %}" x1="180" y1="130" x2="{{ p[1] }}" y2="{{ p[2] }}"/>
+        {%- endif %}
+      {%- endfor %}
+      {%- for point in points %}
+        {%- assign p = point | split: ":" -%}
+        {%- if results contains p[0] %}
+      <circle class="dm-ann-pt dm-ann-pt--result" cx="{{ p[1] }}" cy="{{ p[2] }}" r="8"/>
+        {%- else %}
+      <circle class="dm-ann-pt" cx="{{ p[1] }}" cy="{{ p[2] }}" r="6"/>
+        {%- endif %}
+      {%- endfor %}
+      <path class="dm-ann-query" d="M180 119 L191 130 L180 141 L169 130 Z"/>
+      <g class="dm-ann-legend" aria-hidden="true">
+        <path class="dm-ann-query" d="M10 271 L17 278 L10 285 L3 278 Z"/>
+        <text x="22" y="283">{{ include.ann.legend.query }}</text>
+        <circle class="dm-ann-pt" cx="84" cy="278" r="6"/>
+        <text x="95" y="283">{{ include.ann.legend.candidate }}</text>
+        <circle class="dm-ann-pt dm-ann-pt--result" cx="182" cy="278" r="8"/>
+        <text x="195" y="283">{{ include.ann.legend.result }}</text>
+        {%- if kind == "approximate" %}
+        <ellipse class="dm-ann-region" cx="272" cy="278" rx="10" ry="8"/>
+        <text x="287" y="283">{{ include.ann.legend.explored }}</text>
+        {%- endif %}
+      </g>
+    </svg>
+  </figure>
+{%- endfor %}
+</div>
