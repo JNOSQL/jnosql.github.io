@@ -1,0 +1,40 @@
+{%- comment -%} Movie preference graph with identical scales on both axes (40 units per rating point). Params: graph (label, caption, x_title, y_title, note, people[name, x, y, shape, tone, label]). Vectors are told apart by marker shape and a text label, not only by color. {%- endcomment -%}
+{%- assign g = include.graph -%}
+<figure class="dm-chart dm-movie-graph">
+  <figcaption class="sr-only">{{ g.caption }}</figcaption>
+  <p class="dm-docs-label">{% include icon.liquid name="chart" %}<span>{{ g.label }}</span></p>
+  <svg class="dm-chart-svg" viewBox="0 0 560 480" aria-hidden="true" focusable="false">
+    {%- for i in (0..10) %}
+    {%- assign gx = i | times: 40 | plus: 60 %}
+    {%- assign gy = i | times: 40 | minus: 430 | times: -1 %}
+    <line class="dm-chart-grid" x1="{{ gx }}" x2="{{ gx }}" y1="30" y2="430"/>
+    <line class="dm-chart-grid" x1="60" x2="460" y1="{{ gy }}" y2="{{ gy }}"/>
+    <text class="dm-chart-tick" x="{{ gx }}" y="452" text-anchor="middle">{{ i }}</text>
+    <text class="dm-chart-tick" x="48" y="{{ gy }}" text-anchor="end" dominant-baseline="central">{{ i }}</text>
+    {%- endfor %}
+    <line class="dm-chart-axis" x1="60" x2="460" y1="430" y2="430"/>
+    <line class="dm-chart-axis" x1="60" x2="60" y1="30" y2="430"/>
+    <text class="dm-chart-title" x="260" y="475" text-anchor="middle">{{ g.x_title }}</text>
+    <text class="dm-chart-title" x="14" y="230" text-anchor="middle" transform="rotate(-90 14 230)">{{ g.y_title }}</text>
+    {%- for p in g.people reversed %}
+    {%- assign px = p.x | times: 40 | plus: 60 %}
+    {%- assign py = p.y | times: 40 | minus: 430 | times: -1 %}
+    <line class="dm-mg-vec dm-mg-vec--{{ p.tone }}" x1="60" y1="430" x2="{{ px }}" y2="{{ py }}"/>
+    {%- endfor %}
+    {%- for p in g.people %}
+    {%- assign px = p.x | times: 40 | plus: 60 %}
+    {%- assign py = p.y | times: 40 | minus: 430 | times: -1 %}
+    {%- case p.shape %}
+    {%- when "circle" %}<circle class="dm-mg-mark dm-mg-mark--{{ p.tone }}" cx="{{ px }}" cy="{{ py }}" r="9"/>
+    {%- when "square" %}<rect class="dm-mg-mark dm-mg-mark--{{ p.tone }}" x="{{ px | minus: 8 }}" y="{{ py | minus: 8 }}" width="16" height="16"/>
+    {%- when "triangle" %}<polygon class="dm-mg-mark dm-mg-mark--{{ p.tone }}" points="{{ px }},{{ py | minus: 10 }} {{ px | plus: 10 }},{{ py | plus: 8 }} {{ px | minus: 10 }},{{ py | plus: 8 }}"/>
+    {%- when "diamond" %}<polygon class="dm-mg-mark dm-mg-mark--{{ p.tone }}" points="{{ px }},{{ py | minus: 11 }} {{ px | plus: 11 }},{{ py }} {{ px }},{{ py | plus: 11 }} {{ px | minus: 11 }},{{ py }}"/>
+    {%- endcase %}
+    {%- endfor %}
+    <text class="dm-mg-label" x="472" y="236">Alice</text>
+    <text class="dm-mg-label" x="234" y="382">Bob</text>
+    <text class="dm-mg-label" x="434" y="186">Carol</text>
+    <text class="dm-mg-label" x="160" y="74">David</text>
+  </svg>
+  <p class="dm-chart-note">{{ g.note }}</p>
+</figure>
