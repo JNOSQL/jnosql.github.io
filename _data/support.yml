@@ -102,8 +102,64 @@ listing:
   criteria:
     label: View Listing Criteria
     icon: list
-    url: "#listing-criteria"
+    url: https://github.com/JNOSQL/jnosql.github.io/blob/main/SERVICE_PROVIDERS.md
   request:
     label: Request a Listing on GitHub
     icon: github
-    url: https://github.com/JNOSQL/jnosql.github.io/issues/new
+    url: "https://github.com/JNOSQL/jnosql.github.io/issues/new?title=Service%20provider%20listing%20request&body=Provider%20name%3A%0AIndividual%20or%20organization%3A%0ADescription%20%28concise%20and%20factual%29%3A%0AService%20categories%3A%0APublic%20website%3A%0APublic%20professional%20email%20%28optional%29%3A%0ATitle%20and%20credentials%20%28optional%29%3A%0A%0APublic%20information%20only.%20Please%20do%20not%20include%20private%20details%2C%20identity%20documents%2C%20customer%20information%20or%20contracts."
+
+criteria:
+  title: Listing Criteria
+  subtitle: Open Opportunities. Consistent Requirements.
+  text: A concise overview of the proposed listing policy. The complete policy is the single authoritative source.
+  items:
+    - title: Project involvement
+      icon: users
+      text: Active project involvement according to the published policy.
+    - title: Relevant services
+      icon: network
+      text: Professional services relevant to Eclipse JNoSQL.
+    - title: Factual information
+      icon: checklist
+      text: A name, a factual description and a public professional contact.
+    - title: Independent activities
+      icon: building
+      text: Commercial activities clearly distinct from the open-source project.
+    - title: Equal treatment
+      icon: list
+      text: Same presentation for every provider, listed alphabetically.
+    - title: Accurate information
+      icon: refresh
+      text: Published information is kept accurate and current.
+    - title: Transparent review
+      icon: git-pull-request
+      text: Decisions follow the published criteria, with conflicts of interest handled by another reviewer.
+  note: These are proposed project-specific criteria. They are not requirements imposed by the Eclipse Foundation.
+  link:
+    label: Read the Full Listing Policy
+    icon: checklist
+    url: https://github.com/JNOSQL/jnosql.github.io/blob/main/SERVICE_PROVIDERS.md
+
+neutrality:
+  title: Independence & Vendor Neutrality
+  subtitle: Open Source. Independent Expertise.
+  cards:
+    - title: Independent Providers
+      icon: shield-check
+      text: Professional services are offered independently by the listed providers. They are not operated, endorsed or guaranteed by the Eclipse JNoSQL project or the Eclipse Foundation.
+  text: The project provides a neutral directory and does not participate in commercial arrangements between providers and customers. A listing is not a certification or recommendation, and community support remains available to everyone through the project's open channels.
+  external: Professional website links open in a new browser tab, making it clear that you are leaving the Eclipse JNoSQL project website.
+
+cta:
+  title: Build Better. Together.
+  text: Explore the documentation, connect with the community and contribute to the future of Java persistence.
+  links:
+    - label: Documentation
+      icon: book
+      url: /docs/introduction.html
+    - label: GitHub
+      icon: github
+      url: https://github.com/eclipse-jnosql/jnosql
+    - label: Community
+      icon: message-square
+      url: https://accounts.eclipse.org/mailing-list/jnosql-dev
