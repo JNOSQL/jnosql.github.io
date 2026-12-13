@@ -468,6 +468,19 @@
   }
 }
 
+.markdown-body .dm-cards--2 {
+  @container (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-list--columns {
+  @container (min-width: 640px) {
+    column-count: 2;
+    column-gap: 32px;
+  }
+}
+
 .markdown-body .dm-cards--4 {
   @container (min-width: 560px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
