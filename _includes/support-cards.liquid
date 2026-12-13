@@ -1,0 +1,13 @@
+{%- comment -%} External link feature cards. Params: items (title, text, icon, label, url). Links open in a new tab, following the website external-link convention. {%- endcomment -%}
+<ul class="jd-features support-cards">
+{%- for card in include.items %}
+  <li class="jd-feature">
+    <a class="jd-feature-link" href="{{ card.url }}" target="_blank" rel="noopener noreferrer">
+      {%- include icon.liquid name=card.icon -%}
+      <span class="jd-feature-title">{{ card.title }}</span>
+      <span class="jd-feature-text">{{ card.text }}</span>
+      <span class="jd-feature-more">{{ card.label }}{% include icon.liquid name="external-link" %}<span class="sr-only"> (opens in a new tab)</span></span>
+    </a>
+  </li>
+{%- endfor %}
+</ul>
