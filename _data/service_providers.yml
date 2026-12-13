@@ -25,7 +25,7 @@ providers:
     credentials: Java Champion · Eclipse JNoSQL Project Lead
     image: /assets/images/providers/otavio-santana.webp
     image_alt: Portrait of Otavio Santana
-    website: https://otaviojava.com/
+    website: https://os.expert
     description: Independent consulting and training focused on enterprise Java, software architecture, cloud-native applications and polyglot persistence. Practical workshops covering Jakarta EE and modern software engineering.
     services:
       - architecture
