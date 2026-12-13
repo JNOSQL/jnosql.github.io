@@ -60,7 +60,7 @@ permalink: /docs/support.html
 {%- endfor %}
 {%- endcapture %}
 {%- if valid_count == 0 %}
-<p class="dm-notice sp-empty">{{ sup.directory.empty }} <a href="{{ sup.listing.criteria.url }}">{{ sup.listing.criteria.label }}</a></p>
+<p class="dm-notice sp-empty">{{ sup.directory.empty }} <a href="#listing-criteria">{{ sup.listing.criteria.label }}</a></p>
 {%- else %}
 <ul class="sp-list">{{ provider_cards }}</ul>
 <p class="dm-intro">{{ sup.directory.leaving }}</p>
@@ -70,9 +70,27 @@ permalink: /docs/support.html
 <section class="dm-section" aria-labelledby="become-a-listed-service-provider">
 {% include mapping-heading.liquid id="become-a-listed-service-provider" title=sup.listing.title text=sup.listing.text %}
 <div class="sp-actions">
-  <a class="btn home-btn home-btn-secondary" href="{{ sup.listing.criteria.url }}">{% include icon.liquid name=sup.listing.criteria.icon %}<span>{{ sup.listing.criteria.label }}</span></a>
+  <a class="btn home-btn home-btn-secondary" href="{{ sup.listing.criteria.url }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name=sup.listing.criteria.icon %}<span>{{ sup.listing.criteria.label }}</span>{% include icon.liquid name="external-link" %}<span class="sr-only"> (opens in a new tab)</span></a>
   <a class="btn home-btn home-btn-secondary" href="{{ sup.listing.request.url }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name=sup.listing.request.icon %}<span>{{ sup.listing.request.label }}</span>{% include icon.liquid name="external-link" %}<span class="sr-only"> (opens in a new tab)</span></a>
 </div>
 <p class="dm-intro">{{ sup.listing.privacy }}</p>
 </section>
+
+<section class="dm-section" id="listing-criteria" aria-labelledby="listing-criteria-title">
+{% include mapping-heading.liquid id="listing-criteria-title" title=sup.criteria.title headline=sup.criteria.subtitle text=sup.criteria.text %}
+{% include model-cards.liquid items=sup.criteria.items columns=3 %}
+<p class="dm-intro dm-notice">{{ sup.criteria.note }}</p>
+<div class="sp-actions">
+  <a class="btn home-btn home-btn-secondary" href="{{ sup.criteria.link.url }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name=sup.criteria.link.icon %}<span>{{ sup.criteria.link.label }}</span>{% include icon.liquid name="external-link" %}<span class="sr-only"> (opens in a new tab)</span></a>
+</div>
+</section>
+
+<section class="dm-section" aria-labelledby="independence-vendor-neutrality">
+{% include mapping-heading.liquid id="independence-vendor-neutrality" title=sup.neutrality.title headline=sup.neutrality.subtitle %}
+{% include model-cards.liquid items=sup.neutrality.cards columns=1 %}
+<p class="dm-intro">{{ sup.neutrality.text }}</p>
+<p class="dm-intro">{{ sup.neutrality.external }}</p>
+</section>
+
+{% include mr-cta.liquid cta=sup.cta id="support-cta-title" %}
 </div>
