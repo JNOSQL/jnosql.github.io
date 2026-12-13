@@ -1,6 +1,6 @@
-{%- comment -%} Compact icon cards. Params: items (title, text, icon, optional code), columns (optional, 3 or 6). {%- endcomment -%}
+{%- comment -%} Compact icon cards. Params: items (title, text, icon, optional code, optional chips), columns (optional, 3 or 6). {%- endcomment -%}
 <ul class="dm-cards dm-cards--{{ include.columns | default: 3 }}">
 {%- for card in include.items %}
-  <li class="dm-card">{% include icon.liquid name=card.icon %}<span><strong>{{ card.title }}</strong><span>{{ card.text }}</span>{% if card.code %}<code class="dm-node-code">{{ card.code }}</code>{% endif %}</span></li>
+  <li class="dm-card">{% include icon.liquid name=card.icon %}<span><strong>{{ card.title }}</strong><span>{{ card.text }}</span>{% if card.code %}<code class="dm-node-code">{{ card.code }}</code>{% endif %}{% if card.chips %}<span class="map-chips">{% for chip in card.chips %}<code>{{ chip }}</code>{% endfor %}</span>{% endif %}</span></li>
 {%- endfor %}
 </ul>
