@@ -1,7 +1,7 @@
 {%- comment -%} Temporal line chart whose highlighted observations follow the selected step of a jakarta-data-steps selector (visuals tagged data-for="<step anchor>"). Params: chart (label, legend_selected, legend_other, caption, x_title, y_title, y_min, y_max, y_step, unit, points[time, value], ops[anchor, selected (result order), from, to, markers[time, label], ranked, summary]). The first op is shown without JavaScript. {%- endcomment -%}
 {%- assign c = include.chart -%}
-{%- assign w = 640 -%}{%- assign h = 380 -%}
-{%- assign left = 74 -%}{%- assign right = 28 -%}{%- assign top = 58 -%}{%- assign bottom = 70 -%}
+{%- assign w = 640 -%}{%- assign h = 414 -%}
+{%- assign left = 74 -%}{%- assign right = 46 -%}{%- assign top = 88 -%}{%- assign bottom = 74 -%}
 {%- assign plot_w = w | minus: left | minus: right -%}
 {%- assign plot_h = h | minus: top | minus: bottom -%}
 {%- assign n = c.points | size -%}
@@ -36,9 +36,9 @@
       {%- for m in op.markers %}
       {%- for p in c.points %}{% if p.time == m.time %}{% assign mx = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}{% endif %}{% endfor %}
       {%- assign anchor = "middle" -%}
-      {%- if mx > 520 %}{% assign anchor = "end" %}{% elsif mx < 150 %}{% assign anchor = "start" %}{% endif %}
-      <line class="dm-temporal-boundary" x1="{{ mx }}" x2="{{ mx }}" y1="{{ top | minus: 12 }}" y2="{{ axis_y }}"/>
-      <text class="dm-chart-legend dm-temporal-marker" x="{{ mx }}" y="{{ top | minus: 18 }}" text-anchor="{{ anchor }}">{{ m.label }}</text>
+      {%- if mx > 500 %}{% assign anchor = "end" %}{% elsif mx < 150 %}{% assign anchor = "start" %}{% elsif op.markers.size > 1 %}{% assign anchor = "end" %}{% endif %}
+      <line class="dm-temporal-boundary" x1="{{ mx }}" x2="{{ mx }}" y1="{{ top | minus: 14 }}" y2="{{ axis_y }}"/>
+      <text class="dm-chart-legend dm-temporal-marker" x="{{ mx }}" y="{{ top | minus: 24 }}" text-anchor="{{ anchor }}">{{ m.label }}</text>
       {%- endfor %}
     </g>
     {%- endfor %}
@@ -47,7 +47,7 @@
     {%- assign x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}
     {%- assign y = c.y_max | minus: p.value | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}
     <circle class="dm-chart-point dm-temporal-point" cx="{{ x }}" cy="{{ y }}" r="6"/>
-    <text class="dm-chart-tick" x="{{ x }}" y="{{ axis_y | plus: 22 }}" text-anchor="middle">{{ p.time }}</text>
+    <text class="dm-chart-tick" x="{{ x }}" y="{{ axis_y | plus: 26 }}" text-anchor="middle">{{ p.time }}</text>
     {%- endfor %}
     {%- for op in c.ops %}
     <g data-for="{{ op.anchor }}"{% unless forloop.first %} hidden{% endunless %}>
@@ -56,7 +56,7 @@
       {%- assign x = plot_w | times: 1.0 | divided_by: gaps | times: forloop.index0 | plus: left | round: 1 %}
       {%- assign y = c.y_max | minus: p.value | times: 1.0 | divided_by: span | times: plot_h | plus: top | round: 1 %}
       <circle class="dm-chart-point dm-temporal-selected" cx="{{ x }}" cy="{{ y }}" r="9"/>
-      <text class="dm-chart-value dm-temporal-value" x="{{ x }}" y="{{ y | minus: 18 }}" text-anchor="middle">{{ p.value }}{{ c.unit }}</text>
+      <text class="dm-chart-value dm-temporal-value" x="{{ x }}" y="{{ y | minus: 18 }}" text-anchor="{% if forloop.first %}start{% else %}middle{% endif %}">{{ p.value }}{{ c.unit }}</text>
       {%- if op.ranked %}
       {%- for s in op.selected %}{% if s == p.time %}{% assign rank = forloop.index %}{% endif %}{% endfor %}
       <text class="dm-chart-legend dm-temporal-rank" x="{{ x }}" y="{{ y | plus: 34 }}" text-anchor="middle">#{{ rank }}</text>
