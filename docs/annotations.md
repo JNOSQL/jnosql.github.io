@@ -58,154 +58,158 @@ Not every annotation you will meet belongs to Jakarta NoSQL. CDI qualifiers, Jak
 
 This page is a quick reference. The individual guides explain persistence operations for each model: [Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html) and [Vector](/docs/vector.html).
 
-## 2. Basic Entity Mapping
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="2-basic-entity-mapping">
+{% include mapping-heading.liquid id="2-basic-entity-mapping" prefix="2. " title=map.basic.title headline=map.basic.headline subtitle=map.basic.subtitle text=map.basic.text %}
+{% include model-cards.liquid items=map.basic.cards columns=3 %}
+{% include model-code.liquid code=map.basic.code label="Product entity mapped with Entity, Id and Column" %}
+{% include model-diagram.liquid diagram=map.basic.representation %}
+</section>
+</div>
 
-`@Entity`, `@Id` and `@Column` are the core of the mapping.
+### Mapping Contract {#basic-mapping-contract}
 
-```java
-import jakarta.nosql.Column;
-import jakarta.nosql.Entity;
-import jakarta.nosql.Id;
-
-@Entity
-public class Product {
-
-    @Id
-    private String id;
-
-    @Column
-    private String name;
-
-    @Column("unit_price")
-    private BigDecimal price;
-
-    @Column
-    private List<String> tags;
-
-    // constructors, getters and setters
-}
-```
-
-* `@Entity` names the database structure after the simple class name by default, and `@Entity("products")` overrides it. What the structure is depends on the model: a collection, a bucket, a column family, or a vertex or edge label. The `name` attribute defines the name used in `FROM` clauses of queries when it should differ from the class name.
-* `@Id` is required: according to the Jakarta NoSQL API, an entity must have an identifier, and `@Column` alone does not establish identity. Identifier types are primitives and their wrappers, `String`, `UUID`, `BigDecimal` and `BigInteger`, or a type adapted with `@Convert`. Whether a null identifier is rejected or generated depends on the database and provider.
-* `@Column` marks an attribute as persistent. Attributes without it are not persisted.
-
-The entity can be instantiated through a no-argument constructor that is public, protected or package-private, or through a single constructor whose parameters are annotated with `@Id` and `@Column`. If both exist, the annotated constructor is preferred. Records can be entities as well:
-
-```java
-@Entity
-public record Product(@Id String id, @Column String name, @Column BigDecimal price) {
-}
-```
+* `@Entity` targets a class, or a record, and names the database structure after the simple class name by default; `@Entity("products")` overrides it. What the structure is depends on the model: a collection, a bucket, a column family, or a vertex or edge label. The `name` attribute defines the name used in `FROM` clauses of queries when it should differ from the class name. Interfaces and enums cannot be entities.
+* `@Id` is required: according to the Jakarta NoSQL API, an entity must have an identifier, and `@Column` alone does not establish identity. It targets a field or a constructor parameter. Identifier types are primitives and their wrappers, `String`, `UUID`, `BigDecimal` and `BigInteger`, or a type adapted with `@Convert`; the API adds that supported identifier types depend on the database model and provider, so no type is universally required. Whether a null identifier is rejected or generated depends on the database and provider.
+* `@Column` marks an attribute as persistent and targets a field or a constructor parameter. Attributes without it are not persisted by models that map attribute by attribute, and the default mapped name is the Java attribute name. Key-value providers may instead serialize the whole entity as one value, so `@Column` does not necessarily control which fields are serialized there.
+* Persistable attributes are basic Java types, collections such as `List<String>`, embeddable types (see [Embedded Objects](#3-embedded-objects)) and types adapted with `@Convert`. Which types a database stores is decided by the provider, so an unsupported type needs a converter or a different model.
 
 Jakarta NoSQL mapping is not the same as Jakarta Persistence mapping; do not assume that JPA behavior applies to these annotations.
 
-## 3. Embedded Objects
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="customize-your-mapping">
+{% include mapping-heading.liquid level=3 id="customize-your-mapping" title=map.customize.title headline=map.customize.headline text=map.customize.text %}
+{% include jakarta-data-steps.liquid items=map.customize.steps choice=true label="Mapping annotation" %}
+</section>
+</div>
 
-`@Embeddable` declares a value type stored as part of its owning entity. It has no identity of its own, so `@Id` is not required, but it needs at least one `@Column` attribute.
+### Annotation Contract {#annotation-contract}
+
+* **Attributes and defaults.** `@Entity` has `value` and `name`, both defaulting to the simple class name. `@Id` has `value`, defaulting to `_id`. `@Column` has `value`, defaulting to the Java attribute name, and `udt`, which names a database type for [GROUPING](#flat-vs-grouping) embeddables. The [Quick Annotation Reference](#1-quick-annotation-reference) lists every annotation and target.
+* **Identifier restrictions.** The identifier of an entity is mapped by `@Id` on a field or constructor parameter. The name from `@Id("sku")` and the identifier value are separate concerns: providers decide the physical identifier name, such as `_id` or `_key`, how a missing value is handled, and whether a generation strategy exists. A time-series provider may require a temporal identifier, and a vector provider may impose its own restrictions.
+* **Naming.** `@Entity` names the structure, and `name` names the entity in queries. `@Column` and `@Id` name attributes. Queries refer to the Java attribute name, which the implementation maps to the persistence name.
+* **Provider-specific behavior.** The mapped names are logical. How they become a collection, bucket, column family, row key, document field or property is provider behavior.
+
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="classes-constructors-records">
+{% include mapping-heading.liquid level=3 id="classes-constructors-records" title=map.styles.title headline=map.styles.headline text=map.styles.text %}
+{% include jakarta-data-steps.liquid items=map.styles.steps choice=true label="Java modeling style" %}
+</section>
+</div>
+
+### Constructor and Record Contract {#constructor-contract}
+
+* **Selection.** The provider instantiates an entity through a no-argument constructor, which may be public, protected or package-private, or through a constructor whose parameters are annotated with `@Id` and `@Column`. If both exist, the annotated constructor is preferred. If no constructor has mapping annotations, the no-argument constructor is used.
+* **Multiple constructors.** Only one constructor should carry mapping annotations. A constructor that mixes annotated and unannotated parameters is not defined by the specification, and Eclipse JNoSQL throws a `ConstructorException` when a class has neither a no-argument constructor nor an annotated one.
+* **Parameter matching.** A parameter is matched through the name in its annotation, `@Id` defaults to `_id`, and a record component falls back to its component name. Keep parameter names equal to the mapped attribute names.
+* **Fields and final attributes.** Fields can be `final` when the constructor assigns them. Keep the field annotations as well, because the API requires field annotations for writing in embeddable types.
+* **Records.** Records can be entities and embeddables. A record entity needs an `@Id` component.
+
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="3-embedded-objects">
+{% include mapping-heading.liquid id="3-embedded-objects" prefix="3. " title=map.embedded.title headline=map.embedded.headline subtitle=map.embedded.subtitle text=map.embedded.text %}
+{% include model-stages.liquid diagram=map.embedded.diagram %}
+{% include model-code.liquid code=map.embedded.details_code label="ProductDetails embeddable" %}
+{% include model-code.liquid code=map.embedded.owner_code label="Product entity with an embedded ProductDetails attribute" %}
+</section>
+</div>
+
+`@Embeddable` declares a value type stored as part of its owning entity. It has no identity of its own, so `@Id` is not required, but it needs at least one `@Column` attribute. It is a close relative of a domain-driven design value object: owned by an entity and defined by its attributes, with no separate lifecycle. An embeddable does not become an independently persisted entity.
+
+* **Owning attribute.** The entity declares the embedded attribute with `@Column`, as `details` above. One embeddable type can be reused by several entities.
+* **Requirements.** The embeddable is a non-abstract, non-final top-level or static inner class, with a no-argument constructor that may be public, protected or package-private, or a constructor whose parameters are annotated with `@Column`. Enums and interfaces cannot be embeddable.
+* **Constructors and records.** Constructor annotations build the instance when reading, and field annotations are required for writing. Records can be embeddable too:
 
 ```java
-import jakarta.nosql.Column;
-import jakarta.nosql.Embeddable;
-
 @Embeddable
-public class ProductDetails {
-
-    @Column
-    private String manufacturer;
-
-    @Column
-    private String warranty;
-}
-
-@Entity
-public class Product {
-
-    @Id
-    private String id;
-
-    @Column
-    private ProductDetails details;
+public record ProductDetails(
+        @Column String manufacturer,
+        @Column String warranty
+) {
 }
 ```
 
-The `value` attribute selects the strategy:
+* **Nested composition.** An embeddable can hold instances of other embeddable types.
+* **Collections.** Entity attributes that hold embeddables inside collection types depend on the provider. Eclipse JNoSQL's own mapping tests, for example, map a record entity with a `Map<String, ProgramRecord>` attribute, where `ProgramRecord` is an embeddable.
+* **Naming collisions and restrictions.** Flat attributes share the namespace of the owning type, so names can clash; see the strategies below. The physical representation depends on the selected model and provider.
 
-* `FLAT` (the default) stores the embedded attributes together with the owning entity's attributes. Every implementation is required to support it.
-* `GROUPING` stores the embedded value as a structured type under the attribute name. Support and behavior vary by database, and a provider may require extra configuration such as `@Column(udt = "...")`; an unsupported strategy can raise `UnsupportedOperationException` or `MappingException`.
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="flat-vs-grouping">
+{% include mapping-heading.liquid level=3 id="flat-vs-grouping" title=map.strategies.title headline=map.strategies.headline text=map.strategies.text %}
+{% include model-stages.liquid diagram=map.strategies.diagram %}
+{% include model-diagram.liquid diagram=map.strategies.representations %}
+<p class="dm-intro"><strong>FLAT</strong> is the default strategy and needs no attribute.</p>
+{% include model-code.liquid code=map.strategies.flat_code label="FLAT embeddable configuration" %}
+<p class="dm-intro"><strong>GROUPING</strong> is selected with the <code>Embeddable.EmbeddableType</code> enum.</p>
+{% include model-code.liquid code=map.strategies.grouping_code label="GROUPING embeddable configuration" %}
+{% include model-table.liquid table=map.strategies.table plain=true %}
+</section>
+</div>
 
-```java
-@Embeddable(Embeddable.EmbeddableType.GROUPING)
-public class ProductDetails { /* ... */ }
-```
+`@Embeddable` accepts an `Embeddable.EmbeddableType` value, `FLAT` (the default) or `GROUPING`. Every implementation is required to support `FLAT`. Support and behavior of `GROUPING` vary by database, and a provider may require extra configuration such as `@Column(udt = "...")`; an unsupported strategy can raise `UnsupportedOperationException` or `MappingException`.
 
-The physical representation depends on the selected model and provider. An embedded Java object does not automatically become a native Cassandra or ScyllaDB user-defined type; see the [Wide-Column guide](/docs/column.html) for provider-specific UDT mapping, and the [Document guide](/docs/document.html) for sub-documents.
+Grouped embedded mapping is not a native user-defined type. `GROUPING` asks the provider to keep the embedded attributes in a structured type, and `@Column(udt = "product_details")` on the owning attribute names a database type where the provider supports native UDTs. An embedded Java object does not automatically become a native Cassandra or ScyllaDB user-defined type. See [Embedded Documents](/docs/document.html#embedded-documents) in the Document guide and [Native UDT Mapping](/docs/column.html#native-udt-mapping) in the Wide-Column guide.
 
-## 4. Inheritance Mapping
-
-Two different mechanisms exist, and they should not be confused.
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="4-inheritance-mapping">
+{% include mapping-heading.liquid id="4-inheritance-mapping" prefix="4. " title=map.inheritance.title headline=map.inheritance.headline text=map.inheritance.text %}
+</section>
+</div>
 
 * **Inheriting mapped attributes.** `@MappedSuperclass` shares attributes with subclasses. The superclass is not persistent and has no database structure of its own; its mappings are applied to each entity that extends it.
 * **Persisting an entity hierarchy.** `@Inheritance` stores the entities of a hierarchy together, using a discriminator to tell them apart.
 
-### Mapped Superclass
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="mapped-superclass">
+{% include mapping-heading.liquid level=3 id="mapped-superclass" title=map.inheritance.superclass.title headline=map.inheritance.superclass.subtitle text=map.inheritance.superclass.text %}
+{% include model-stages.liquid diagram=map.inheritance.superclass.diagram %}
+{% include model-code.liquid code=map.inheritance.superclass.superclass_code label="CatalogItem mapped superclass" %}
+{% include model-code.liquid code=map.inheritance.superclass.product_code label="Product entity extending CatalogItem" %}
+{% include model-code.liquid code=map.inheritance.superclass.service_code label="Service entity extending CatalogItem" %}
+</section>
+</div>
 
-```java
-@MappedSuperclass
-public abstract class CatalogItem {
+* **Identifier and attributes.** The `@Id` and `@Column` attributes of the mapped superclass are mapped in the context of each entity that extends it, so every `Product` and `Service` has an identifier and a name. An entity still needs an identifier.
+* **Annotation placement.** Use the same mapping annotations as in an entity. The superclass carries `@MappedSuperclass` and no `@Entity`.
+* **Queries.** A mapped superclass does not provide polymorphic queries; `Product` and `Service` are separate entities.
+* **Provider restrictions.** How the inherited mapping is applied is up to the provider.
 
-    @Id
-    protected String id;
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="entity-hierarchy">
+{% include mapping-heading.liquid level=3 id="entity-hierarchy" title=map.inheritance.hierarchy.title headline=map.inheritance.hierarchy.subtitle text=map.inheritance.hierarchy.text %}
+{% include model-stages.liquid diagram=map.inheritance.hierarchy.diagram %}
+{% include model-code.liquid code=map.inheritance.hierarchy.code label="Notification hierarchy with EmailNotification and SmsNotification" %}
+</section>
+</div>
 
-    @Column
-    protected String name;
-}
+* **Root entity.** `@Inheritance` goes on the root of the hierarchy, which may be a regular or an abstract class. It is the `jakarta.nosql.Inheritance` annotation; do not import Jakarta Persistence inheritance annotations or strategies.
+* **Strategy.** Jakarta NoSQL defines one hierarchy mapping: the database structure holds the attributes of every class in the hierarchy. It does not define the relational joined or table-per-class strategies.
+* **Concrete entities.** Subclasses are annotated with `@Entity` and, as concrete entity classes, can carry `@DiscriminatorValue`. They use the entity name of the class annotated with `@Inheritance`.
+* **Identifier.** The `@Id` of the root is shared by the hierarchy.
+* **Abstract entity types.** The root may be abstract, as `Notification` is, and `@DiscriminatorValue` is specified on concrete entity classes.
+* **Polymorphic retrieval and provider restrictions.** Inheritance support and the way hierarchies are stored differ between databases, so check your provider's documentation before relying on polymorphic queries.
 
-@Entity
-public class Product extends CatalogItem {
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="discriminator-mapping">
+{% include mapping-heading.liquid level=3 id="discriminator-mapping" title=map.inheritance.discriminator.title headline=map.inheritance.discriminator.headline text=map.inheritance.discriminator.text %}
+<h4 id="discriminator-column">@DiscriminatorColumn</h4>
+<p class="dm-intro">Names the discriminator attribute and goes on the root of the hierarchy. The default name is <code>dtype</code>, and the example sets it to <code>type</code>.</p>
+{% include model-code.liquid code=map.inheritance.discriminator.column_code label="Notification root with DiscriminatorColumn" %}
+<h4 id="discriminator-value">@DiscriminatorValue</h4>
+<p class="dm-intro">Sets the value that identifies a concrete entity type. It can only be specified on a concrete entity class, and the default is the simple class name, so <code>EmailNotification</code> would be stored as <code>EmailNotification</code> without it.</p>
+{% include model-code.liquid code=map.inheritance.discriminator.value_code label="EmailNotification with DiscriminatorValue" %}
+{% include model-diagram.liquid diagram=map.inheritance.discriminator.representations %}
+</section>
+</div>
 
-    @Column
-    protected BigDecimal price;
-}
-```
+The column holds the type information for every entity in the hierarchy, so the provider can map a stored entity to its concrete class, here `EmailNotification` or `SmsNotification`. Both annotations are optional: without them the discriminator attribute is `dtype` and the value is the simple class name.
 
-### Entity Hierarchy
-
-`@Inheritance` goes on the root of the hierarchy. The root may be abstract. According to the API, the database structure holds the attributes of every class in the hierarchy, and subclasses use the entity name of the class annotated with `@Inheritance`.
-
-`@DiscriminatorColumn` names the discriminator attribute (default `dtype`), and `@DiscriminatorValue` sets the value for a concrete entity (default: the simple class name).
-
-```java
-@Entity
-@Inheritance
-@DiscriminatorColumn("type")
-public abstract class Notification {
-
-    @Id
-    private String id;
-
-    @Column
-    private String recipient;
-}
-
-@Entity
-@DiscriminatorValue("SMS")
-public class SmsNotification extends Notification {
-
-    @Column
-    private String phoneNumber;
-}
-
-@Entity
-@DiscriminatorValue("EMAIL")
-public class EmailNotification extends Notification {
-
-    @Column
-    private String email;
-}
-```
-
-Inheritance support and the way hierarchies are stored differ between databases, so check your provider's documentation before relying on polymorphic queries.
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="inheritance-comparison">
+{% include mapping-heading.liquid level=3 id="inheritance-comparison" title="Inheritance Comparison" headline="Mapped Superclass or Entity Inheritance?" %}
+{% include model-table.liquid table=map.inheritance.table plain=true %}
+</section>
+</div>
 
 ## 5. Attribute Conversion
 
