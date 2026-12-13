@@ -1849,3 +1849,405 @@ $chart-cyan: #00b8d9;
     font-size: 10px;
   }
 }
+
+// similarity metric cards
+.markdown-body .dm-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 0;
+  margin: 0 0 16px;
+  list-style: none;
+
+  @container (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-metric {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  margin: 0;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    color: $text-secondary;
+  }
+}
+
+.markdown-body .dm-metric-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  font-size: 18px;
+  color: $brand-navy;
+  border: 0;
+
+  svg.icon {
+    flex: none;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .dm-metric .dm-metric-question {
+  font-weight: 700;
+  color: $brand-blue;
+}
+
+.markdown-body .dm-metric-figure {
+  padding: 6px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.markdown-body .dm-metric-formula {
+  overflow-x: auto;
+
+  code {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+.markdown-body .dm-metric .dm-metric-example {
+  padding: 8px 10px;
+  font-size: 14px;
+  color: $text-heading;
+  background: #fff;
+  border-left: 3px solid $brand-blue;
+  border-radius: 4px;
+}
+
+.markdown-body .dm-geo-axis,
+.markdown-body .dm-geo-grid {
+  fill: none;
+  stroke: $border-color;
+  stroke-width: 1.5;
+}
+
+.markdown-body .dm-geo-vec {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &--a {
+    stroke: $brand-blue;
+  }
+
+  &--b {
+    stroke: $brand-navy;
+  }
+}
+
+.markdown-body .dm-geo-link,
+.markdown-body .dm-geo-proj {
+  stroke: $chart-cyan;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+}
+
+.markdown-body .dm-geo-proj {
+  stroke-dasharray: none;
+  stroke-width: 5;
+  opacity: 0.55;
+}
+
+.markdown-body .dm-geo-arc {
+  fill: none;
+  stroke: $chart-cyan;
+  stroke-width: 3;
+}
+
+.markdown-body .dm-geo-dot {
+  stroke: #fff;
+  stroke-width: 2;
+
+  &--a {
+    fill: $brand-blue;
+  }
+
+  &--b {
+    fill: $brand-navy;
+  }
+}
+
+.markdown-body .dm-geo-label {
+  font-size: 16px;
+  font-weight: 700;
+  fill: $text-heading;
+}
+
+// movie preference graph and calculator
+.markdown-body .dm-mg-vec {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+
+  &--reference {
+    stroke: $brand-blue;
+    stroke-width: 6;
+    opacity: 0.45;
+  }
+
+  &--navy {
+    stroke: $brand-navy;
+  }
+
+  &--cyan {
+    stroke: $chart-cyan;
+  }
+
+  &--neutral {
+    stroke: $text-secondary;
+    stroke-dasharray: 8 5;
+  }
+}
+
+.markdown-body .dm-mg-mark {
+  stroke: #fff;
+  stroke-width: 2;
+
+  &--reference {
+    fill: $brand-blue;
+  }
+
+  &--navy {
+    fill: $brand-navy;
+  }
+
+  &--cyan {
+    fill: $chart-cyan;
+  }
+
+  &--neutral {
+    fill: $text-secondary;
+  }
+}
+
+.markdown-body .dm-mg-label {
+  font-size: 18px;
+  font-weight: 700;
+  fill: $text-heading;
+  stroke: #fff;
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+.markdown-body .dm-sim {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+
+  > * {
+    margin: 0;
+  }
+}
+
+.markdown-body .dm-sim-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.markdown-body .dm-sim-control {
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: $brand-navy;
+  }
+
+  output {
+    min-width: 2ch;
+    font-weight: 800;
+    color: $brand-blue;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: $brand-blue;
+  }
+}
+
+.markdown-body .dm-sim-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.markdown-body .dm-sim-preset,
+.markdown-body .dm-sim-reset {
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: $brand-blue;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid $brand-blue;
+  border-radius: $radius-md;
+
+  code {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  &[aria-pressed="true"] {
+    color: #fff;
+    background: $brand-blue;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $chart-cyan;
+    outline-offset: 2px;
+  }
+}
+
+.markdown-body .dm-sim-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+
+  @container (min-width: 800px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-sim-result {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  margin: 0;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+}
+
+.markdown-body .dm-sim-result-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: $brand-navy;
+}
+
+.markdown-body .dm-sim-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: $brand-blue;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body .dm-sim-result-hint {
+  font-size: 13px;
+  color: $text-secondary;
+}
+
+// illustrative search results
+.markdown-body .dm-results {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  margin: 0 0 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-results-query {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px;
+  color: $text-heading;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: 999px;
+
+  svg.icon {
+    flex: none;
+    color: $brand-blue;
+  }
+}
+
+.markdown-body .dm-results-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.markdown-body .dm-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  margin: 0;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  @container (min-width: 700px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.markdown-body .dm-result-rank {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+  font-weight: 800;
+  color: #fff;
+  background: $brand-blue;
+  border-radius: 50%;
+
+  @container (min-width: 700px) {
+    grid-row: auto;
+  }
+}
+
+.markdown-body .dm-result-title {
+  font-weight: 700;
+  color: $brand-navy;
+}
+
+.markdown-body .dm-result-tag {
+  grid-column: 2;
+  font-size: 14px;
+  color: $text-secondary;
+
+  @container (min-width: 700px) {
+    grid-column: auto;
+  }
+}
