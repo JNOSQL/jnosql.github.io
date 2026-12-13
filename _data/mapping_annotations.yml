@@ -153,6 +153,7 @@ annotations:
     target: Class
     details: Optional `autoApply` (default `false`).
     anchor: attribute-converter
+    badge: Since Jakarta NoSQL 1.1
   - name: "@Projection"
     category: query-projections
     purpose: Map selected query results
@@ -876,3 +877,186 @@ integration:
     public interface ProductRepository
             extends BasicRepository<Product, String> {
     }
+
+ownership:
+  title: Annotation Ownership
+  headline: Understand Where Each Annotation Belongs.
+  text: Standardized mapping annotations, repository annotations and implementation-specific qualifiers have different responsibilities, and they come from different packages.
+  cards:
+    - title: Jakarta NoSQL
+      icon: jakarta-nosql
+      text: "Responsibility: Object Mapping. Standard annotations, with the release that introduced them where it is newer than 1.0."
+      chips: ["@Entity", "@Id", "@Column", "@Embeddable", "@MappedSuperclass", "@Inheritance", "@DiscriminatorColumn", "@DiscriminatorValue", "@Convert", "@Converter (1.1)", "@Projection (1.1)"]
+    - title: Jakarta Data
+      icon: jakarta-data
+      text: "Responsibility: Repository Programming. Representative annotations only; the Jakarta Data page covers the full set."
+      chips: ["@Repository", "@Query", "@Find", "@Insert", "@Update", "@Delete"]
+    - title: Eclipse JNoSQL
+      icon: plug
+      text: "Responsibility: Implementation and Specializations. The @Database qualifier selects a template or manager through CDI. It is a JNoSQL Specialization, not a standard Jakarta annotation."
+      chips: ["@Database"]
+  table:
+    caption: Packages that own each kind of annotation
+    markdown: true
+    columns: [Responsibility, Package, Examples]
+    rows:
+      - [Standard NoSQL object mapping, "`jakarta.nosql`", "`@Entity`, `@Id`, `@Column`, `@Convert`, `@Projection`"]
+      - [Standard repository annotations, "`jakarta.data.repository`", "`@Repository`, `@Find`, `@Query`"]
+      - [JNoSQL provider selection, "`org.eclipse.jnosql.mapping`", "`@Database`, `DatabaseType`"]
+  note: Jakarta Query defines the query language concepts that JCQL builds on, and CDI provides dependency injection and qualifier resolution. Neither defines mapping annotations. Eclipse JNoSQL also provides Specializations such as `GraphTemplate`, `Edge` and the Time Series and Vector APIs, which are not standard Jakarta interfaces.
+
+across:
+  title: Mapping Across Database Models
+  headline: Common Annotations. Different Representations.
+  text: A consistent mapping programming model does not guarantee identical physical representations or operation support. Each card opens the guide of its model. Common entity mapping does not expose every specialized capability, which stays in the database-model APIs of Eclipse JNoSQL.
+  more: Explore mapping
+  order: [key-value, wide-column, document, graph, time-series, vector]
+  models:
+    key-value:
+      text: Identifier and associated value representation.
+      anchor: "#entity-mapping"
+    wide-column:
+      text: Row identity, mapped attributes and native data types.
+      anchor: "#entity-mapping"
+    document:
+      text: Structured attributes and embedded objects.
+      anchor: "#entity-mapping"
+    graph:
+      text: Graph entity identity, mapped properties and provider-specific graph capabilities.
+      anchor: "#entity-mapping"
+    time-series:
+      text: Temporal identifiers and observation attributes.
+      anchor: "#timestamp-identity-and-collisions"
+    vector:
+      text: Entity identifier, vector representation and payload.
+      anchor: "#anatomy-of-a-vector-entity"
+
+portability:
+  title: Mapping Portability & Limitations
+  headline: Standardized Mapping. Database-Specific Behavior.
+  text: The same annotations describe your entities in every model, but the selected integration decides what a mapping can do.
+  diagram:
+    label: "Mapping flow. Java domain model with Jakarta NoSQL annotations reaches Eclipse JNoSQL, then the database integration and its mapping capabilities. Three conceptual outcomes are possible: supported, requires configuration or specialization, or unsupported."
+    columns: 3
+    nodes:
+      - title: Java Domain Model
+        text: Jakarta NoSQL annotations
+        icon: code
+      - title: Eclipse JNoSQL
+        text: Mapping and persistence abstractions
+        icon: gear
+        accent: true
+      - title: Database Integration & Mapping Capabilities
+        text: Identifiers · Native types · Embedded grouping · Inheritance · Conversion · Projections
+        icon: database
+    outputs:
+      - title: Supported
+        text: Available mapping behavior according to the selected integration.
+        icon: check
+        tone: ok
+      - title: Requires Configuration or Specialization
+        text: May require database-specific configuration, native types or specialized APIs.
+        icon: warning
+        tone: warn
+      - title: Unsupported
+        text: Not available through the selected integration.
+        icon: x-circle
+        tone: stop
+    note: The three outcomes are conceptual explanations, not an automatic mapping analysis or capability detection mechanism. Eclipse JNoSQL does not convert an unsupported mapping into a supported alternative.
+  table:
+    caption: Mapping concerns that depend on the integration
+    markdown: true
+    columns: [Concern, Consideration, Basis]
+    rows:
+      - [Identifier generation, "Database-dependent. Jakarta NoSQL has no generation annotation, and a null identifier may be rejected or generated by the provider.", Provider-dependent]
+      - [Identifier representation, "May depend on the integration. `@Id` defaults to the name `_id`, and a provider may use another, such as `_key`.", "Specification default, provider may differ"]
+      - [Native data types, "Integration-dependent. `@Column(udt = ...)` names a native type where the provider supports it.", Provider-dependent]
+      - [Embedded grouping, "`FLAT` must be supported by every implementation. `GROUPING` may require native structured type support and can raise `UnsupportedOperationException` or `MappingException`.", "FLAT specified, GROUPING provider-dependent"]
+      - [Inheritance, "Mapping and query behavior may vary, so verify polymorphic retrieval.", Provider-dependent]
+      - [Attribute conversion, "A converter must produce a type the database supports. Automatic application requires Jakarta NoSQL 1.1.", "Specification contract, supported types provider-dependent"]
+      - [Projections, "Depend on supported query capabilities. Key-value integrations in Eclipse JNoSQL throw `UnsupportedOperationException` for `typedQuery`.", Provider-dependent]
+      - [Database schema, "Entity mapping does not universally create a database schema. Indexes and native structures may need external configuration.", Provider-dependent]
+      - [Physical attribute naming, "The mapped names are logical and may follow provider-specific rules.", Provider-dependent]
+      - [Collections and maps, "Representation and support may vary between integrations and models.", Provider-dependent]
+  reference:
+    title: Understand Mapping Compatibility
+    text: Check the capabilities of your integration before relying on a mapping behavior. The catalog lists the databases that have an integration.
+    label: Browse Supported Databases
+    url: /docs/supported_dbs.html
+
+practices:
+  title: Mapping Best Practices
+  subtitle: Build Expressive, Maintainable Java Domain Models.
+  text: These are guidelines, not requirements. No single modeling approach is mandatory.
+  cards:
+    - title: Keep Your Domain Expressive
+      icon: code
+      text: Use meaningful domain types and converters when appropriate.
+    - title: Design Entity Identity
+      icon: key
+      text: Choose identifiers that reflect domain requirements and database constraints.
+    - title: Model Owned Values
+      icon: blocks
+      text: Use embedded objects for values belonging to an owning entity.
+    - title: Verify Provider Capabilities
+      icon: shield-check
+      text: Review mapping and query restrictions before relying on portability.
+    - title: Prefer Clear Mapping
+      icon: layers
+      text: Use inheritance when it genuinely reflects the domain model, and avoid unnecessary mapping complexity.
+    - title: Separate Mapping from Administration
+      icon: sliders
+      text: Manage indexes, native database structures and schema evolution explicitly where necessary.
+
+references:
+  title: References
+  text: Specifications, implementation and the guides of this website.
+  groups:
+    - title: Jakarta NoSQL
+      icon: jakarta-nosql
+      text: Standard NoSQL object mapping specification.
+      links:
+        - "[Jakarta NoSQL specification](https://jakarta.ee/specifications/nosql/)"
+        - "[Jakarta NoSQL 1.1 API documentation](https://jakarta.ee/specifications/nosql/1.1/apidocs/)"
+        - "[Jakarta NoSQL source repository](https://github.com/jakartaee/nosql)"
+    - title: Jakarta Data
+      icon: jakarta-data
+      text: Standard repository programming specification.
+      links:
+        - "[Jakarta Data specification](https://jakarta.ee/specifications/data/)"
+        - "[Jakarta Data 1.1 API documentation](https://jakarta.ee/specifications/data/1.1/api/apidocs/)"
+        - "[Jakarta Data source repository](https://github.com/jakartaee/data)"
+        - "[Jakarta Data guide](/docs/jakarta-data.html)"
+    - title: Eclipse JNoSQL
+      icon: github
+      text: Implementation and source code.
+      links:
+        - "[Eclipse JNoSQL repository](https://github.com/eclipse-jnosql/jnosql)"
+        - "[Eclipse JNoSQL project page at the Eclipse Foundation](https://projects.eclipse.org/projects/ee4j.jnosql)"
+    - title: Database Integrations
+      icon: database
+      text: Provider-specific implementation and documentation.
+      links:
+        - "[jnosql-databases repository](https://github.com/eclipse-jnosql/jnosql-databases)"
+        - "[Supported Databases](/docs/supported_dbs.html)"
+        - "[Minimum Requirements](/docs/minimum.html)"
+    - title: Model Guides
+      icon: file
+      text: Persistence operations for each database model.
+      links:
+        - "[Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html) and [Document](/docs/document.html)"
+        - "[Graph](/docs/graph.html), [Time Series](/docs/time-series.html) and [Vector](/docs/vector.html)"
+
+cta:
+  title: Ready to Map Your Domain?
+  text: Express your domain in Java. Persist with open standards.
+  links:
+    - label: Supported Databases
+      icon: database
+      url: /docs/supported_dbs.html
+    - label: Jakarta Data
+      icon: jakarta-data
+      url: /docs/jakarta-data.html
+    - label: Jakarta NoSQL
+      icon: jakarta-nosql
+      url: /docs/jakarta-nosql.html
