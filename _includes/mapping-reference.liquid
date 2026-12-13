@@ -1,0 +1,48 @@
+{%- comment -%} Searchable annotation reference. Params: content (reference block), annotations, categories (from mapping_annotations.yml). The full table is rendered server-side, and theme.js adds the filters. {%- endcomment -%}
+{%- assign ref = include.content -%}
+<form class="db-controls map-controls" id="map-controls" role="search" aria-label="Filter mapping annotations" hidden>
+  <div class="db-search">
+    {%- include icon.liquid name="search" -%}
+    <label class="sr-only" for="map-search">Search annotations by name, category or purpose</label>
+    <input id="map-search" type="search" placeholder="{{ ref.placeholder }}" autocomplete="off" spellcheck="false" aria-controls="map-table">
+  </div>
+  <div class="db-select">
+    <label class="sr-only" for="map-category">Filter by annotation category</label>
+    <select id="map-category" aria-controls="map-table">
+      <option value="">{{ ref.all_categories }}</option>
+      {%- for category in include.categories %}
+      <option value="{{ category.id }}">{{ category.title }}</option>
+      {%- endfor %}
+    </select>
+  </div>
+</form>
+<div class="db-status">
+  <p class="db-count" id="map-count" role="status" aria-live="polite">{{ include.annotations.size }} annotations found</p>
+  <button type="button" class="db-clear" id="map-clear" hidden>{% include icon.liquid name="x-circle" %}<span>Clear filters</span></button>
+</div>
+<div class="map-table" id="map-table">
+<table>
+  <caption class="sr-only">Jakarta NoSQL mapping annotations in the {{ ref.package }} package</caption>
+  <thead>
+    <tr><th scope="col">Annotation</th><th scope="col">Category</th><th scope="col">Target</th><th scope="col">Purpose</th></tr>
+  </thead>
+  <tbody>
+    {%- for annotation in include.annotations %}
+    {%- assign category = include.categories | where: "id", annotation.category | first %}
+    {%- capture haystack %}{{ annotation.name }} {{ category.title }} {{ annotation.purpose }} {{ annotation.target }} {{ annotation.details }}{% endcapture %}
+    <tr class="map-row" data-category="{{ annotation.category }}" data-search="{{ haystack | strip | downcase | escape }}">
+      <td><a href="#{{ annotation.anchor }}"><code>{{ annotation.name }}</code></a></td>
+      <td>{{ category.title }}</td>
+      <td>{{ annotation.target }}</td>
+      <td><strong>{{ annotation.purpose }}</strong>{% if annotation.badge %} <span class="jd-badge">{{ annotation.badge }}</span>{% endif %}<br><span class="map-detail">{{ annotation.details | markdownify | remove: '<p>' | remove: '</p>' }}</span></td>
+    </tr>
+    {%- endfor %}
+  </tbody>
+</table>
+</div>
+<div class="db-empty map-empty" id="map-empty" role="status" hidden>
+  {%- include icon.liquid name="search" -%}
+  <h3>{{ ref.empty_title }}</h3>
+  <p>{{ ref.empty_text }}</p>
+  <button type="button" class="db-clear" data-map-clear>{% include icon.liquid name="x-circle" %}<span>Clear filters</span></button>
+</div>
