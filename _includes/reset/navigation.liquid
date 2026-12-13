@@ -2,7 +2,11 @@
 
 {% comment %} prev and next: sidebar order for navigated pages, none otherwise {% endcomment %}
 {%- if page.nav_group -%}
-    {%- assign nav_files = site_files | where_exp: "item", "item.nav_group" -%}
+    {%- assign nav_files = "" | split: "" -%}
+    {%- for group in site.data.navigation -%}
+        {%- assign group_files = site_files | where: "nav_group", group.id -%}
+        {%- assign nav_files = nav_files | concat: group_files -%}
+    {%- endfor -%}
 {%- else -%}
     {%- assign nav_files = "" | split: "" -%}
 {%- endif -%}
