@@ -1,0 +1,60 @@
+{%- comment -%} Metric cards in a responsive grid. Params: items (kind, title, caption, formula, text, interpretation, limits, question, example, icon). Items with a kind of cosine, euclidean, dot or manhattan and a caption show the matching geometric illustration. {%- endcomment -%}
+<ul class="dm-metrics">
+{%- for m in include.items %}
+  <li class="dm-metric">
+    <h3 class="dm-metric-title">{% if m.icon %}{% include icon.liquid name=m.icon %}{% endif %}{{ m.title }}</h3>
+    {%- if m.question %}<p class="dm-metric-question">{{ m.question }}</p>{% endif %}
+    {%- if m.caption %}
+    <figure class="dm-metric-figure">
+      <figcaption class="sr-only">{{ m.caption }}</figcaption>
+      <svg viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+        <line class="dm-geo-axis" x1="30" y1="170" x2="300" y2="170"/>
+        <line class="dm-geo-axis" x1="30" y1="170" x2="30" y2="20"/>
+        {%- case m.kind %}
+        {%- when "cosine" %}
+        <line class="dm-geo-vec dm-geo-vec--a" x1="40" y1="170" x2="240" y2="60"/>
+        <line class="dm-geo-vec dm-geo-vec--b" x1="40" y1="170" x2="270" y2="140"/>
+        <circle class="dm-geo-dot dm-geo-dot--a" cx="240" cy="60" r="6"/>
+        <rect class="dm-geo-dot dm-geo-dot--b" x="264" y="134" width="12" height="12"/>
+        <path class="dm-geo-arc" d="M101.3 136.3 A70 70 0 0 1 109.4 161"/>
+        <text class="dm-geo-label" x="124" y="152">θ</text>
+        <text class="dm-geo-label" x="246" y="52">a</text>
+        <text class="dm-geo-label" x="276" y="132">b</text>
+        {%- when "euclidean" %}
+        <line class="dm-geo-link" x1="70" y1="140" x2="250" y2="60"/>
+        <circle class="dm-geo-dot dm-geo-dot--a" cx="70" cy="140" r="6"/>
+        <rect class="dm-geo-dot dm-geo-dot--b" x="244" y="54" width="12" height="12"/>
+        <text class="dm-geo-label" x="56" y="132">a</text>
+        <text class="dm-geo-label" x="262" y="56">b</text>
+        <text class="dm-geo-label" x="150" y="86">d</text>
+        {%- when "dot" %}
+        <line class="dm-geo-vec dm-geo-vec--a" x1="40" y1="170" x2="250" y2="70"/>
+        <line class="dm-geo-vec dm-geo-vec--b" x1="40" y1="170" x2="200" y2="150"/>
+        <line class="dm-geo-link" x1="200" y1="150" x2="178.3" y2="104.2"/>
+        <line class="dm-geo-proj" x1="40" y1="170" x2="178.3" y2="104.2"/>
+        <circle class="dm-geo-dot dm-geo-dot--a" cx="250" cy="70" r="6"/>
+        <rect class="dm-geo-dot dm-geo-dot--b" x="194" y="144" width="12" height="12"/>
+        <text class="dm-geo-label" x="256" y="66">a</text>
+        <text class="dm-geo-label" x="212" y="150">b</text>
+        <text class="dm-geo-label" x="92" y="116">projection</text>
+        {%- when "manhattan" %}
+        <path class="dm-geo-grid" d="M60 150 H250 M60 105 H250 M60 60 H250 M60 60 V150 M155 60 V150 M250 60 V150"/>
+        <path class="dm-geo-vec dm-geo-vec--a" d="M60 150 H250 V60"/>
+        <circle class="dm-geo-dot dm-geo-dot--a" cx="60" cy="150" r="6"/>
+        <rect class="dm-geo-dot dm-geo-dot--b" x="244" y="54" width="12" height="12"/>
+        <text class="dm-geo-label" x="46" y="144" text-anchor="end">a</text>
+        <text class="dm-geo-label" x="262" y="52">b</text>
+        <text class="dm-geo-label" x="155" y="168" text-anchor="middle">|Δx|</text>
+        <text class="dm-geo-label" x="262" y="110">|Δy|</text>
+        {%- endcase %}
+      </svg>
+    </figure>
+    {%- endif %}
+    {%- if m.formula %}<p class="dm-metric-formula"><code>{{ m.formula }}</code></p>{% endif %}
+    <p>{{ m.text }}</p>
+    {%- if m.example %}<p class="dm-metric-example">{{ m.example }}</p>{% endif %}
+    {%- if m.interpretation %}<p><strong>Interpretation:</strong> {{ m.interpretation }}</p>{% endif %}
+    {%- if m.limits %}<p><strong>Limitations:</strong> {{ m.limits }}</p>{% endif %}
+  </li>
+{%- endfor %}
+</ul>
