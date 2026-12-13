@@ -6,7 +6,7 @@
   <article aria-labelledby="sp-{{ p.name | slugify }}">
     <div class="sp-identity">
       {%- if p.image %}
-      <img class="sp-avatar" src="{{ p.image | relative_url }}" width="56" height="56" alt="{{ p.image_alt | default: p.name }}">
+      <img class="sp-avatar" src="{{ p.image | relative_url }}" width="80" height="80" loading="lazy" decoding="async" alt="{{ p.image_alt | default: p.name }}">
       {%- else %}
       <span class="sp-avatar sp-avatar--icon">{% include icon.liquid name=fallback_icon %}</span>
       {%- endif %}
