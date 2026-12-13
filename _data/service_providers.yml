@@ -1,0 +1,33 @@
+# Independent professional service providers, listed under the same criteria.
+# Required: name, type (individual or organization), description, and at least
+# one of website (https) or email (public professional address).
+# Optional: title, credentials, services (ids from `categories`), image and
+# image_alt (an authorized photograph or logo under /assets/images).
+# Providers render in alphabetical order by name; list order has no effect.
+categories:
+  - id: architecture
+    label: Architecture
+  - id: consulting
+    label: Consulting
+  - id: training
+    label: Training
+  - id: workshops
+    label: Workshops
+  - id: modernization
+    label: Modernization
+  - id: support
+    label: Technical Guidance
+
+providers:
+  - name: Otavio Santana
+    type: individual
+    title: Independent Software Architect & Consultant
+    credentials: Java Champion · Eclipse JNoSQL Project Lead
+    website: https://otaviojava.com/
+    description: Independent consulting and training focused on enterprise Java, software architecture, cloud-native applications and polyglot persistence. Practical workshops covering Jakarta EE and modern software engineering.
+    services:
+      - architecture
+      - consulting
+      - training
+      - workshops
+      - modernization
