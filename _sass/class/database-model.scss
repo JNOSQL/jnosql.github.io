@@ -2534,3 +2534,54 @@ $chart-cyan: #00b8d9;
   width: auto;
   height: 28px;
 }
+
+// hero with the project logo, shown beside the text on wide articles
+.markdown-body .dm-hero-logo {
+  display: block;
+  width: 180px;
+  height: auto;
+  margin: 0 0 14px;
+
+  @container (min-width: 700px) {
+    position: absolute;
+    top: 28px;
+    right: 32px;
+    margin: 0;
+  }
+}
+
+.markdown-body .dm-hero--logo {
+  @container (min-width: 700px) {
+    .dm-lead {
+      max-width: 62%;
+    }
+  }
+}
+
+// four external-link cards that share a responsive row
+.markdown-body .support-cards {
+  grid-template-columns: 1fr;
+
+  @container (min-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container (min-width: 900px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .jd-feature-more {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: auto;
+    font-size: $fs-small;
+    font-weight: 700;
+    color: $link-blue;
+
+    .icon {
+      width: 1em;
+      height: 1em;
+    }
+  }
+}
