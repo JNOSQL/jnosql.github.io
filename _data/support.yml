@@ -1,0 +1,44 @@
+hero:
+  label: Support & Services
+  headline: Build with Confidence.
+  subtitle: From Community to Enterprise.
+  text: Get community support, connect with independent experts and build enterprise Java applications with Eclipse JNoSQL.
+  logo: /assets/images/jnosql-logo.png
+  logo_width: 2172
+  logo_height: 724
+
+community:
+  title: Community Support
+  subtitle: Open Source. Open Collaboration.
+  text: Get involved with the Eclipse JNoSQL community, report problems, discuss ideas and contribute to the project's evolution.
+  cards:
+    - title: Report an Issue
+      icon: bug
+      text: Report bugs and unexpected behavior to help improve Eclipse JNoSQL.
+      label: GitHub Issues
+      url: https://github.com/eclipse-jnosql/jnosql/issues
+    - title: Request a Feature
+      icon: lightbulb
+      text: Propose improvements and new capabilities for the Eclipse JNoSQL ecosystem.
+      label: Submit an Idea
+      url: https://github.com/eclipse-jnosql/jnosql/issues/new?template=feature_request.yml
+    - title: Ask the Community
+      icon: message-square
+      text: Discuss technical questions, share experiences and connect with contributors and users.
+      label: Join the Discussion
+      url: https://accounts.eclipse.org/mailing-list/jnosql-dev
+    - title: Become a Contributor
+      icon: git-pull-request
+      text: Contribute code, documentation, examples and expertise to the project.
+      label: Start Contributing
+      url: https://github.com/eclipse-jnosql/jnosql/blob/main/CONTRIBUTING.adoc
+  expectations:
+    title: Community Support Expectations
+    text: "Eclipse JNoSQL is an open-source project supported by its contributors and community. Community channels are the right place for:"
+    items:
+      - Bug reports.
+      - Feature requests.
+      - Technical discussions.
+      - Documentation improvements.
+      - Open-source contributions.
+    note: Community support is provided on a voluntary basis, without guaranteed response times or service level agreements. Paid services are never required to report issues or take part in the project.
