@@ -152,7 +152,7 @@ quickstart:
                 .limit(Limit.of(10))
                 .result();
       below: |
-        `article` is a previously constructed `Article` containing a compatible vector representation, and `articles` is a `List<Article>`. The three-dimensional vector is illustrative: the query vector must be compatible with the stored vectors and the database configuration, for example in the number of dimensions. See [Indexing & Configuration](#indexing-and-configuration) and [Configuring a Vector Database](#6-configuring-a-vector-database) for the prerequisites.
+        `article` is a previously constructed `Article` containing a compatible vector representation, and `articles` is a `List<Article>`. The three-dimensional vector is illustrative: the query vector must be compatible with the stored vectors and the database configuration, for example in the number of dimensions. See [Prepare Your Vector Database](#prepare-your-vector-database) and [Configuring a Vector Database](#6-configuring-a-vector-database) for the prerequisites.
 
 capabilities:
   title: Explore Key Capabilities
@@ -165,8 +165,8 @@ capabilities:
     - {title: Fluent Vector Search, text: Retrieve similar entities, icon: list-filter, anchor: fluent-vector-search, row: 2}
     - {title: Metadata & Thresholds, text: Apply business conditions, icon: filter, anchor: metadata-filtering, row: 3}
     - {title: Hybrid Search, text: Combine retrieval approaches, icon: blocks, anchor: hybrid-search, row: 3}
-    - {title: Indexing & Performance, text: Balance recall and latency, icon: activity, anchor: indexing-and-configuration, row: 3}
-    - {title: Database Configuration, text: "Dimensions, metrics and indexes", icon: sliders, anchor: 6-configuring-a-vector-database, row: 4}
+    - {title: Indexing & Performance, text: Balance recall and latency, icon: activity, anchor: vector-indexing-and-performance, row: 3}
+    - {title: Database Configuration, text: "Dimensions, metrics and indexes", icon: sliders, anchor: prepare-your-vector-database, row: 4}
     - {title: AI Integration, text: Embeddings and RAG, icon: ai, anchor: ai-and-rag-architecture, row: 4}
     - {title: Portability & Limitations, text: Database-specific capabilities, icon: globe, anchor: trade-offs-what-to-consider, row: 4}
 
@@ -314,21 +314,157 @@ representations:
 
 search_intro:
   title: Fluent Vector Search
-  subtitle: Search Mapped Entities by Similarity.
-  text: "`VectorTemplate` adds a fluent search API to the regular template operations. Start from the entity class, supply a reference vector, limit the result and execute the query."
-  code: |
-    Vector queryVector = DenseVector.of(0.10F, 0.42F, 0.80F);
+  subtitle: Express Similarity with Familiar Java APIs.
+  text: "`VectorTemplate` extends the familiar persistence programming model with specialized vector retrieval. Start from the entity class, supply a reference vector, optionally add conditions and a threshold, limit the result and execute the query. The vector search API is a **JNoSQL Specialization**: it is not a standardized Jakarta NoSQL or Jakarta Query API."
+  diagram:
+    label: "Fluent vector search composition, from top to bottom. Required: search(Article.class) selects the entity type, vector(queryVector) provides the numerical search reference, limit(Limit.of(10)) sets the result limit and result() executes the search. Optional: metadata conditions with where, and and or, and a threshold with threshold(). The vector and threshold stages are highlighted."
+    note: "Required stages are search, vector, limit and result. Conditions and threshold are optional, and a provider may not support every optional stage."
+    stages:
+      - items:
+          - title: Select the entity
+            code: search(Article.class)
+            icon: search
+            text: Select the entity type.
+            badge: Required
+      - items:
+          - title: Query vector
+            code: vector(queryVector)
+            icon: vector
+            text: Provide the numerical search reference.
+            badge: Required
+            accent: true
+      - items:
+          - title: Metadata conditions
+            code: where() / and() / or()
+            icon: filter
+            text: Restrict candidates with business conditions.
+            badge: Optional
+      - items:
+          - title: Threshold
+            code: threshold(0.85F)
+            icon: calculator
+            text: Constrain results by the configured metric.
+            badge: Optional
+            accent: true
+      - items:
+          - title: Result limit
+            code: limit(Limit.of(10))
+            icon: list-ordered
+            text: Restrict the number of results.
+            badge: Required
+      - items:
+          - title: Execute
+            code: result()
+            icon: check
+            text: Run the search and return mapped entities.
+            badge: Required
+  contract:
+    title: API contract
+    text: "The chain is enforced by the types of the fluent steps, so the order below is the only order that compiles. `result()` is available only after `limit(...)`."
+    table:
+      caption: "Fluent vector search stages with their method, whether they are required and the validation or behavior that applies."
+      markdown: true
+      columns: [Stage, Required, Contract]
+      rows:
+        - [Entity, "Yes", "`search(Class)` starts a search for a mapped entity type."]
+        - [Query vector, "Yes", "`vector(Vector)` accepts a `Vector` such as `DenseVector`, `SparseVector` or `MultiVector`. A `null` vector throws `NullPointerException`. The provider decides which representations and dimensions it accepts."]
+        - [Conditions, "No", "`where(name)`, `and(name)` and `or(name)` support `eq`, `ne`, `gt`, `gte`, `lt` and `lte` on mapped attributes. A `null` name or value throws `NullPointerException`. Conditions come before `threshold` and `limit`."]
+        - [Threshold, "No", "`threshold(float)` must be a finite value, otherwise `IllegalArgumentException`. Its meaning depends on the configured metric and provider."]
+        - [Limit, "Yes", "`limit(Limit)`: a `null` limit throws `NullPointerException`. Without it the search cannot be executed."]
+        - [Result, "Yes", "`result()` executes the search and returns a `List` of mapped entities. A provider that cannot handle a representation or a search capability may throw `UnsupportedOperationException`."]
+    note: "The API does not define the similarity metric, normalize vectors or choose an index, and it does not say whether a search is exact. Those belong to the provider and its configuration. Examples are in the next section."
 
-    List<Article> articles = template.search(Article.class)
-            .vector(queryVector)
-            .limit(Limit.of(10))
+search_modes:
+  title: Build Your Vector Search
+  subtitle: Pick a Scenario. Read the Code.
+  text: "Choose an example to see how the same `Article` entity supports each search shape. In every example, `queryVector` is a `Vector` produced by your embedding model, for example `DenseVector.of(0.10F, 0.42F, 0.80F)`, and `Limit` is `jakarta.data.Limit`. All four return a `List<Article>`."
+  steps:
+    - title: Similarity Search
+      text: Retrieve similar entities.
+      icon: search
+      anchor: vector-search-similarity
+      code: |
+        var articles = template.search(Article.class)
+                .vector(queryVector)
+                .limit(Limit.of(10))
+                .result();
+      below: |
+        The search retrieves up to the specified number of similar entities, subject to provider behavior. How similarity is measured and whether the search is exact depends on the provider and its configuration.
+    - title: Metadata Filtering
+      text: Combine similarity and conditions.
+      icon: filter
+      anchor: vector-search-metadata
+      code: |
+        var articles = template.search(Article.class)
+                .vector(queryVector)
+                .where("category").eq("Architecture")
+                .and("year").gte(2024)
+                .limit(Limit.of(10))
+                .result();
+      below: |
+        Vector similarity is combined with ordinary business conditions on the mapped `category` and `year` attributes. The supported conditions are `eq`, `ne`, `gt`, `gte`, `lt` and `lte`, joined with `and` or `or`. Whether and how a provider evaluates them is provider-specific.
+    - title: Threshold Filtering
+      text: Constrain by the metric.
+      icon: calculator
+      anchor: vector-search-threshold
+      code: |
+        var articles = template.search(Article.class)
+                .vector(queryVector)
+                .threshold(0.85F)
+                .limit(Limit.of(10))
+                .result();
+      below: |
+        The threshold is interpreted according to the configured metric and the provider's search semantics. `0.85F` is not "85% semantic similarity", and a value that suits one metric or provider does not carry over to another.
+    - title: Combined Search
+      text: Similarity, conditions, threshold and limit.
+      icon: layers
+      anchor: vector-search-combined
+      code: |
+        var articles = template.search(Article.class)
+                .vector(queryVector)
+                .where("category").eq("Architecture")
+                .and("year").gte(2024)
+                .threshold(0.85F)
+                .limit(Limit.of(10))
+                .result();
+      below: |
+        The query combines vector similarity, structured metadata conditions, a threshold and a result limit. The stages follow the required order: `vector`, conditions, `threshold`, `limit`, `result`. Each optional stage must be supported by the selected provider.
+
+query_compare:
+  title: Traditional Queries vs. Vector Search
+  subtitle: Different Questions. Complementary Queries.
+  text: Vector retrieval does not replace ordinary structured persistence queries. A structured query matches the conditions you state, while a vector search retrieves candidates that are similar to a reference. Both can serve the same application.
+  cards:
+    - title: Traditional Query
+      icon: database
+      question: Find articles published since 2024.
+      label: "Illustrative results, in no particular order."
+      items:
+        - {title: Java Architecture, tag: "2026"}
+        - {title: Database Design, tag: "2025"}
+        - {title: Travel Guide, tag: "2024"}
+      text: A structured query returns every entity that matches the stated business condition.
+      ordered: false
+    - title: Vector Search
+      icon: vector
+      question: Find articles similar to software architecture.
+      label: "Illustrative candidates, most similar first. The order is not a measured ranking."
+      items:
+        - {title: Hexagonal Architecture}
+        - {title: Domain-Driven Design}
+        - {title: Enterprise Java}
+      text: A vector search returns the candidates closest to the reference vector, up to the requested limit.
+      ordered: true
+  traditional_code: |
+    var articles = template.select(Article.class)
+            .where("year").gte(2024)
             .result();
-  points:
-    - "`search(Article.class)` selects the mapped entity."
-    - "`vector(queryVector)` passes the query vector, which your embedding model produces."
-    - "`limit(Limit.of(10))` restricts the number of results and is required before `result()`."
-    - "`result()` executes the query and returns mapped `Article` entities."
-  note: "The query vector must be compatible with the stored vectors, for example in the number of dimensions. The API does not define the distance calculation or whether the search is exact; that depends on the provider and its configuration. Metadata conditions and thresholds are covered later."
+  vector_code: |
+    var articles = template.search(Article.class)
+            .vector(queryVector)
+            .limit(Limit.of(3))
+            .result();
+  note: "A traditional query matches stated conditions on attributes. A vector search ranks candidates by similarity. They solve different problems and can coexist in one application. Inherited query operations such as `select` depend on what the provider supports and may throw `UnsupportedOperationException`. For how vector search differs from lexical search, see [Lexical vs. Semantic Search](#lexical-versus-semantic-search)."
 
 similarity:
   title: Similarity & Distance
@@ -533,39 +669,42 @@ hybrid:
       - [Filtered Vector Search, Combine similarity with structured metadata conditions]
       - [Hybrid Search, Combine lexical and vector retrieval signals]
       - [Reranking, Reevaluate retrieved candidates using another relevance mechanism]
-  note: "Hybrid search, fusion and reranking are architectural capabilities that depend on the provider or on additional components. `VectorTemplate` offers vector search with metadata conditions and does not combine lexical and semantic rankings automatically."
+  note: "Hybrid search, fusion and reranking are architectural capabilities. Their availability depends on the selected integration, on native database capabilities and on application-level composition. `VectorTemplate` offers vector search with metadata conditions and does not combine lexical and semantic rankings automatically."
 
 metadata:
-  title: Filtered Vector Search
-  subtitle: Similar in Meaning. Valid for the Business.
-  text: "Filtered vector search combines vector similarity retrieval with structured metadata conditions, so the results are similar and also satisfy business conditions. The payload attributes of the entity are the metadata available to the conditions."
-  cards:
-    - title: Category
-      text: Search within one area, such as a product line.
-      icon: folder
-    - title: Language
-      text: Return content written in the user's language.
-      icon: globe
-    - title: Tenant
-      text: Keep each customer's data separate.
-      icon: users
-    - title: Tags
-      text: Narrow results with labels, where the model supports them.
-      icon: list-filter
-    - title: Published Status
-      text: Return only content that is ready to be shown.
-      icon: check
-    - title: Year or Date
-      text: Prefer recent or time-bounded content.
-      icon: calendar
-  code: |
-    var articles = template.search(Article.class)
-            .vector(queryVector)
-            .where("category").eq("performance")
-            .and("year").gte(2024)
-            .limit(Limit.of(10))
-            .result();
-  note: "`category` and `year` are attributes of the `Article` entity shown earlier. Fields such as language, tenant or published status work the same way when you map them. A condition needs a persisted attribute, and whether a provider evaluates it inside the vector index or after retrieval is provider-specific. Do not rely on filters as the only guard for tenant isolation without checking your provider's behavior."
+  title: Metadata Filtering & Thresholds
+  subtitle: Similarity Meets Business Conditions.
+  text: "Filtered vector search combines vector similarity retrieval with structured metadata conditions, so the results are similar and also satisfy business conditions. The payload attributes of the entity, here `category` and `year`, are the metadata available to the conditions. This is different from hybrid search, which combines lexical and vector signals."
+  diagram:
+    label: "Filtered vector search. Semantic similarity for the topic software architecture and metadata conditions category equals Architecture and year greater than or equal to 2024 together produce context-aware retrieval: relevant candidates within business constraints."
+    stages:
+      - items:
+          - title: Semantic Similarity
+            text: Software architecture
+            icon: vector
+          - title: Metadata Conditions
+            text: category = Architecture, year >= 2024
+            icon: filter
+      - items:
+          - title: Context-Aware Retrieval
+            text: Relevant candidates within business constraints.
+            icon: check
+            accent: true
+  execution:
+    title: How Filters Are Evaluated
+    text: "The fluent API states the conditions, and the provider decides how to evaluate them. Providers may filter in different ways, so the same query can behave differently across integrations."
+    cards:
+      - title: Before retrieval
+        text: Conditions narrow the search space first.
+        icon: filter
+      - title: During indexed retrieval
+        text: The index applies conditions while it explores candidates.
+        icon: database-bolt
+      - title: After retrieval
+        text: Conditions are applied to the candidates already found.
+        icon: list-filter
+    note: "Filtering strategy can affect recall, the number of results returned, latency and resource consumption. For example, a filter applied after retrieval can return fewer results than the requested limit. JNoSQL passes the conditions to the provider and is not documented to emulate unsupported conditions on the client; a provider that cannot evaluate a condition may throw `UnsupportedOperationException`."
+    security: "Metadata conditions are not a security boundary by themselves. Enforce authorization, tenant isolation and other security-sensitive rules according to your architecture and verify how your provider applies filters."
   matters:
     title: Business Filters Still Matter
     text: Similarity finds related content, and business rules decide what is allowed to be returned. The same fluent API expresses both, using mapped attribute names.
@@ -574,41 +713,140 @@ metadata:
       markdown: true
       columns: [Business rule, Fluent API]
       rows:
-        - [Only one category, '`.where("category").eq("performance")`']
+        - [Only one category, '`.where("category").eq("Architecture")`']
         - [Published since a year, '`.and("year").gte(2024)`']
-        - [Either of two categories, '`.where("category").eq("java").or("category").eq("jakarta")`']
-        - [Exclude a category, '`.and("category").ne("draft")`']
-      note: "Conditions are `eq`, `ne`, `gt`, `gte`, `lt` and `lte`, joined with `and` or `or`. They must come after `vector(...)` and before `limit(...)`. Actual filtering support depends on the provider, and filtering is not necessarily applied in the vector index or in the same order everywhere."
+        - [Either of two categories, '`.where("category").eq("Architecture").or("category").eq("Databases")`']
+        - [Exclude a category, '`.and("category").ne("Draft")`']
+      note: "Conditions are `eq`, `ne`, `gt`, `gte`, `lt` and `lte`, joined with `and` or `or`. They must come after `vector(...)` and before `threshold(...)` and `limit(...)`. Attributes such as language, tenant or publication status work the same way once your own entity maps them."
+  threshold:
+    title: Threshold Semantics
+    text: "`threshold(float)` is passed to the provider together with the query vector. It must be a finite value, and its meaning follows the metric configured in the database, so it is not a universal percentage. Raw metrics have different orientations, and providers may transform, normalize or reinterpret raw scores."
+    table:
+      caption: "Raw metric orientation: higher cosine similarity, lower Euclidean distance, higher dot product and lower Manhattan distance indicate closer vectors."
+      markdown: true
+      columns: [Metric, Raw orientation, Note]
+      rows:
+        - [Cosine similarity, Higher is closer, Higher raw values generally indicate stronger directional alignment.]
+        - [Euclidean distance, Lower is closer, Lower raw values indicate closer vectors.]
+        - [Dot product, Higher is commonly preferred, Commonly used for inner-product retrieval. Magnitude affects the value.]
+        - [Manhattan distance, Lower is closer, Lower raw values indicate closer vectors.]
+    note: "Do not assume that a threshold is portable between providers or metrics, and do not invent a universal range. Check how your provider interprets it. To build intuition for the raw values, see [Similarity & Distance](#similarity-and-distance) and the interactive [Find Your Movie Match](#find-your-movie-match) calculator."
+
+indexing:
+  title: Vector Indexing & Performance
+  subtitle: Balance Search Accuracy and Performance.
+  text: "Finding the nearest vectors can be done exactly or approximately. The right choice depends on your data, your accuracy needs and the provider. The two illustrations below use the same query and the same candidates."
+  ann:
+    label: "Exact and approximate nearest-neighbor illustrations using the same query and candidate points."
+    exact:
+      title: Exact Nearest Neighbor
+      text: "Identifies the true nearest candidates under the configured metric. Exhaustive comparison with every candidate is one possible way to do it, not the only one."
+      description: "Scatter of 14 candidate points around a query point. Comparison lines run from the query to every candidate, and the three truly nearest candidates are highlighted."
+    approximate:
+      title: Approximate Nearest Neighbor
+      text: "Explores only some candidates, which can reduce the work needed and may cost some recall. It is not faster in every workload, and the drawing is a concept, not an execution trace."
+      description: "The same query and candidates. Only the candidates inside a dashed explored region are compared. Three results are highlighted, and one of the truly nearest candidates just outside the region is missed."
+    legend:
+      query: Query
+      candidate: Candidate
+      result: Result
+      explored: Explored
+  techniques:
+    title: Indexing & Optimization Techniques
+    text: "Index structures decide which candidates are explored. Compression reduces the size of the vectors. They are different tools and can be used together."
+    cards:
+      - title: HNSW
+        text: "Hierarchical Navigable Small World, a graph-based approximate nearest-neighbor index."
+        icon: git-branch
+      - title: IVF
+        text: "Inverted File Index. Vectors are organized into partitions or clusters, so fewer candidates are explored."
+        icon: folder
+      - title: Quantization
+        text: "Compresses vector representations to reduce storage or computation. It is not an index structure and can affect accuracy."
+        icon: cpu
+    note: "Not every integration supports these techniques, and terminology and tuning options differ between providers."
+  considerations:
+    title: Architectural Considerations
+    text: "Evaluate indexing strategies with your own requirements and representative data. This documentation publishes no benchmark numbers and makes no guarantee of throughput, latency, accuracy or memory reduction."
+    table:
+      caption: "Considerations for vector indexing and their impact: recall, latency, dimensions, index memory, quantization, filtering and index maintenance."
+      columns: [Consideration, Impact]
+      rows:
+        - [Recall, Ability to retrieve the true nearest neighbors]
+        - [Latency, Time required to execute a search]
+        - [Dimensions, Storage and computational requirements]
+        - [Index Memory, Resources required by the index]
+        - [Quantization, Resource savings versus potential accuracy loss]
+        - [Filtering, Effect of business conditions on retrieval]
+        - [Index Maintenance, "Cost of inserting, updating and deleting vectors"]
 
 configuration:
-  title: Indexing & Configuration
-  subtitle: The Database Searches. Your Application Persists.
-  text: Similarity search needs a vector-capable database that is prepared for it. Eclipse JNoSQL focuses on the Java side, which is the persistence and query integration.
+  title: Prepare Your Vector Database
+  subtitle: Configure the Search Space Before Persisting.
+  text: "Similarity search needs a vector-capable database that is prepared for your vectors. Eclipse JNoSQL focuses on the Java side, which is mapping, persistence and search. Structure and vector configuration requirements vary by provider. Exact vector search may be available without a dedicated approximate nearest-neighbor index, and a specialized index is not universally required."
+  cards:
+    - title: Collections & Structures
+      text: Prepare database-native storage where required.
+      icon: database
+    - title: Dimensions
+      text: Configure compatible vector sizes.
+      icon: grid
+    - title: Similarity Metrics
+      text: Select the appropriate distance or similarity measure.
+      icon: calculator
+    - title: Index Configuration
+      text: Configure indexing and search optimization strategies where applicable.
+      icon: sliders
   diagram:
-    label: "Four responsibilities of a vector application. Vector indexes are required at the database or provider level, embedding generation is external to the persistence layer, configuration depends on the provider, and Eclipse JNoSQL provides the Java persistence and query integration."
-    columns: 2
-    outputs:
-      - title: Vector Indexes
-        text: Required at the database or provider level for similarity search.
-        icon: database-bolt
-      - title: Embedding Generation
-        text: Usually external to the persistence layer.
-        icon: ai
-      - title: Provider Configuration
-        text: Collection, dimensions and metric depend on the provider.
-        icon: sliders
-      - title: Eclipse JNoSQL
-        text: Maps entities and integrates persistence and search in Java.
-        icon: java-app
-  code_label: Example provider settings (Qdrant)
-  code: |
-    jnosql.vector.database=library
-    jnosql.vector.provider=org.eclipse.jnosql.databases.qdrant.communication.QdrantConfiguration
-    jnosql.qdrant.host=localhost
-    jnosql.qdrant.port=6334
-    jnosql.qdrant.collection.distance=COSINE
-    jnosql.qdrant.collection.vector.size=3
-  note: "Settings are read through MicroProfile Config. In this Qdrant driver, the distance metric and vector size belong to the collection configuration and are not chosen per query. Other providers define their own properties, so consult the documentation of the selected integration."
+    label: "Database configuration prepares the vector database. The prepared vector database and Eclipse JNoSQL exchange data in both directions: Eclipse JNoSQL provides mapping, persistence and similarity search."
+    stages:
+      - items:
+          - title: Database Configuration
+            text: Structures, dimensions, metrics and indexes
+            icon: sliders
+      - items:
+          - title: Prepared Vector Database
+            text: Ready to store and search vectors
+            icon: vector
+      - label: Reads and writes
+        items:
+          - title: Eclipse JNoSQL
+            text: Mapping · Persistence · Similarity Search
+            icon: java-app
+            accent: true
+  responsibilities:
+    title: Separation of Responsibilities
+    text: "Eclipse JNoSQL provides Java-side persistence and search abstractions. Database-specific administrative configuration remains provider-dependent. Entity annotations do not determine the metric, dimensionality, index or embedding model."
+    table:
+      caption: "Responsibilities. Eclipse JNoSQL maps Java entities, persists vectors, retrieves entities, executes supported searches and applies supported filters. Database administration prepares storage structures and configures dimensions, similarity metrics, indexes and performance."
+      columns: [Eclipse JNoSQL, Database Administration]
+      rows:
+        - [Map Java entities, Prepare storage structures]
+        - [Persist vectors, Configure compatible dimensions]
+        - [Retrieve entities, Configure similarity metrics]
+        - [Execute supported searches, Configure indexes where appropriate]
+        - [Apply supported filters, Optimize database performance]
+  provider:
+    title: Provider Example
+    text: "The Qdrant driver is one example. Other providers define their own properties, so consult the documentation of the selected integration. Settings are read through MicroProfile Config."
+    code_label: Example provider settings (Qdrant)
+    code: |
+      jnosql.vector.database=library
+      jnosql.vector.provider=org.eclipse.jnosql.databases.qdrant.communication.QdrantConfiguration
+      jnosql.qdrant.host=localhost
+      jnosql.qdrant.port=6334
+      jnosql.qdrant.collection.distance=COSINE
+      jnosql.qdrant.collection.vector.size=3
+    table:
+      caption: "Qdrant driver properties and their purpose."
+      markdown: true
+      columns: [Property, Purpose]
+      rows:
+        - [jnosql.qdrant.host, "Qdrant host. Defaults to `localhost`."]
+        - [jnosql.qdrant.port, "Qdrant gRPC port. Defaults to `6334`."]
+        - [jnosql.qdrant.collection.distance, "Distance metric used when a collection is created: `COSINE`, `EUCLID`, `DOT` or `MANHATTAN`."]
+        - [jnosql.qdrant.collection.vector.size, "Vector dimension used when a collection is created."]
+    note: "In this Qdrant driver, the distance metric and vector size belong to the collection and are not chosen per query. When a collection does not exist, the driver creates it on the first persisted vector using these settings, and it fails if the distance is not configured. Do not assume that other providers create or configure collections the same way."
 
 architecture:
   title: Where Eclipse JNoSQL Fits in AI Applications
