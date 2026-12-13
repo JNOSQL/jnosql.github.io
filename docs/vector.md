@@ -70,26 +70,28 @@ nav_icon: vector
 <h2 id="fluent-vector-search">{{ site.data.vector.search_intro.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.search_intro.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.search_intro.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
-{% include model-code.liquid code=site.data.vector.search_intro.code label="Fluent vector search example" %}
-<ol class="dm-list">
-{%- for item in site.data.vector.search_intro.points %}
-  <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
-{%- endfor %}
-</ol>
-<p class="dm-intro">{{ site.data.vector.search_intro.note }}</p>
+{% include model-stages.liquid diagram=site.data.vector.search_intro.diagram %}
+<h3 class="dm-subhead" id="vector-search-api-contract">{{ site.data.vector.search_intro.contract.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.search_intro.contract.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-table.liquid table=site.data.vector.search_intro.contract.table plain=true %}
+<p class="dm-intro">{{ site.data.vector.search_intro.contract.note }}</p>
 </section>
 
-<section class="dm-section" aria-labelledby="metadata-filtering">
-<h2 id="metadata-filtering">{{ site.data.vector.metadata.title }}</h2>
-<p class="dm-subtitle">{{ site.data.vector.metadata.subtitle }}</p>
-<p class="dm-intro">{{ site.data.vector.metadata.text }}</p>
-{% include model-cards.liquid items=site.data.vector.metadata.cards columns=3 %}
-{% include model-code.liquid code=site.data.vector.metadata.code label="Filtered vector search example" %}
-<p class="dm-intro">{{ site.data.vector.metadata.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+<section class="dm-section" aria-labelledby="build-your-vector-search">
+<h2 id="build-your-vector-search">{{ site.data.vector.search_modes.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.search_modes.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.search_modes.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include jakarta-data-steps.liquid items=site.data.vector.search_modes.steps choice=true label="Vector search example" %}
+</section>
 
-<h3 class="dm-subhead" id="business-filters-still-matter">{{ site.data.vector.metadata.matters.title }}</h3>
-<p class="dm-intro">{{ site.data.vector.metadata.matters.text }}</p>
-{% include model-table.liquid table=site.data.vector.metadata.matters.table plain=true %}
+<section class="dm-section" aria-labelledby="traditional-queries-vs-vector-search">
+<h2 id="traditional-queries-vs-vector-search">{{ site.data.vector.query_compare.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.query_compare.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.query_compare.text }}</p>
+{% include model-query-compare.liquid cards=site.data.vector.query_compare.cards %}
+{% include model-code.liquid code=site.data.vector.query_compare.traditional_code label="Traditional query example" %}
+{% include model-code.liquid code=site.data.vector.query_compare.vector_code label="Vector search example" %}
+<p class="dm-intro">{{ site.data.vector.query_compare.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
 
 <section class="dm-section" aria-labelledby="similarity-and-distance">
@@ -137,6 +139,29 @@ nav_icon: vector
 {% include model-table.liquid table=site.data.vector.lexical.approaches.table plain=true %}
 </section>
 
+<section class="dm-section" aria-labelledby="metadata-filtering">
+<h2 id="metadata-filtering">{{ site.data.vector.metadata.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.metadata.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.metadata.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-stages.liquid diagram=site.data.vector.metadata.diagram %}
+<p class="dm-intro">See the <a href="#vector-search-metadata">Metadata Filtering</a> and <a href="#vector-search-combined">Combined Search</a> examples above.</p>
+
+<h3 class="dm-subhead" id="business-filters-still-matter">{{ site.data.vector.metadata.matters.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.metadata.matters.text }}</p>
+{% include model-table.liquid table=site.data.vector.metadata.matters.table plain=true %}
+
+<h3 class="dm-subhead" id="how-filters-are-evaluated">{{ site.data.vector.metadata.execution.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.metadata.execution.text }}</p>
+{% include model-cards.liquid items=site.data.vector.metadata.execution.cards columns=3 %}
+<p class="dm-intro">{{ site.data.vector.metadata.execution.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+<p class="dm-intro dm-notice">{{ site.data.vector.metadata.execution.security }}</p>
+
+<h3 class="dm-subhead" id="threshold-semantics">{{ site.data.vector.metadata.threshold.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.metadata.threshold.text | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+{% include model-table.liquid table=site.data.vector.metadata.threshold.table plain=true %}
+<p class="dm-intro">{{ site.data.vector.metadata.threshold.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+</section>
+
 <section class="dm-section" aria-labelledby="hybrid-search">
 <h2 id="hybrid-search">{{ site.data.vector.hybrid.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.hybrid.subtitle }}</p>
@@ -147,13 +172,39 @@ nav_icon: vector
 <p class="dm-intro dm-notice">{{ site.data.vector.hybrid.note | markdownify | remove: '<p>' | remove: '</p>' }}</p>
 </section>
 
-<section class="dm-section" aria-labelledby="indexing-and-configuration">
-<h2 id="indexing-and-configuration">{{ site.data.vector.configuration.title }}</h2>
+<section class="dm-section" aria-labelledby="vector-indexing-and-performance">
+<h2 id="vector-indexing-and-performance">{{ site.data.vector.indexing.title }}</h2>
+<p class="dm-subtitle">{{ site.data.vector.indexing.subtitle }}</p>
+<p class="dm-intro">{{ site.data.vector.indexing.text }}</p>
+{% include model-ann-diagram.liquid ann=site.data.vector.indexing.ann %}
+
+<h3 class="dm-subhead" id="indexing-and-optimization-techniques">{{ site.data.vector.indexing.techniques.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.indexing.techniques.text }}</p>
+{% include model-cards.liquid items=site.data.vector.indexing.techniques.cards columns=3 %}
+<p class="dm-intro">{{ site.data.vector.indexing.techniques.note }}</p>
+
+<h3 class="dm-subhead" id="architectural-considerations">{{ site.data.vector.indexing.considerations.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.indexing.considerations.text }}</p>
+{% include model-table.liquid table=site.data.vector.indexing.considerations.table plain=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="prepare-your-vector-database">
+<span id="indexing-and-configuration"></span>
+<h2 id="prepare-your-vector-database">{{ site.data.vector.configuration.title }}</h2>
 <p class="dm-subtitle">{{ site.data.vector.configuration.subtitle }}</p>
 <p class="dm-intro">{{ site.data.vector.configuration.text }}</p>
-{% include model-diagram.liquid diagram=site.data.vector.configuration.diagram %}
-{% include model-code.liquid code=site.data.vector.configuration.code lang="properties" label=site.data.vector.configuration.code_label %}
-<p class="dm-intro">{{ site.data.vector.configuration.note }}</p>
+{% include model-cards.liquid items=site.data.vector.configuration.cards columns=4 %}
+{% include model-stages.liquid diagram=site.data.vector.configuration.diagram %}
+
+<h3 class="dm-subhead" id="separation-of-responsibilities">{{ site.data.vector.configuration.responsibilities.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.configuration.responsibilities.text }}</p>
+{% include model-table.liquid table=site.data.vector.configuration.responsibilities.table plain=true %}
+
+<h3 class="dm-subhead" id="provider-configuration-example">{{ site.data.vector.configuration.provider.title }}</h3>
+<p class="dm-intro">{{ site.data.vector.configuration.provider.text }}</p>
+{% include model-code.liquid code=site.data.vector.configuration.provider.code lang="properties" label=site.data.vector.configuration.provider.code_label %}
+{% include model-table.liquid table=site.data.vector.configuration.provider.table plain=true %}
+<p class="dm-intro">{{ site.data.vector.configuration.provider.note }}</p>
 </section>
 
 <section class="dm-section" aria-labelledby="ai-and-rag-architecture">
@@ -319,7 +370,7 @@ jnosql.qdrant.collection.distance=COSINE
 jnosql.qdrant.collection.vector.size=3
 ```
 
-In this driver, the distance metric belongs to the collection configuration; it is not chosen per `search(...)` query. Other providers define their own properties.
+In this driver, the distance metric belongs to the collection configuration; it is not chosen per `search(...)` query. Other providers define their own properties. See [Prepare Your Vector Database](#prepare-your-vector-database) for the responsibilities and the Qdrant properties.
 
 ## 7. Mapping Java Entities to Vector Data
 
@@ -468,85 +519,23 @@ Optional<Article> result =
 
 ## 10. Fluent Vector Search API
 
-Vector databases often expose proprietary search APIs and query objects. JNoSQL offers a familiar fluent API that works on mapped entities, with less driver-specific boilerplate, composable metadata conditions, result limiting, and threshold filtering.
+Vector databases often expose proprietary search APIs and query objects. JNoSQL offers a familiar fluent API that works on mapped entities, with less driver-specific boilerplate, composable metadata conditions, result limiting, and threshold filtering. The stages, their order and the validation rules are summarized in [Fluent Vector Search](#fluent-vector-search), and Java examples are in [Build Your Vector Search](#build-your-vector-search).
 
 ### 10.1 Basic Vector Search
 
-```java
-import jakarta.data.Limit;
-
-Vector queryVector = DenseVector.of(
-        0.10F,
-        0.42F,
-        0.80F
-);
-
-List<Article> articles =
-        template.search(Article.class)
-                .vector(queryVector)
-                .limit(Limit.of(10))
-                .result();
-```
-
-1. `search(Article.class)` starts a vector search for the mapped entity.
-2. `vector(queryVector)` supplies the reference vector.
-3. `limit(Limit.of(10))` restricts the number of results.
-4. `result()` executes the query and returns mapped entities.
-
-The query vector must be compatible with the stored representation and the provider's requirements, such as the number of dimensions. The API does not specify the distance calculation or whether the search is exact; that is up to the provider and its configuration.
+A basic search chains `search(Article.class)`, `vector(queryVector)`, `limit(Limit.of(10))` and `result()`, where `Limit` is `jakarta.data.Limit`. The query vector must be compatible with the stored representation and the provider's requirements, such as the number of dimensions. The API does not specify the distance calculation or whether the search is exact; that is up to the provider and its configuration. See the [Similarity Search](#vector-search-similarity) example.
 
 ### 10.2 Combining Similarity and Metadata Filters
 
-```java
-List<Article> articles =
-        template.search(Article.class)
-                .vector(queryVector)
-                .where("category").eq("databases")
-                .and("year").gte(2024)
-                .limit(Limit.of(10))
-                .result();
-```
-
-Vector search combines with ordinary conditions, so applications can express similarity together with domain constraints such as category, year, language, document type, or a tenant identifier. The condition steps offered are `eq`, `ne`, `gt`, `gte`, `lt`, and `lte`, joined with `and` or `or`. Actual filtering support depends on the provider, and filtering is not necessarily pushed into the vector index or evaluated in the same order everywhere.
+Vector search combines with ordinary conditions, so applications can express similarity together with domain constraints such as category or year. The condition steps offered are `eq`, `ne`, `gt`, `gte`, `lt`, and `lte`, joined with `and` or `or`. Actual filtering support depends on the provider, and filtering is not necessarily pushed into the vector index or evaluated in the same order everywhere. See the [Metadata Filtering](#vector-search-metadata) example and [Metadata Filtering & Thresholds](#metadata-filtering).
 
 ### 10.3 Similarity and Distance Thresholds
 
-```java
-List<Article> articles =
-        template.search(Article.class)
-                .vector(queryVector)
-                .threshold(0.85F)
-                .limit(Limit.of(10))
-                .result();
-```
-
-A threshold constrains the results using the similarity or distance metric configured in the underlying database. `0.85F` does not universally mean "85% similar": metrics have different ranges and meanings, and a threshold for cosine similarity cannot be read the same way as one for Euclidean distance. The semantics are determined by the provider and the configured metric.
+A threshold constrains the results using the similarity or distance metric configured in the underlying database. `0.85F` does not universally mean "85% similar": metrics have different ranges and meanings, and a threshold for cosine similarity cannot be read the same way as one for Euclidean distance. The semantics are determined by the provider and the configured metric. See the [Threshold Filtering](#vector-search-threshold) example and [Threshold Semantics](#threshold-semantics).
 
 ### 10.4 Combining Filters and Thresholds
 
-```java
-List<Article> articles =
-        template.search(Article.class)
-                .vector(queryVector)
-                .where("category").eq("databases")
-                .and("year").gte(2024)
-                .threshold(0.85F)
-                .limit(Limit.of(10))
-                .result();
-```
-
-The order is fixed by the API: `vector(...)`, then optional conditions, then an optional `threshold(...)`, then `limit(...)`, and finally `result()`. Conditions and `threshold` are optional, but `limit` is required before `result()`.
-
-```mermaid
-graph LR
-    V[vector] --> W[where / and / or]
-    V --> T[threshold]
-    V --> L[limit]
-    W --> T
-    W --> L
-    T --> L
-    L --> R[result]
-```
+The order is fixed by the API: `vector(...)`, then optional conditions, then an optional `threshold(...)`, then `limit(...)`, and finally `result()`. Conditions and `threshold` are optional, but `limit` is required before `result()`. See the [Combined Search](#vector-search-combined) example.
 
 ## 11. How Vector Search Extends the Fluent API
 
@@ -559,24 +548,7 @@ Conditions such as `where` and `and`, and result limiting, stay part of the fami
 
 ## 12. Vector Search Versus Traditional Queries
 
-A traditional query filters entities using known field values:
-
-```java
-template.select(Article.class)
-        .where("year").gte(2024)
-        .result();
-```
-
-A vector search retrieves entities according to similarity or distance to a vector, optionally combined with field conditions:
-
-```java
-template.search(Article.class)
-        .vector(queryVector)
-        .limit(Limit.of(10))
-        .result();
-```
-
-Traditional queries express exact or predicate-based conditions; vector search provides similarity-oriented retrieval. They solve different problems and complement each other.
+A traditional query filters entities using known field values, while a vector search retrieves entities according to similarity or distance to a vector, optionally combined with field conditions. Traditional queries express exact or predicate-based conditions; vector search provides similarity-oriented retrieval. They solve different problems and complement each other. Examples and a visual comparison are in [Traditional Queries vs. Vector Search](#traditional-queries-vs-vector-search), and the relationship with lexical retrieval is in [Lexical vs. Semantic Search](#lexical-versus-semantic-search).
 
 ## 13. Using Jakarta Data Repositories
 
