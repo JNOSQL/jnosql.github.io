@@ -1,0 +1,64 @@
+{%- comment -%} Interactive similarity calculator. Params: calculator (title, subtitle, text, reference, default, labels, presets, results, reset, hint, hint_note). Behaviour lives in setupSimilarityCalculators() in assets/js/theme.js; the markup is static so it renders without JavaScript. Geometry uses 40 units per rating point on both axes. {%- endcomment -%}
+{%- assign c = include.calculator -%}
+{%- assign ref_x = c.reference.action | times: 40 | plus: 60 -%}
+{%- assign ref_y = c.reference.comedy | times: 40 | minus: 430 | times: -1 -%}
+{%- assign vis_x = c.default.action | times: 40 | plus: 60 -%}
+{%- assign vis_y = c.default.comedy | times: 40 | minus: 430 | times: -1 -%}
+<section class="dm-section dm-sim" aria-labelledby="find-your-movie-match" data-sim-calc data-ref="{{ c.reference.action }},{{ c.reference.comedy }}">
+<h2 id="find-your-movie-match">{{ c.title }}</h2>
+<p class="dm-subtitle">{{ c.subtitle }}</p>
+<p class="dm-intro">{{ c.text }}</p>
+<p class="dm-sim-reference"><strong>Reference vector:</strong> {{ c.reference.name }} <code>[{{ c.reference.action }}, {{ c.reference.comedy }}]</code></p>
+
+<figure class="dm-chart dm-sim-graph">
+  <figcaption class="sr-only" data-sim-caption>Graph with the fixed reference vector {{ c.reference.name }} at {{ c.reference.action }} and {{ c.reference.comedy }} and your vector at {{ c.default.action }} and {{ c.default.comedy }}. A dashed line shows the Euclidean distance between them.</figcaption>
+  <svg class="dm-chart-svg" viewBox="0 0 600 480" aria-hidden="true" focusable="false">
+    {%- for i in (0..10) %}
+    {%- assign gx = i | times: 40 | plus: 60 %}
+    {%- assign gy = i | times: 40 | minus: 430 | times: -1 %}
+    <line class="dm-chart-grid" x1="{{ gx }}" x2="{{ gx }}" y1="30" y2="430"/>
+    <line class="dm-chart-grid" x1="60" x2="460" y1="{{ gy }}" y2="{{ gy }}"/>
+    <text class="dm-chart-tick" x="{{ gx }}" y="452" text-anchor="middle">{{ i }}</text>
+    <text class="dm-chart-tick" x="48" y="{{ gy }}" text-anchor="end" dominant-baseline="central">{{ i }}</text>
+    {%- endfor %}
+    <line class="dm-chart-axis" x1="60" x2="460" y1="430" y2="430"/>
+    <line class="dm-chart-axis" x1="60" x2="60" y1="30" y2="430"/>
+    <text class="dm-chart-title" x="260" y="475" text-anchor="middle">Action</text>
+    <text class="dm-chart-title" x="14" y="230" text-anchor="middle" transform="rotate(-90 14 230)">Comedy</text>
+    <line class="dm-mg-vec dm-mg-vec--reference" x1="60" y1="430" x2="{{ ref_x }}" y2="{{ ref_y }}"/>
+    <line class="dm-mg-vec dm-mg-vec--navy" data-sim-vec x1="60" y1="430" x2="{{ vis_x }}" y2="{{ vis_y }}"/>
+    <line class="dm-vspace-link" data-sim-dist x1="{{ ref_x }}" y1="{{ ref_y }}" x2="{{ vis_x }}" y2="{{ vis_y }}"/>
+    <circle class="dm-mg-mark dm-mg-mark--reference" cx="{{ ref_x }}" cy="{{ ref_y }}" r="9"/>
+    <rect class="dm-mg-mark dm-mg-mark--navy" data-sim-mark x="{{ vis_x | minus: 8 }}" y="{{ vis_y | minus: 8 }}" width="16" height="16"/>
+    <text class="dm-mg-label" data-sim-ref-label x="{{ ref_x | plus: 14 }}" y="{{ ref_y | minus: 12 }}">{{ c.reference.name }} [{{ c.reference.action }}, {{ c.reference.comedy }}]</text>
+    <text class="dm-mg-label" data-sim-label x="{{ vis_x | plus: 14 }}" y="{{ vis_y | plus: 26 }}">You [{{ c.default.action }}, {{ c.default.comedy }}]</text>
+  </svg>
+</figure>
+
+<div class="dm-sim-controls">
+  <div class="dm-sim-control">
+    <label for="sim-action"><span>{{ c.action_label }}</span><output for="sim-action" data-sim-out="action">{{ c.default.action }}</output></label>
+    <input type="range" id="sim-action" name="action" min="0" max="10" step="1" value="{{ c.default.action }}" data-sim-input="action">
+  </div>
+  <div class="dm-sim-control">
+    <label for="sim-comedy"><span>{{ c.comedy_label }}</span><output for="sim-comedy" data-sim-out="comedy">{{ c.default.comedy }}</output></label>
+    <input type="range" id="sim-comedy" name="comedy" min="0" max="10" step="1" value="{{ c.default.comedy }}" data-sim-input="comedy">
+  </div>
+</div>
+
+<div class="dm-sim-presets" role="group" aria-label="{{ c.presets_label }}">
+  {%- for p in c.presets %}
+  <button type="button" class="dm-sim-preset" data-sim-preset="{{ p.action }},{{ p.comedy }}" aria-pressed="{% if p.action == c.default.action and p.comedy == c.default.comedy %}true{% else %}false{% endif %}">{{ p.name }} <code>[{{ p.action }}, {{ p.comedy }}]</code></button>
+  {%- endfor %}
+</div>
+
+<ul class="dm-sim-results" aria-label="{{ c.results_label }}" aria-live="polite">
+  {%- for r in c.results %}
+  <li class="dm-sim-result"><span class="dm-sim-result-title">{{ r.title }}</span><output class="dm-sim-value" data-sim-metric="{{ r.kind }}"></output><span class="dm-sim-result-hint">{{ r.hint }}</span></li>
+  {%- endfor %}
+</ul>
+
+<p class="dm-sim-actions"><button type="button" class="dm-sim-reset" data-sim-reset="{{ c.default.action }},{{ c.default.comedy }}">{{ c.reset }}</button></p>
+
+<p class="dm-intro dm-notice"><strong>{{ c.hint }}</strong> {{ c.hint_note }}</p>
+</section>
