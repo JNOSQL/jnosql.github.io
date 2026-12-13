@@ -211,121 +211,130 @@ The column holds the type information for every entity in the hierarchy, so the 
 </section>
 </div>
 
-## 5. Attribute Conversion
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="5-attribute-conversion">
+{% include mapping-heading.liquid id="5-attribute-conversion" prefix="5. " title=map.conversion.title headline=map.conversion.headline subtitle=map.conversion.subtitle text=map.conversion.text %}
+{% include model-stages.liquid diagram=map.conversion.diagram %}
+</section>
+</div>
 
-`@Convert` applies a converter to an attribute. The converter implements `AttributeConverter<X, Y>`, where `X` is the entity attribute type and `Y` is a type the database can persist, and is declared with `@Converter`.
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="domain-value-object">
+{% include mapping-heading.liquid level=3 id="domain-value-object" title=map.conversion.value_object.title text=map.conversion.value_object.text %}
+{% include model-code.liquid code=map.conversion.value_object.code label="Money value object as a Java record" %}
+</section>
+</div>
 
-```java
-import jakarta.nosql.AttributeConverter;
-import jakarta.nosql.Converter;
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="attribute-converter">
+{% include mapping-heading.liquid level=3 id="attribute-converter" title=map.conversion.converter.title text=map.conversion.converter.text %}
+{% include model-code.liquid code=map.conversion.converter.code label="MoneyConverter implementing AttributeConverter" %}
+</section>
+</div>
 
-public record Money(Currency currency, BigDecimal amount) {
+* **Interface.** `jakarta.nosql.AttributeConverter<X, Y>` declares `convertToDatabaseColumn(X)` and `convertToEntityAttribute(Y)`. `X` is the attribute type and `Y` is the database type, in that order. Jakarta NoSQL has its own interface, so do not assume that it has the signature of the `AttributeConverter` of another specification.
+* **Instantiation and lifecycle.** Eclipse JNoSQL looks the converter up as a CDI bean and, if there is none, creates it through its no-argument constructor. It keeps one instance per converter type, so converters should be stateless.
+* **Null handling.** When the attribute value is `null`, Eclipse JNoSQL stores `null` without calling the converter on writing, but the interface does not require every provider to do so, so handle `null` as the example does.
+* **Exceptions.** The specification does not define the exceptions of a converter. An invalid stored value, such as a malformed amount, fails with whatever exception the converter throws.
+* **Result type.** It is the responsibility of the converter to produce a type the database integration can persist.
 
-    public static Money parse(String value) {
-        String[] parts = value.split(" ");
-        return new Money(Currency.getInstance(parts[0]), new BigDecimal(parts[1]));
-    }
+**A string is an educational choice.** Serializing a monetary value as a string keeps this example short. It is not a universal production recommendation. A string representation can affect:
 
-    @Override
-    public String toString() {
-        return currency.getCurrencyCode() + " " + amount;
-    }
-}
+* Numeric comparison, for example a range query on the amount.
+* Sorting, because `"EUR 100.00"` sorts before `"EUR 20.00"` as text.
+* Aggregation, such as a sum of amounts.
+* Indexing.
+* Currency-aware business rules.
 
-@Converter
-public class MoneyConverter implements AttributeConverter<Money, String> {
+The appropriate database representation depends on the access patterns of the application and the capabilities of the database. A different converter can target a numeric type, or the value can be mapped as an embedded object.
 
-    @Override
-    public String convertToDatabaseColumn(Money attribute) {
-        return attribute == null ? null : attribute.toString();
-    }
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="mapping-the-attribute">
+{% include mapping-heading.liquid level=3 id="mapping-the-attribute" title=map.conversion.mapping.title text=map.conversion.mapping.text %}
+{% include model-code.liquid code=map.conversion.mapping.code label="Product entity with a converted Money price" %}
+</section>
+</div>
 
-    @Override
-    public Money convertToEntityAttribute(String dbData) {
-        return dbData == null ? null : Money.parse(dbData);
-    }
-}
+* **Attribute-level conversion.** `@Convert` targets a field or a constructor parameter, and its `value` is the converter class. It is used together with `@Column` or `@Id`.
+* **Supported converted types.** The attribute can have any Java type for which a converter exists, and the converter must produce a type the database supports.
+* **Identifiers and embedded attributes.** The `@Convert` documentation allows it on `@Id` attributes, and the `@Id` documentation lists converted types as supported identifier types. Conversion of attributes inside `@Embeddable` types and of collection elements has not been verified here, so check your provider before relying on it.
+* **Restrictions.** The converter type argument must match the attribute type, and conversion applies to mapped attributes only.
 
-@Entity
-public class Product {
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="explicit-vs-automatic-conversion">
+{% include mapping-heading.liquid level=3 id="explicit-vs-automatic-conversion" title=map.conversion.modes.title headline=map.conversion.modes.headline text=map.conversion.modes.text %}
+{% include model-cards.liquid items=map.conversion.modes.cards columns=2 %}
+{% include model-table.liquid table=map.conversion.modes.table plain=true %}
+<p class="dm-intro dm-notice">{{ map.conversion.modes.note }}</p>
+</section>
+</div>
 
-    @Id
-    private String id;
+With `@Converter(autoApply = true)`, the converter applies to every mapped attribute of the converted type unless conversion is explicitly overridden. With the default `autoApply = false`, it applies only where `@Convert` selects it. `autoApply` is available since Jakarta NoSQL 1.1.
 
-    @Column
-    @Convert(MoneyConverter.class)
-    private Money price;
-}
-```
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="6-query-projections">
+{% include mapping-heading.liquid id="6-query-projections" prefix="6. " title=map.projection.title headline=map.projection.headline text=map.projection.text %}
+<p class="dm-intro"><code>@Projection</code> <span class="jd-badge">Since Jakarta NoSQL 1.1</span></p>
+{% include model-stages.liquid diagram=map.projection.diagram %}
+{% include model-code.liquid code=map.projection.projection_code label="ProductSummary projection record" %}
+{% include model-code.liquid code=map.projection.query_code label="Typed query returning ProductSummary" %}
+</section>
+</div>
 
-With `@Converter(autoApply = true)`, the converter is applied automatically to every mapped attribute of the converted type, unless conversion is explicitly overridden. With the default `autoApply = false`, the converter applies only where `@Convert` selects it. Converters should be stateless, and it is the converter's responsibility to produce a type the database supports.
+`@Projection` is available since Jakarta NoSQL 1.1, according to its `@since` documentation, so it is not part of 1.0. The example maps `Product` with the `BigDecimal` price of the earlier model. How the pieces relate:
 
-## 6. Query Projections
+* **Annotation.** `@Projection` targets a type, and its optional `from` attribute names the source entity.
+* **Record.** The target must be a record. Components are matched to query result attributes by name. Use `@Column("path")` on a component to map a different or nested attribute, for example `@Column("user.name") String customerName`.
+* **Source entity.** `from` names an `@Entity` class and lets the query omit the `FROM` clause. If the query declares a `FROM` clause, the query takes precedence, and the entity must be compatible with the target type; otherwise the provider may throw `IllegalArgumentException`. Without `from`, write the clause: `template.typedQuery("FROM Product WHERE price < 100", ProductSummary.class)`.
+* **Query.** `Template.typedQuery(String, Class)` returns a `TypedQuery`. Bind parameters with `bind` and run it with `result()`, `stream()` or `singleResult()`. The query uses Jakarta Common Query Language (JCQL). It also accepts an `@Entity` class as the result type.
+* **Read-only.** A projection is not persisted and is not an entity.
 
-`@Projection` declares a Java record that receives query results. It lets a query return only the attributes you need instead of whole entities. The mapping is read-only and does not affect inserts or updates.
+A projection helps an application retrieve and represent selected information. It does not guarantee fewer physical database reads, less network transfer or automatic query optimization, and projection support is not identical across integrations. `typedQuery` depends on provider support: for example, key-value databases in Eclipse JNoSQL currently throw `UnsupportedOperationException`. See [Jakarta NoSQL](/docs/jakarta-nosql.html) and [Jakarta Query](/docs/jakarta-query.html).
 
-```java
-import jakarta.nosql.Projection;
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="7-selecting-database-providers-with-cdi">
+{% include mapping-heading.liquid id="7-selecting-database-providers-with-cdi" prefix="7. " title=map.providers.title headline=map.providers.headline text=map.providers.text %}
+{% include model-stages.liquid diagram=map.providers.diagram %}
+</section>
+</div>
 
-@Projection(from = Product.class)
-public record ProductSummary(String name, BigDecimal price) {
-}
-```
+Four things are easy to confuse:
 
-Use it with `Template.typedQuery`:
+* **Database model.** Key-value, wide-column, document, graph, time series or vector, expressed as a `DatabaseType`.
+* **Database integration.** The Eclipse JNoSQL module that implements a model for a specific database.
+* **Configured provider instance.** A named configuration or manager registered by that integration.
+* **CDI bean selection.** CDI resolving an injection point to a bean through qualifiers. `@Database` only selects a bean; it does not create a database connection.
 
-```java
-List<ProductSummary> summaries = template
-        .typedQuery("WHERE price < :max", ProductSummary.class)
-        .bind("max", new BigDecimal("100"))
-        .result();
-```
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="selecting-a-database-model">
+{% include mapping-heading.liquid level=3 id="selecting-a-database-model" title="Selecting a Database Model" text="Qualify the injection point with the `DatabaseType` of the model you want." %}
+{% include model-code.liquid code=map.providers.model_code label="Injecting a document template with the Database qualifier" %}
+</section>
+</div>
 
-How the pieces relate:
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="selecting-a-named-provider">
+{% include mapping-heading.liquid level=3 id="selecting-a-named-provider" title="Selecting a Named Provider" text="Add the `provider` attribute to choose among several providers of the same model." %}
+{% include model-code.liquid code=map.providers.provider_code label="Injecting a document template from the reporting provider" %}
+</section>
+</div>
 
-* Record components are matched to query result attributes by name. Use `@Column("path")` on a component to map a different or nested attribute, for example `@Column("user.name") String customerName`.
-* `from` names the source entity, which must be annotated with `@Entity`. It lets the query omit the `FROM` clause. If the query declares a `FROM` clause, the query takes precedence, and the entity must be compatible with the target type; otherwise the provider may throw `IllegalArgumentException`.
-* Without `from`, write the `FROM` clause: `template.typedQuery("FROM Product WHERE price < 100", ProductSummary.class)`.
-* `typedQuery` also accepts an `@Entity` class as the result type.
+* **Package.** `@Database` and `DatabaseType` are in `org.eclipse.jnosql.mapping`. `@Database` is a CDI qualifier that can be applied to fields, methods, parameters and types.
+* **Values.** `DatabaseType` has `DOCUMENT`, `COLUMN`, `KEY_VALUE`, `GRAPH`, `TIME_SERIES`, `VECTOR` and `SHARED`, covering the six database models. `provider` defaults to an empty string.
+* **Matching.** CDI matches the model and the `provider` name. Without `provider`, the default provider for that type is used. The `provider` value must match the provider used when the matching manager or database configuration is registered.
+* **Producers.** Applications that create managers programmatically can expose them through CDI producers annotated with the same `@Database` qualifier.
+* **Ambiguity.** A qualifier does not configure another database. Unqualified injection is not always unambiguous when several providers are installed, so qualify the injection point.
+* **Configuration.** Provider connection settings stay in the model and integration guides. See the [Supported Databases](/docs/supported_dbs.html) and [Minimum Requirements](/docs/minimum.html) pages, and the model guides: [Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html) and [Vector](/docs/vector.html).
 
-Limitations: the target must be a record, and `typedQuery` depends on provider support. For example, key-value databases in Eclipse JNoSQL currently throw `UnsupportedOperationException` for `typedQuery`.
+<div class="dm" markdown="0">
+<section class="dm-section" aria-labelledby="8-jakarta-data-repository-annotations">
+{% include mapping-heading.liquid id="8-jakarta-data-repository-annotations" prefix="8. " title=map.integration.title headline=map.integration.headline text=map.integration.text %}
+{% include model-stages.liquid diagram=map.integration.diagram %}
+{% include model-code.liquid code=map.integration.code label="ProductRepository Jakarta Data repository" %}
+</section>
+</div>
 
-## 7. Selecting Database Providers with CDI
-
-Applications with several database integrations or persistence contexts need to tell CDI which template to inject. Eclipse JNoSQL provides the `@Database` qualifier for this. It is a CDI qualifier, not a Jakarta NoSQL mapping annotation.
-
-```java
-import org.eclipse.jnosql.mapping.Database;
-import org.eclipse.jnosql.mapping.DatabaseType;
-
-@Inject
-@Database(DatabaseType.DOCUMENT)
-private DocumentTemplate catalog;
-
-@Inject
-@Database(value = DatabaseType.DOCUMENT, provider = "reporting")
-private DocumentTemplate reporting;
-```
-
-* `DatabaseType` has the values `DOCUMENT`, `COLUMN`, `KEY_VALUE`, `GRAPH`, `TIME_SERIES`, `VECTOR` and `SHARED`, covering the six database models.
-* `provider` is optional and selects a named provider; without it, the default provider for that type is used.
-* `@Database` can be applied to fields, methods, parameters and types.
-* The `provider` value must match the provider used when the matching manager or database configuration is registered. Applications that create managers programmatically can expose them through CDI producers annotated with the same `@Database` qualifier. See the model guides and the [Supported Databases](/docs/supported_dbs.html) page for provider configuration.
-
-## 8. Jakarta Data Repository Annotations
-
-Jakarta Data defines `@Repository`. It is part of Jakarta Data, not Jakarta NoSQL entity mapping.
-
-```java
-import jakarta.data.repository.BasicRepository;
-import jakarta.data.repository.Repository;
-
-@Repository
-public interface ProductRepository extends BasicRepository<Product, String> {
-}
-```
-
-The entity is still mapped with the Jakarta NoSQL annotations above. For repository examples, see [Jakarta Data](/docs/jakarta-data.html) and the model guides.
+Jakarta Data defines `@Repository` and `BasicRepository` in `jakarta.data.repository`. They are part of Jakarta Data, not Jakarta NoSQL object mapping. The `Product` entity is still mapped with the Jakarta NoSQL annotations above, and a Jakarta Data implementation such as Eclipse JNoSQL can provide the repository for it. For repository examples and the complete repository reference, see [Jakarta Data](/docs/jakarta-data.html) and the model guides.
 
 ## 9. Annotation Ownership and Portability
 
