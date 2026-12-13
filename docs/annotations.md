@@ -7,7 +7,41 @@ nav_group: reference
 nav_icon: at-sign
 ---
 
-# Mapping Annotations Reference
+<div class="dm">
+{%- assign map = site.data.mapping_annotations %}
+<section class="dm-hero" aria-labelledby="dm-title">
+  <h1 class="dm-brand" id="dm-title">{% include icon.liquid name="at-sign" %}<span>{{ map.hero.label }}</span></h1>
+  <p class="dm-headline">{{ map.hero.headline }}</p>
+  <p class="dm-subtitle">{{ map.hero.subtitle }}</p>
+  <p class="dm-lead">{{ map.hero.text }}</p>
+</section>
+
+<section class="dm-section" aria-labelledby="map-architecture">
+<h2 id="map-architecture">{{ map.architecture.title }}</h2>
+<p class="dm-subtitle">{{ map.architecture.subtitle }}</p>
+<p class="dm-intro">{{ map.architecture.text }}</p>
+{% include mapping-architecture.liquid content=map.architecture %}
+</section>
+
+<section class="dm-section" aria-labelledby="map-benefits">
+<h2 id="map-benefits">{{ map.benefits.title }}</h2>
+{% include model-cards.liquid items=map.benefits.items columns=4 %}
+</section>
+
+<section class="dm-section" aria-labelledby="map-explore">
+<h2 id="map-explore">{{ map.explore.title }}</h2>
+<p class="dm-intro">{{ map.explore.text }}</p>
+{% include jakarta-data-features.liquid items=map.categories grouped=true %}
+</section>
+
+<section class="dm-section" aria-labelledby="1-quick-annotation-reference">
+<h2 id="1-quick-annotation-reference">1. {{ map.reference.title }}</h2>
+<p class="dm-intro">{{ map.reference.text }} All annotations below are in the <code>{{ map.reference.package }}</code> package.</p>
+{% include mapping-reference.liquid content=map.reference annotations=map.annotations categories=map.categories %}
+</section>
+</div>
+
+## Detailed Mapping Documentation {#detailed-mapping-documentation}
 
 Jakarta NoSQL defines annotations that map Java classes and attributes to NoSQL persistence structures. Eclipse JNoSQL implements these mapping concepts across its database integrations, so the same entity model can be reused across the supported database models, subject to what each model and provider can express.
 
@@ -23,24 +57,6 @@ The annotations cover:
 Not every annotation you will meet belongs to Jakarta NoSQL. CDI qualifiers, Jakarta Data repository annotations, and Eclipse JNoSQL extensions serve different purposes and are defined by different APIs (see [Annotation Ownership and Portability](#9-annotation-ownership-and-portability)).
 
 This page is a quick reference. The individual guides explain persistence operations for each model: [Key-Value](/docs/key-value.html), [Wide-Column](/docs/column.html), [Document](/docs/document.html), [Graph](/docs/graph.html), [Time Series](/docs/time-series.html) and [Vector](/docs/vector.html).
-
-## 1. Quick Annotation Reference
-
-All annotations below are in the `jakarta.nosql` package.
-
-| Annotation | Target | Purpose |
-|---|---|---|
-| `@Entity` | Class | Declares a persistent entity; optional `value` (structure name) and `name` (name used in queries) |
-| `@Id` | Field, constructor parameter | Identifies the entity identifier; optional `value` (identifier name, default `_id`) |
-| `@Column` | Field, constructor parameter | Maps an attribute; optional `value` (name) and `udt` |
-| `@MappedSuperclass` | Class | Shares persistent mapping with entities that extend it |
-| `@Embeddable` | Class | Declares a value type stored as part of an owning entity; `FLAT` (default) or `GROUPING` |
-| `@Inheritance` | Class | Configures entity inheritance, placed on the root of the hierarchy |
-| `@DiscriminatorColumn` | Class | Names the discriminator attribute (default `dtype`) |
-| `@DiscriminatorValue` | Class | Sets the discriminator value of a concrete entity (default: simple class name) |
-| `@Convert` | Field, constructor parameter | Applies an `AttributeConverter` to an attribute |
-| `@Converter` | Class | Declares an attribute converter; optional `autoApply` (default `false`) |
-| `@Projection` | Record | Maps query results into a record; optional `from` |
 
 ## 2. Basic Entity Mapping
 
