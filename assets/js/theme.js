@@ -596,6 +596,57 @@ function setupDatabaseCatalog() {
   render();
 }
 
+function setupAnnotationReference() {
+  const controls = document.getElementById("map-controls");
+  const table = document.getElementById("map-table");
+  if (!controls || !table) return;
+
+  const search = document.getElementById("map-search");
+  const select = document.getElementById("map-category");
+  const count = document.getElementById("map-count");
+  const empty = document.getElementById("map-empty");
+  const clear = document.getElementById("map-clear");
+  const rows = [...table.querySelectorAll(".map-row")];
+
+  function render() {
+    const query = search.value.trim().toLowerCase();
+    const category = select.value;
+    let shown = 0;
+    rows.forEach((row) => {
+      const visible =
+        (!category || row.dataset.category === category) &&
+        (!query || row.dataset.search.includes(query));
+      row.hidden = !visible;
+      if (visible) shown += 1;
+    });
+    count.textContent =
+      shown === 0
+        ? "No annotations found"
+        : `${shown} annotation${shown === 1 ? "" : "s"} found`;
+    empty.hidden = shown !== 0;
+    table.hidden = shown === 0;
+    clear.hidden = !(query || category);
+  }
+
+  function reset() {
+    search.value = "";
+    select.value = "";
+    render();
+    search.focus();
+  }
+
+  search.addEventListener("input", render);
+  select.addEventListener("change", render);
+  controls.addEventListener("submit", (e) => e.preventDefault());
+  clear.addEventListener("click", reset);
+  document.querySelectorAll("[data-map-clear]").forEach((button) =>
+    button.addEventListener("click", reset)
+  );
+
+  controls.hidden = false;
+  render();
+}
+
 setupDrawer();
 setupAnchors();
 setupCodeBlocks();
@@ -604,6 +655,7 @@ setupSpecSteps();
 setupSimilarityCalculators();
 setupTables();
 setupDatabaseCatalog();
+setupAnnotationReference();
 restore();
 highlight();
 
