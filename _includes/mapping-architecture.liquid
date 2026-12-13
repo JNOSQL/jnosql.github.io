@@ -1,0 +1,35 @@
+{%- comment -%} Mapping architecture. Params: content (architecture block of mapping_annotations.yml). The model grid reuses the models list of home.yml. {%- endcomment -%}
+{%- assign arch = include.content -%}
+<figure class="dm-diagram dm-stages map-arch" role="group" aria-label="{{ arch.label }}">
+  <ol class="dm-stage-list">
+  {%- for layer in arch.layers %}
+    <li class="dm-stage">
+      <p class="dm-stage-label">Layer {{ forloop.index }}</p>
+      {%- if layer.models %}
+      <div class="dm-node map-layer map-layer--head">
+        <span><strong>{{ layer.title }}</strong><span>{{ layer.text }}</span></span>
+      </div>
+      <ul class="map-models">
+        {%- for model in site.data.home.models %}
+        <li><a class="map-model" href="{{ model.url | relative_url }}">{% include icon.liquid name=model.icon %}<span>{{ model.title }}</span></a></li>
+        {%- endfor %}
+      </ul>
+      {%- else %}
+      <div class="dm-node map-layer{% if layer.logo %} dm-node--accent{% endif %}">
+        {%- if layer.logo -%}
+        <img src="{{ layer.logo | relative_url }}" width="{{ layer.logo_width }}" height="{{ layer.logo_height }}" alt="Eclipse JNoSQL">
+        {%- else -%}
+        {% include icon.liquid name=layer.icon %}
+        {%- endif -%}
+        <span><strong>{{ layer.title }}</strong><span>{{ layer.text }}</span>
+        {%- if layer.chips %}
+          <span class="map-chips">{% for chip in layer.chips %}<code>{{ chip }}</code>{% endfor %}</span>
+        {%- endif -%}
+        </span>
+      </div>
+      {%- endif %}
+    </li>
+  {%- endfor %}
+  </ol>
+  <figcaption class="dm-note">{{ arch.note }}</figcaption>
+</figure>
