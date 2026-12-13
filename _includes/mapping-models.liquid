@@ -1,0 +1,15 @@
+{%- comment -%} Six database-model link cards. Params: content (order and per-model text and link target, from mapping_annotations.yml). Titles, icons and pages come from the models list of home.yml. {%- endcomment -%}
+<ul class="jd-features jd-features--grouped">
+{%- for id in include.content.order %}
+  {%- assign model = site.data.home.models | where: "id", id | first %}
+  {%- assign detail = include.content.models[id] %}
+  <li class="jd-feature">
+    <a class="jd-feature-link" href="{{ model.url | append: detail.anchor | relative_url }}">
+      {%- include icon.liquid name=model.icon -%}
+      <span class="jd-feature-title">{{ model.title }}</span>
+      <span class="jd-feature-text">{{ detail.text }}</span>
+      <span class="jd-feature-more">{{ include.content.more }}{% include icon.liquid name="arrow-right" %}</span>
+    </a>
+  </li>
+{%- endfor %}
+</ul>
