@@ -80,7 +80,7 @@ categories:
     title: Discriminators
     icon: filter
     text: Distinguish concrete entity types
-    anchor: entity-hierarchy
+    anchor: discriminator-mapping
   - id: attribute-conversion
     title: Attribute Conversion
     icon: refresh
@@ -98,19 +98,19 @@ annotations:
     purpose: Define a persistent entity
     target: Class
     details: Optional `value` (structure name) and `name` (name used in queries).
-    anchor: 2-basic-entity-mapping
+    anchor: customize-entity
   - name: "@Id"
     category: entity-mapping
     purpose: Identify an entity
     target: Field, constructor parameter
     details: Optional `value` (identifier name, default `_id`).
-    anchor: 2-basic-entity-mapping
+    anchor: customize-id
   - name: "@Column"
     category: entity-mapping
     purpose: Map persistent attributes
     target: Field, constructor parameter
     details: Optional `value` (name) and `udt`.
-    anchor: 2-basic-entity-mapping
+    anchor: customize-column
   - name: "@Embeddable"
     category: embedded-objects
     purpose: Map owned value types
@@ -134,13 +134,13 @@ annotations:
     purpose: Define the discriminator attribute
     target: Class
     details: Default name `dtype`.
-    anchor: entity-hierarchy
+    anchor: discriminator-column
   - name: "@DiscriminatorValue"
     category: discriminators
     purpose: Identify a concrete entity type
     target: Class
     details: Default value is the simple class name.
-    anchor: entity-hierarchy
+    anchor: discriminator-value
   - name: "@Convert"
     category: attribute-conversion
     purpose: Select an attribute converter
@@ -160,3 +160,481 @@ annotations:
     details: Optional `from`. Read-only.
     anchor: 6-query-projections
     badge: Since Jakarta NoSQL 1.1
+
+# Sections of docs/annotations.md below the reference table. Java snippets
+# were checked against the Jakarta NoSQL 1.1.0-M4 API and Eclipse JNoSQL tests.
+basic:
+  title: Basic Entity Mapping
+  headline: Three Annotations. One Persistent Entity.
+  subtitle: Start with the Essentials.
+  text: "`@Entity`, `@Id` and `@Column` are the core of the mapping. Every example on this page uses the same `Product` domain."
+  cards:
+    - title: "@Entity"
+      icon: database
+      text: What to persist. Defines a persistent entity type.
+    - title: "@Id"
+      icon: key
+      text: How to identify it. Defines the entity identifier according to the supported mapping contract.
+    - title: "@Column"
+      icon: columns
+      text: Which attributes to persist. Maps Java attributes to the persistence representation.
+  code: |
+    import jakarta.nosql.Column;
+    import jakarta.nosql.Entity;
+    import jakarta.nosql.Id;
+
+    import java.math.BigDecimal;
+    import java.util.List;
+
+    @Entity
+    public class Product {
+
+        @Id
+        private String id;
+
+        @Column
+        private String name;
+
+        @Column
+        private BigDecimal price;
+
+        @Column
+        private List<String> tags;
+    }
+  representation:
+    label: Conceptual persisted representation of a Product with identifier SKU-101, name Mechanical Keyboard, price 149.90 and tags wireless and mechanical.
+    columns: 1
+    outputs:
+      - title: Conceptual representation
+        text: An illustration of the mapped data, not a database-native document or physical schema.
+        icon: file
+        sample: |-
+          id: SKU-101
+          name: Mechanical Keyboard
+          price: 149.90
+          tags: [wireless, mechanical]
+    note: The selected integration determines the physical representation, for example a document, a row, a key-value entry or a set of vertex properties. @Column marks an attribute as persistent and does not create a physical database column.
+
+customize:
+  title: Customize Your Mapping
+  headline: Control How Your Domain Is Mapped.
+  text: Choose an annotation to see how it changes the mapping of the same `Product` entity.
+  steps:
+    - title: "@Entity"
+      text: Structure and query names.
+      icon: database
+      anchor: customize-entity
+      code: |
+        @Entity(value = "products", name = "Product")
+        public class Product {
+
+            @Id
+            private String id;
+
+            @Column
+            private String name;
+        }
+      below: |
+        `value` names the database structure that stores the entity. By default it is the simple class name, and what the structure is depends on the model: a collection, a bucket, a column family, or a vertex or edge label. Here the structure is called `products`.
+
+        `name` is the logical name used in the `FROM` clause of queries and also defaults to the simple class name. It is useful when classes in different packages share a simple name, or when the query layer should use a different alias: `FROM Product`.
+
+        The logical entity name belongs to the query layer, and the structure name belongs to the database. They can differ, and providers apply the structure name in their own way.
+    - title: "@Id"
+      text: Entity identification.
+      icon: key
+      anchor: customize-id
+      code: |
+        @Entity
+        public class Product {
+
+            @Id("sku")
+            private String id;
+
+            @Column
+            private String name;
+        }
+      below: |
+        `@Id` identifies the entity. Its optional `value` names the identifier in the database and defaults to `_id`, so the Java field `id` is stored as `sku` here. Providers may use another identifier name, such as `_key`, so consult your provider.
+
+        Naming and generation are different responsibilities. `@Id("sku")` only chooses a name. Whether a missing identifier is rejected or generated depends on the database and provider, and Jakarta NoSQL defines no identifier-generation annotation.
+    - title: "@Column"
+      text: Attribute naming.
+      icon: columns
+      anchor: customize-column
+      code: |
+        @Entity
+        public class Product {
+
+            @Id
+            private String id;
+
+            @Column("unit_price")
+            private BigDecimal price;
+        }
+      below: |
+        `@Column("unit_price")` maps the Java attribute `price` to the persistence name `unit_price`. Without a value, the Java attribute name is used.
+
+        Queries still refer to the Java attribute name (`price`), which the implementation maps to `unit_price`. What `unit_price` means physically, such as a document field, a column, a key or a property, depends on the database model.
+
+styles:
+  title: Classes, Constructors & Records
+  headline: Choose Your Java Modeling Style.
+  text: The entity can be a class mapped through its fields, a class built through an annotated constructor, or a Java record.
+  steps:
+    - title: Java Class
+      text: Field-based mapping.
+      icon: code
+      anchor: model-java-class
+      code: |
+        @Entity
+        public class Product {
+
+            @Id
+            private String id;
+
+            @Column
+            private String name;
+        }
+      below: |
+        Traditional mapping annotates the fields. The provider creates the instance through a no-argument constructor, which may be public, protected or package-private, and then populates the mapped attributes. Interfaces and enums cannot be entities.
+    - title: Constructor Mapping
+      text: Build instances through the constructor.
+      icon: blocks
+      anchor: model-constructor
+      code: |
+        @Entity
+        public class Product {
+
+            @Id
+            private final String id;
+
+            @Column
+            private final String name;
+
+            public Product(@Id String id,
+                           @Column("name") String name) {
+                this.id = id;
+                this.name = name;
+            }
+        }
+      below: |
+        A constructor whose parameters carry `@Id` or `@Column` is used to build the entity. If it coexists with a no-argument constructor, the annotated one is preferred, and without mapping annotations the no-argument constructor is used. Only one constructor should carry mapping annotations, and mixing annotated and unannotated parameters is not defined by the specification.
+
+        In Eclipse JNoSQL, a parameter is matched to its attribute by the name in the annotation, so a `@Column` parameter in a regular class names the attribute explicitly, as in `@Column("name")`. Only records fall back to the component name. The fields stay annotated too: for embeddable types the API states that constructor annotations build the instance while field annotations are required for writing.
+    - title: Java Record
+      text: Immutable components.
+      icon: cube
+      anchor: model-record
+      code: |
+        @Entity
+        public record Product(
+                @Id String id,
+                @Column String name
+        ) {
+        }
+      below: |
+        Record components are annotated with `@Id` or `@Column`, and the record must have an `@Id` component. Component names provide the attribute names, so no explicit value is needed.
+
+        Records are immutable, so a changed entity is a new instance. Mutation and persistence operations do not behave identically for mutable classes and immutable records, so check the provider and the model guides for update semantics.
+
+embedded:
+  title: Embedded Objects
+  headline: Compose Your Domain Naturally.
+  subtitle: Entities and Value Objects.
+  text: Composition represents related attributes of a domain object without giving every object an independent persistence identity. `ProductDetails` is an owned value type, stored as part of its `Product`.
+  diagram:
+    label: "Composition diagram: the Product entity, with the attributes id, name, price and details, owns a ProductDetails embeddable with the attributes manufacturer and warranty."
+    stages:
+      - items:
+          - title: Product
+            icon: database
+            code: "@Entity"
+            text: id · name · price · details
+      - items:
+          - title: ProductDetails
+            icon: blocks
+            code: "@Embeddable"
+            text: manufacturer · warranty
+    note: "ProductDetails has no identifier and no structure of its own, and its state is stored with the owning Product."
+  details_code: |
+    @Embeddable
+    public class ProductDetails {
+
+        @Column
+        private String manufacturer;
+
+        @Column
+        private String warranty;
+    }
+  owner_code: |
+    @Entity
+    public class Product {
+
+        @Id
+        private String id;
+
+        @Column
+        private String name;
+
+        @Column
+        private BigDecimal price;
+
+        @Column
+        private ProductDetails details;
+    }
+  record_code: |
+    @Embeddable
+    public record ProductDetails(
+            @Column String manufacturer,
+            @Column String warranty
+    ) {
+    }
+
+strategies:
+  title: FLAT vs. GROUPING
+  headline: One Object. Two Mapping Strategies.
+  text: The same `Product` and `ProductDetails` can be represented in two ways. The strategy is chosen on the embeddable class.
+  diagram:
+    label: "Mapping strategies: the Product entity owns ProductDetails, with manufacturer and warranty, and the embeddable is represented with either the FLAT or the GROUPING strategy."
+    stages:
+      - items:
+          - title: Product
+            icon: database
+            text: Owning entity
+      - items:
+          - title: ProductDetails
+            icon: blocks
+            text: manufacturer · warranty
+      - label: Strategy
+        items:
+          - title: FLAT
+            icon: file
+            text: Attributes beside the owner's
+          - title: GROUPING
+            icon: layers
+            text: Attributes in a structured type
+  representations:
+    label: "Conceptual representations. FLAT puts manufacturer and warranty beside id, name and price. GROUPING nests them in a details object."
+    columns: 2
+    outputs:
+      - title: FLAT
+        text: Embedded attributes sit beside the owner's attributes.
+        icon: file
+        sample: |-
+          {
+            "id": "SKU-101",
+            "name": "Mechanical Keyboard",
+            "price": 149.90,
+            "manufacturer": "Acme",
+            "warranty": "2 years"
+          }
+      - title: GROUPING
+        text: Embedded attributes are kept together under the attribute name.
+        icon: layers
+        sample: |-
+          {
+            "id": "SKU-101",
+            "name": "Mechanical Keyboard",
+            "price": 149.90,
+            "details": {
+              "manufacturer": "Acme",
+              "warranty": "2 years"
+            }
+          }
+    note: Conceptual JSON for comparison only. The physical representation depends on the integration.
+  flat_code: |
+    @Embeddable
+    public class ProductDetails {
+
+        @Column
+        private String manufacturer;
+
+        @Column
+        private String warranty;
+    }
+  grouping_code: |
+    @Embeddable(Embeddable.EmbeddableType.GROUPING)
+    public class ProductDetails {
+
+        @Column
+        private String manufacturer;
+
+        @Column
+        private String warranty;
+    }
+  table:
+    caption: Comparison of the FLAT and GROUPING embeddable strategies
+    markdown: true
+    columns: [Aspect, FLAT, GROUPING]
+    rows:
+      - [Conceptual structure, Embedded attributes appear beside the owner's attributes., Embedded attributes are kept together in a structured type under the attribute name.]
+      - [Default strategy, "Yes, `FLAT` is the default value of `@Embeddable`.", "No. Select it with `@Embeddable(Embeddable.EmbeddableType.GROUPING)`."]
+      - [Specification requirement, Every Jakarta NoSQL implementation must support it., Support is not guaranteed. A database that lacks it can raise `UnsupportedOperationException`.]
+      - [Provider support, Available wherever the provider implements Jakarta NoSQL mapping., "Varies by database. Missing configuration, such as `@Column(udt = ...)`, can raise `MappingException`."]
+      - [Naming collisions, "Attributes share the owner's namespace, so an embedded attribute can clash with an owner attribute.", Attributes live under their own name, so they do not share the owner's top-level namespace.]
+      - [Nested attributes, "Addressed by their own names, such as `manufacturer`.", "Addressed through the nested path, such as `details.manufacturer`, where the integration supports nested queries."]
+      - [Native structured types, Not applicable., "Does not by itself create a native UDT. Whether a provider stores a native type depends on the database."]
+
+inheritance:
+  title: Inheritance Mapping
+  headline: Reuse Mapping. Model Hierarchies.
+  text: Two different mechanisms exist, and they should not be confused. A mapped superclass shares mapped attributes with independent entities, and inheritance mapping persists a hierarchy of entity types together.
+  superclass:
+    title: Mapped Superclass
+    subtitle: Share Mapping. Keep Independent Entities.
+    text: "`CatalogItem` contributes the mapped attributes `id` and `name`, but it is not a persistent entity and has no structure of its own. `Product` and `Service` stay independent entities."
+    diagram:
+      label: "Hierarchy diagram: the CatalogItem mapped superclass, with id and name, is extended by the Product entity, which adds price, and the Service entity, which adds durationMinutes. Each is an independent entity mapping."
+      stages:
+        - items:
+            - title: CatalogItem
+              icon: layers
+              code: "@MappedSuperclass"
+              text: id · name
+        - items:
+            - title: Product
+              icon: database
+              code: "@Entity"
+              text: price
+            - title: Service
+              icon: database
+              code: "@Entity"
+              text: durationMinutes
+        - items:
+            - title: Independent entity mappings
+              icon: blocks
+              text: Each entity has its own structure.
+      note: Each entity applies the inherited mapping in its own context. A mapped superclass does not provide polymorphic queries across Product and Service.
+    superclass_code: |
+      @MappedSuperclass
+      public abstract class CatalogItem {
+
+          @Id
+          protected String id;
+
+          @Column
+          protected String name;
+      }
+    product_code: |
+      @Entity
+      public class Product extends CatalogItem {
+
+          @Column
+          private BigDecimal price;
+      }
+    service_code: |
+      @Entity
+      public class Service extends CatalogItem {
+
+          @Column
+          private int durationMinutes;
+      }
+  hierarchy:
+    title: Entity Inheritance
+    subtitle: One Hierarchy. Multiple Entity Types.
+    text: "`@Inheritance` goes on the root entity of the hierarchy, which may be abstract. The database structure holds the attributes of every class in the hierarchy, and the subclasses use the entity name of the root."
+    diagram:
+      label: "Inheritance diagram: the Notification root entity, annotated with Entity, Inheritance and DiscriminatorColumn type, is extended by EmailNotification and SmsNotification, which share one hierarchy representation."
+      stages:
+        - items:
+            - title: Notification
+              icon: layers
+              code: '@Entity @Inheritance @DiscriminatorColumn("type")'
+              text: id · recipient
+        - items:
+            - title: EmailNotification
+              icon: database
+              code: '@Entity @DiscriminatorValue("EMAIL")'
+              text: email
+            - title: SmsNotification
+              icon: database
+              code: '@Entity @DiscriminatorValue("SMS")'
+              text: phoneNumber
+        - items:
+            - title: Shared hierarchy representation
+              icon: blocks
+              text: One structure, named after the root entity.
+      note: How a hierarchy is stored differs between databases, so verify your provider before relying on the shared representation.
+    code: |
+      @Entity
+      @Inheritance
+      @DiscriminatorColumn("type")
+      public abstract class Notification {
+
+          @Id
+          private String id;
+
+          @Column
+          private String recipient;
+      }
+
+      @Entity
+      @DiscriminatorValue("SMS")
+      public class SmsNotification extends Notification {
+
+          @Column
+          private String phoneNumber;
+      }
+
+      @Entity
+      @DiscriminatorValue("EMAIL")
+      public class EmailNotification extends Notification {
+
+          @Column
+          private String email;
+      }
+  discriminator:
+    title: Discriminator Mapping
+    headline: Identify the Concrete Entity Type.
+    text: The discriminator is an attribute stored with every entity of the hierarchy. Its value tells which concrete entity type a stored entity represents.
+    representations:
+      label: "Conceptual discriminator values. The entity with id 101 has the type EMAIL, and the entity with id 102 has the type SMS."
+      columns: 2
+      outputs:
+        - title: EmailNotification
+          text: Concrete type EMAIL
+          icon: file
+          sample: |-
+            id: 101
+            type: EMAIL
+        - title: SmsNotification
+          text: Concrete type SMS
+          icon: file
+          sample: |-
+            id: 102
+            type: SMS
+      note: Conceptual illustration. The other attributes of each entity are omitted, and the physical representation depends on the integration.
+    column_code: |
+      @Entity
+      @Inheritance
+      @DiscriminatorColumn("type")
+      public abstract class Notification {
+
+          @Id
+          private String id;
+
+          @Column
+          private String recipient;
+      }
+    value_code: |
+      @Entity
+      @DiscriminatorValue("EMAIL")
+      public class EmailNotification extends Notification {
+
+          @Column
+          private String email;
+      }
+  table:
+    caption: Comparison of mapped superclass and entity inheritance
+    markdown: true
+    columns: [Aspect, "@MappedSuperclass", "@Inheritance"]
+    rows:
+      - [Main purpose, Share mapped attributes with independent entities., Persist a hierarchy of related entity types together.]
+      - [Superclass is a persistent entity, "No. It has no database structure of its own.", "Yes. The root is an `@Entity` and may be abstract."]
+      - [Mapping reuse, Subclasses inherit the mapped attributes., Subclasses inherit the attributes of the root.]
+      - [Storage organization, Each entity has its own structure., "One structure holds the attributes of every class, named after the root entity."]
+      - [Identifier mapping, "`@Id` is declared once and applied in each entity.", "`@Id` is declared on the root and shared by the hierarchy."]
+      - [Discriminator requirement, Not used., "`@DiscriminatorColumn` names the attribute and `@DiscriminatorValue` identifies each concrete type."]
+      - [Polymorphic retrieval, "Not provided. `Product` and `Service` are queried as separate entities.", "Depends on the provider. Do not assume polymorphic queries without checking it."]
+      - [Provider restrictions, Applied by the provider in the context of each entity., Inheritance support and hierarchy storage differ between databases.]
