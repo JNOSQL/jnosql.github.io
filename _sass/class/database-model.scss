@@ -2251,3 +2251,145 @@ $chart-cyan: #00b8d9;
     grid-column: auto;
   }
 }
+
+// fluent search composition
+.markdown-body .dm-node-code {
+  align-self: flex-start;
+  padding: 1px 6px;
+  margin: 2px 0;
+  font-size: 14px;
+  color: $brand-navy;
+  background: $note-bg;
+  border-radius: 4px;
+}
+
+.markdown-body .dm-node--accent .dm-node-code {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.markdown-body .dm-badge {
+  display: inline-block;
+  padding: 0 8px;
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  vertical-align: middle;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid $brand-blue;
+  border-radius: 999px;
+
+  &--required {
+    color: #fff;
+    background: $brand-blue;
+  }
+
+  &--optional {
+    color: $brand-blue;
+    background: #fff;
+  }
+}
+
+.markdown-body .dm-node--accent .dm-badge {
+  color: $brand-navy;
+  background: #fff;
+  border-color: #fff;
+}
+
+// traditional versus vector comparison cards
+.markdown-body .dm-compare-card .dm-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.markdown-body .dm-compare-card .dm-result-tag {
+  margin-left: auto;
+}
+
+// exact and approximate nearest-neighbor illustrations
+.markdown-body .dm-ann {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0 0 16px;
+
+  @container (min-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .dm-ann-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+}
+
+.markdown-body .dm-ann-title {
+  margin: 0;
+  padding: 0;
+  font-size: 1.1rem;
+  color: $text-heading;
+  border: 0;
+}
+
+.markdown-body .dm-ann-text {
+  margin: 0;
+}
+
+.markdown-body .dm-ann-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.markdown-body .dm-ann-line {
+  stroke: $border-color;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+
+  &--result {
+    stroke: $brand-blue;
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+  }
+}
+
+.markdown-body .dm-ann-region {
+  fill: rgba(10, 132, 255, 0.1);
+  stroke: $brand-blue;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.markdown-body .dm-ann-pt {
+  fill: #fff;
+  stroke: $text-secondary;
+  stroke-width: 2;
+
+  &--result {
+    fill: $brand-navy;
+    stroke: $brand-blue;
+    stroke-width: 3;
+  }
+}
+
+.markdown-body .dm-ann-query {
+  fill: $brand-blue;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.markdown-body .dm-ann-legend text {
+  font-size: 14px;
+  fill: $text-heading;
+}
