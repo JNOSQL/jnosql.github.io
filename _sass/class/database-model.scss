@@ -2772,3 +2772,9 @@ $chart-cyan: #00b8d9;
     height: 2rem;
   }
 }
+
+.markdown-body .dm-cards--1 {
+  @container (min-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
