@@ -1,4 +1,6 @@
-{%- assign cta = site.data.extensions.cta -%}
+{%- assign cta = include.content | default: site.data.extensions.cta -%}
+{%- assign cta_icon = cta.icon | default: "jnosql-extensions" -%}
+{%- assign cta_secondary_icon = cta.secondary.icon | default: "github" -%}
 <section class="home-cta ext-cta" aria-labelledby="ext-cta-title">
   <svg class="home-cta-waves" viewBox="0 0 900 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <path d="M0 120C150 60 260 170 430 110S700 30 900 100"></path>
@@ -6,11 +8,11 @@
     <path d="M0 180C150 120 260 230 430 170S700 90 900 160"></path>
   </svg>
   <div class="home-cta-copy">
-    <h2 id="ext-cta-title">{% include icon.liquid name="jnosql-extensions" %}<span>{{ cta.title }}</span></h2>
+    <h2 id="ext-cta-title">{% include icon.liquid name=cta_icon %}<span>{{ cta.title }}</span></h2>
     <p>{{ cta.text }}</p>
   </div>
   <div class="home-cta-actions">
     <a class="btn home-btn home-btn-cta-primary" href="{{ cta.primary.href }}" target="_blank" rel="noopener noreferrer"><span>{{ cta.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
-    <a class="btn home-btn home-btn-cta-secondary" href="{{ cta.secondary.href }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name="github" %}<span>{{ cta.secondary.label }}</span></a>
+    <a class="btn home-btn home-btn-cta-secondary" href="{{ cta.secondary.href }}"{% unless cta.secondary.internal %} target="_blank" rel="noopener noreferrer"{% endunless %}>{% include icon.liquid name=cta_secondary_icon %}<span>{{ cta.secondary.label }}</span></a>
   </div>
 </section>
