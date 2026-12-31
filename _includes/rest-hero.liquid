@@ -1,0 +1,24 @@
+{%- assign hero = site.data.jnosql_rest.hero -%}
+<section class="ext-hero rest-hero" aria-labelledby="{{ hero.id }}">
+  <h1 class="ext-brand" id="{{ hero.id }}">{% include icon.liquid name=hero.icon %}<span>{{ hero.title }}</span></h1>
+  <p class="ext-headline">{{ hero.headline }}</p>
+  <p class="ext-tagline">{{ hero.tagline }}</p>
+  <p class="ext-support">{{ hero.support | escape }}</p>
+  <div class="home-actions">
+    <a class="btn home-btn home-btn-primary" href="{{ hero.primary.href }}"><span>{{ hero.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+    <a class="btn home-btn home-btn-secondary" href="{{ hero.secondary.href }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name="github" %}<span>{{ hero.secondary.label }}</span><span class="sr-only"> (opens in a new tab)</span></a>
+  </div>
+  <div class="rest-hero-example">
+    {%- capture fenced %}
+```java
+{{ hero.code }}```
+    {%- endcapture %}
+    {{ fenced | markdownify }}
+    <div class="rest-api" role="group" aria-label="{{ hero.api_label }}">
+      <p class="rest-api-title">{{ hero.api_title }}</p>
+      {% include rest-endpoints.liquid items=hero.endpoints %}
+    </div>
+  </div>
+  <p class="ext-note">{{ hero.api_note | escape }}</p>
+  <p class="ext-note rest-status">{{ hero.status | escape }}</p>
+</section>
