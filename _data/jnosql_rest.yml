@@ -1,0 +1,581 @@
+# Content for the REST Repository documentation page.
+# Verified against the REST module (org.eclipse.jnosql.rest) of eclipse-jnosql/jnosql-extensions at the
+# 2.0.0-M3 tag and the main branch. Their REST sources are identical, so every capability on the page
+# is available in the 2.0.0-M3 milestone and no main-only feature is advertised.
+# Icons are symbols from _includes/icons.liquid.
+version: 2.0.0-M3
+repository: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-rest
+
+meta:
+  title: "REST Repository | Generate Java REST APIs with Eclipse JNoSQL"
+  description: "Generate REST APIs from Jakarta Data repositories with Eclipse JNoSQL, automatic DTO mapping, dynamic HTTP QUERY searches, pagination, security, and OpenAPI integration."
+
+hero:
+  id: rest-repository
+  icon: globe
+  title: REST Repository
+  headline: Write Repositories.
+  tagline: Generate REST APIs.
+  support: Annotate a Jakarta Data repository with @RestRepository. Eclipse JNoSQL generates the Jakarta REST resource at compile time, so there is no controller code to write.
+  status: "Available in Eclipse JNoSQL 2.0.0-M3, a milestone release. The API may still change before 2.0.0."
+  primary:
+    label: Get Started
+    href: "#get-started-in-three-steps"
+  secondary:
+    label: GitHub
+    href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-rest
+  code: |
+    @Repository
+    @RestRepository(path = "/products")
+    public interface ProductRepository
+            extends CrudRepository<Product, String> {
+    }
+  api_title: Generated API
+  api_label: Endpoints generated for ProductRepository
+  api_note: Routes are derived from the repository operations. Custom finders are exposed as GET /products/{methodName} and can be customized with @RestPath.
+  endpoints:
+    - { method: GET, path: /products, text: "List products, paginated" }
+    - { method: GET, path: "/products/{id}", text: Find by identifier }
+    - { method: POST, path: /products, text: Create a product }
+    - { method: PUT, path: /products, text: Update a product }
+    - { method: DELETE, path: "/products/{id}", text: Delete by identifier }
+
+capabilities:
+  id: explore-the-capabilities
+  title: Explore the Capabilities
+  items:
+    - { icon: code, title: REST Generation, text: Automatic REST endpoints from repositories., anchor: "#from-java-to-http" }
+    - { icon: arrows-horizontal, title: Automatic DTOs, text: Clean API contracts with generated DTOs., anchor: "#control-your-api-contract" }
+    - { icon: search, title: Dynamic Search, text: "Flexible, type-safe queries with restrictions.", anchor: "#beyond-crud-dynamic-search" }
+    - { icon: list-ordered, title: Pagination & Sorting, text: Offset and cursor pagination with sorting., anchor: "#pagination-and-sorting" }
+    - { icon: shield-check, title: Security, text: Role-based access with Jakarta annotations., anchor: "#security-and-authorization" }
+    - { icon: book, title: OpenAPI, text: Document your APIs with MicroProfile OpenAPI., anchor: "#document-your-apis" }
+
+get_started:
+  id: get-started-in-three-steps
+  title: Get Started in Three Steps
+  intro: "The steps use a Product entity. You also need a configured JNoSQL database provider, a Jakarta REST runtime with CDI, and Java 21 or later; the REST extension itself does not depend on a particular database or runtime. See the [Minimum Requirements](/docs/minimum.html) for the supported baseline."
+  label: Get started with REST Repository
+  steps:
+    - title: Configure
+      text: Add the API and the annotation processor.
+      icon: gear
+      anchor: step-configure
+      file: pom.xml
+      lang: xml
+      explain: |-
+        `jnosql-rest-api` provides the annotations. The processor `jnosql-rest-processor` generates the REST resource when your code compiles, so it belongs in `annotationProcessorPaths`.
+
+        MapStruct is needed only when you use `@RestDTO`; see [Control Your API Contract](#control-your-api-contract).
+      code: |
+        <properties>
+            <jnosql.version>2.0.0-M3</jnosql.version>
+        </properties>
+
+        <dependencies>
+            <dependency>
+                <groupId>org.eclipse.jnosql.rest</groupId>
+                <artifactId>jnosql-rest-api</artifactId>
+                <version>${jnosql.version}</version>
+            </dependency>
+        </dependencies>
+
+        <build>
+            <plugins>
+                <plugin>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.eclipse.jnosql.rest</groupId>
+                                <artifactId>jnosql-rest-processor</artifactId>
+                                <version>${jnosql.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </build>
+    - title: Define
+      text: Annotate a repository with @RestRepository.
+      icon: jakarta-data
+      anchor: step-define
+      explain: |-
+        Add `@RestRepository` to a Jakarta Data repository. The processor generates `ProductRepositoryResource` in the same package, and the resource delegates every request to the repository.
+
+        Entities are exchanged as JSON by your JSON provider. Nothing else is required: the routes follow conventions.
+      code: |
+        @Entity
+        public class Product {
+
+            @Id
+            private String id;
+            @Column
+            private String name;
+            @Column
+            private String category;
+            @Column
+            private BigDecimal price;
+
+            // public getters and setters
+        }
+
+        @Repository
+        @RestRepository(path = "/products")
+        public interface ProductRepository
+                extends CrudRepository<Product, String> {
+        }
+    - title: Consume
+      text: Call the generated endpoints over HTTP.
+      icon: globe
+      anchor: step-consume
+      lang: bash
+      explain: |-
+        Register the generated resource with your Jakarta REST runtime, either through an `Application` subclass or through `@ApplicationPath` with bean discovery of the generated package. Adjust the base URL to the path of your application.
+
+        Requests and responses use `application/json`.
+      code: |
+        curl -i -X POST http://localhost:8080/products \
+          -H "Content-Type: application/json" \
+          -d '{"id": "p1", "name": "Java in Action", "category": "Books", "price": 49.90}'
+      below: |-
+        ```http
+        HTTP/1.1 201 Created
+        Content-Type: application/json
+
+        {"id": "p1", "name": "Java in Action", "category": "Books", "price": 49.90}
+        ```
+
+operations:
+  id: from-java-to-http
+  title: From Java to HTTP
+  intro: Each Jakarta Data operation is published under the repository path using a fixed convention. The examples declare only the operation they show.
+  label: Repository operations and the HTTP endpoints they generate
+  note: "Routes follow the repository operation, not the method name. Use [@RestPath](#control-the-routes) to change a route, @RestExclude to hide a method, and @RestRepository(exclude = ...) to remove an operation category."
+  items:
+    - title: Create
+      text: "POST /products"
+      icon: edit
+      anchor: operation-create
+      explain: |-
+        <span class="ext-method ext-method-post">POST</span> `/products`
+
+        An `@Insert` method creates the entity from the request body and answers `201 Created` with the created resource.
+      code: |
+        @Repository
+        @RestRepository(path = "/products")
+        public interface ProductRepository {
+
+            @Insert
+            Product insert(Product product);
+        }
+      below: |-
+        ```http
+        POST /products
+        Content-Type: application/json
+
+        {"id": "p1", "name": "Java in Action", "category": "Books", "price": 49.90}
+
+        HTTP/1.1 201 Created
+        ```
+    - title: Find
+      text: "GET /products/{id}"
+      icon: search
+      anchor: operation-find
+      explain: |-
+        <span class="ext-method ext-method-get">GET</span> `/products/{id}`
+
+        A lookup by the entity identifier is routed by the `@Id` attribute. An empty `Optional` answers `404 Not Found`.
+      code: |
+        @Repository
+        @RestRepository(path = "/products")
+        public interface ProductRepository {
+
+            @Find
+            Optional<Product> findById(String id);
+        }
+      below: |-
+        ```http
+        GET /products/p1
+
+        HTTP/1.1 200 OK
+        {"id": "p1", "name": "Java in Action", "category": "Books", "price": 49.90}
+        ```
+    - title: Update
+      text: "PUT /products"
+      icon: refresh
+      anchor: operation-update
+      explain: |-
+        <span class="ext-method ext-method-put">PUT</span> `/products`
+
+        An `@Update` method receives the entity in the request body. With [@RestDTO](#control-your-api-contract), the route becomes `PUT /products/{id}` and the body is the update request.
+      code: |
+        @Repository
+        @RestRepository(path = "/products")
+        public interface ProductRepository {
+
+            @Update
+            Product update(Product product);
+        }
+      below: |-
+        ```http
+        PUT /products
+        Content-Type: application/json
+
+        {"id": "p1", "name": "Java in Action", "category": "Books", "price": 44.90}
+        ```
+    - title: Delete
+      text: "DELETE /products/{id}"
+      icon: x-circle
+      anchor: operation-delete
+      explain: |-
+        <span class="ext-method ext-method-delete">DELETE</span> `/products/{id}`
+
+        Deleting by identifier is routed by the `@Id` attribute. Other deletions, such as `deleteByCategory`, are published only when you declare a method-level `@RestPath`.
+      code: |
+        @Repository
+        @RestRepository(path = "/products")
+        public interface ProductRepository {
+
+            @Delete
+            void deleteById(String id);
+        }
+      below: |-
+        ```http
+        DELETE /products/p1
+
+        HTTP/1.1 204 No Content
+        ```
+  routes:
+    id: control-the-routes
+    title: Control the Routes
+    text: Conventions cover the common case. When you need a different route, use the dedicated JNoSQL REST annotations.
+    code: |
+      @Repository
+      @RestRepository(path = "/products")
+      public interface ProductRepository extends BasicRepository<Product, String> {
+
+          @Find
+          @RestPath("/by-category")
+          List<Product> findByCategory(String category);
+
+          @Find
+          @RestExclude
+          List<Product> findByName(String name);
+      }
+    http: |-
+      GET /products/by-category?category=Books
+    items:
+      - { icon: code, title: "@RestPath", text: Sets the route of a method. The method name is not appended. }
+      - { icon: lock-open, title: "@RestExclude", text: "Never exposes a method, whatever the exposure policy." }
+      - { icon: sliders, title: "exposure", text: "ALL (default), EXPLICIT or NONE choose which methods are published." }
+      - { icon: filter, title: "exclude", text: "RestOperation categories such as INSERT or DELETE can be removed for the whole repository." }
+
+contract:
+  id: control-your-api-contract
+  title: Control Your API Contract
+  headline: Your Entities Are Not Your API.
+  intro: "Add @RestDTO to generate request and response records, mapped to the entity by MapStruct. Choose which attributes each contract carries. The database model and persistence are unchanged."
+  compare:
+    - title: Entity (Product)
+      caption: Persistence model
+      fields:
+        - { name: id, type: String }
+        - { name: name, type: String }
+        - { name: category, type: String }
+        - { name: price, type: BigDecimal }
+        - { name: supplierCost, type: BigDecimal }
+        - { name: internalNotes, type: String }
+    - title: Create and update requests
+      caption: ProductCreateRequest, ProductUpdateRequest
+      fields:
+        - { name: name, type: String }
+        - { name: category, type: String }
+        - { name: price, type: BigDecimal }
+        - { name: supplierCost, type: BigDecimal }
+        - { name: id, type: String, excluded: true }
+        - { name: internalNotes, type: String, excluded: true }
+    - title: Response (ProductDTO)
+      caption: Public API representation
+      fields:
+        - { name: id, type: String }
+        - { name: name, type: String }
+        - { name: category, type: String }
+        - { name: price, type: BigDecimal }
+        - { name: supplierCost, type: BigDecimal, excluded: true }
+        - { name: internalNotes, type: String, excluded: true }
+  entity_note: The entity in this comparison also holds internal attributes, supplierCost and internalNotes. The other examples on this page use the public attributes only.
+  panels:
+    - title: Java
+      lang: java
+      code: |
+        @Repository
+        @RestRepository(path = "/products")
+        @RestDTO(
+            exclude = {"internalNotes"},
+            excludeFromRequest = {"id"},
+            excludeFromResponse = {"supplierCost"}
+        )
+        public interface ProductRepository
+                extends CrudRepository<Product, String> {
+        }
+    - title: "POST /products request"
+      lang: json
+      code: |
+        {
+          "name": "Java in Action",
+          "category": "Books",
+          "price": 49.90,
+          "supplierCost": 31.00
+        }
+    - title: "201 Created response"
+      lang: json
+      code: |
+        {
+          "id": "p1",
+          "name": "Java in Action",
+          "category": "Books",
+          "price": 49.90
+        }
+  items:
+    - { icon: arrows-horizontal, title: Automatic mapping, text: "The processor generates ProductDTO, ProductCreateRequest, ProductUpdateRequest and a MapStruct mapper. A DTO you write with one of those names is reused, not overwritten." }
+    - { icon: list-filter, title: Independent contracts, text: "exclude removes an attribute from requests and responses. excludeFromRequest and excludeFromResponse remove it from one side only." }
+    - { icon: edit, title: Partial updates, text: "In an update request, null means unchanged. Absent and explicit null cannot be distinguished." }
+    - { icon: filter, title: Searchable and sortable surface, text: "Attributes excluded from the response cannot be sorted or searched." }
+  dependencies:
+    title: MapStruct configuration
+    text: "@RestDTO needs MapStruct and its processor. Adding the MapStruct dependency alone does not activate the processor, so add it to annotationProcessorPaths as well."
+    lang: xml
+    code: |
+      <dependency>
+          <groupId>org.mapstruct</groupId>
+          <artifactId>mapstruct</artifactId>
+          <version>1.6.3</version>
+      </dependency>
+
+      <annotationProcessorPaths>
+          <path>
+              <groupId>org.eclipse.jnosql.rest</groupId>
+              <artifactId>jnosql-rest-processor</artifactId>
+              <version>${jnosql.version}</version>
+          </path>
+          <path>
+              <groupId>org.mapstruct</groupId>
+              <artifactId>mapstruct-processor</artifactId>
+              <version>1.6.3</version>
+          </path>
+      </annotationProcessorPaths>
+  caution: "DTO configuration controls which data is exposed. It is not an authorization mechanism; see [Security and Authorization](#security-and-authorization). Entities need public getters, setters or fields for MapStruct to map them."
+
+search:
+  id: beyond-crud-dynamic-search
+  title: "Beyond CRUD: Dynamic Search"
+  headline: Expressive Queries. Powered by Jakarta Data.
+  intro: "A read method that takes a Restriction of the entity becomes a search endpoint. Consumers send the criteria in the request body of an HTTP QUERY request, so the filters are not squeezed into the URL."
+  panels:
+    - title: Java
+      lang: java
+      code: |
+        @Repository
+        @RestRepository(path = "/products")
+        public interface ProductRepository {
+
+            @Find
+            @RestPath("/search")
+            List<Product> search(Restriction<Product> restriction);
+        }
+    - title: HTTP QUERY
+      lang: http
+      code: |
+        QUERY /products/search
+        Content-Type: application/json
+
+        {
+          "category": { "eq": "Books" },
+          "price": { "between": [20, 100] }
+        }
+    - title: JSON response
+      lang: json
+      code: |
+        [
+          { "id": "p1", "name": "Java in Action", "category": "Books", "price": 49.90 },
+          { "id": "p2", "name": "Effective Java", "category": "Books", "price": 79.90 }
+        ]
+  operators_title: Supported operators
+  operators:
+    - { icon: check, title: Equality, text: "eq and ne on every scalar attribute.", keys: "eq, ne" }
+    - { icon: arrows-horizontal, title: Comparisons, text: "Greater and less than on Comparable attributes.", keys: "gt, gte, lt, lte" }
+    - { icon: sliders, title: Ranges, text: "Inclusive bounds as [low, high].", keys: between }
+    - { icon: layers, title: Set Membership, text: "Match any of a list of values.", keys: in }
+    - { icon: git-branch, title: Logical Conditions, text: "Filters are combined with AND. An or list holds alternative requests.", keys: "or" }
+    - { icon: x-circle, title: Null Checks, text: "true matches null, false matches not null.", keys: isNull }
+  or_example:
+    text: "Alternatives combine with OR, and each entry can use any operator."
+    lang: json
+    code: |
+      {
+        "category": { "eq": "Books" },
+        "or": [
+          { "name": { "eq": "Java in Action" } },
+          { "price": { "lte": 50 } }
+        ]
+      }
+  notes:
+    - "Searchable attributes are the scalar attributes of the entity, except those excluded by @RestDTO. Nested attributes are not searchable."
+    - "A request without filters, an empty or list, an empty in list, or a between without two ordered bounds answers 400 Bad Request. An unrestricted search is never executed."
+    - "A search may also take a PageRequest and a Sort or Order; the request body then accepts pagination and sort members next to the filters. Mutating methods cannot use a Restriction."
+    - "QUERY is a custom HTTP method exposed through Jakarta REST. There is no POST fallback, and support in runtimes, proxies and clients varies. With curl, use -X QUERY."
+  link:
+    label: Explore Jakarta Data restrictions
+    href: /docs/jakarta-data.html#restrictions
+
+pagination:
+  id: pagination-and-sorting
+  title: Pagination and Sorting
+  intro: Pagination and sorting parameters come from the signature of the repository method. The extension translates HTTP input into Jakarta Data types, and the provider runs the query.
+  panels:
+    - title: Java
+      lang: java
+      code: |
+        @Find
+        Page<Product> findByCategory(
+                String category,
+                PageRequest pageRequest,
+                Order<Product> order);
+    - title: HTTP
+      lang: http
+      code: |
+        GET /products/findByCategory
+          ?category=Books
+          &offset=0&size=2
+          &includeTotal=true
+          &sort=price:asc
+    - title: Result
+      lang: json
+      code: |
+        {
+          "content": [
+            { "id": "p3", "name": "Clean Code", "category": "Books", "price": 39.90 },
+            { "id": "p1", "name": "Java in Action", "category": "Books", "price": 49.90 }
+          ],
+          "offset": 0,
+          "size": 2,
+          "hasNext": true,
+          "hasPrevious": false,
+          "totalElements": 145,
+          "totalPages": 73
+        }
+  modes_title: Supported modes
+  modes:
+    - title: Offset pagination
+      badge: "Page<T>"
+      text: "offset is the zero-based page number. size defaults to 20 and accepts 1 to 100. includeTotal defaults to false, so no count query runs unless requested; totalElements and totalPages are null when totals are unavailable."
+    - title: Cursor pagination
+      badge: "CursoredPage<T>"
+      text: "Follow nextCursor and previousCursor, and treat the token as opaque. The method must order by the identifier, for example with @OrderBy, or it is skipped at compile time. Cursor responses carry no totals."
+    - title: Sorting
+      badge: "Sort<T> / Order<T>"
+      text: "The sort parameter takes attribute[:asc|:desc] terms separated by commas. Attributes are limited to the scalar attributes of the response. Unknown attributes answer 400."
+    - title: Limit
+      badge: "Limit"
+      text: "limit and startAt select a result window without pagination metadata. A Limit cannot be combined with PageRequest."
+  cursor:
+    title: Cursor pagination
+    java: |
+      @Find
+      @OrderBy("name")
+      @OrderBy("id")
+      CursoredPage<Product> findByCategory(
+              String category, PageRequest pageRequest);
+    http: |
+      GET /products/findByCategory?category=Books&size=20
+      GET /products/findByCategory?category=Books&size=20&cursor={nextCursor}
+  root: "GET /products is served by the inherited findAll of BasicRepository and CrudRepository, always paginated, for example GET /products?offset=0&size=20&sort=name:asc. The unbounded findAll() is never exposed."
+  notes:
+    - "Provider-dependent: whether dynamic sorting and cursor pagination work depends on the Jakarta Data provider and database. An UnsupportedOperationException from the provider is propagated and never replaced by in-memory paging."
+    - "Cursor tokens are not signed or encrypted. They reveal the sort-key values of the boundary row, so do not use them for authorization."
+  link:
+    label: Pagination in Jakarta Data
+    href: /docs/jakarta-data.html#pagination
+
+security:
+  id: security-and-authorization
+  title: Security and Authorization
+  intro: Declare access rules with the standard Jakarta Annotations. JNoSQL REST copies them to the generated resource, and your Jakarta EE runtime enforces them.
+  code: |
+    @Repository
+    @RestRepository(path = "/products")
+    @RolesAllowed("USER")
+    public interface ProductRepository
+            extends CrudRepository<Product, String> {
+
+        @Find
+        @PermitAll
+        Optional<Product> findById(String id);
+
+        @Insert
+        @RolesAllowed({"ADMIN", "MANAGER"})
+        Product insert(Product product);
+
+        @Delete
+        @DenyAll
+        void deleteById(String id);
+    }
+  rules_title: Access Rules
+  rules:
+    - { method: GET, path: "/products/{id}", rule: "@PermitAll", text: Open to every caller. }
+    - { method: POST, path: /products, rule: "@RolesAllowed({\"ADMIN\", \"MANAGER\"})", text: Requires the ADMIN or MANAGER role. }
+    - { method: DELETE, path: "/products/{id}", rule: "@DenyAll", text: Denied to every caller. }
+    - { method: GET, path: /products, rule: "@RolesAllowed(\"USER\")", text: "Inherited operations receive the repository-level rule." }
+  notes:
+    - "The extension adds no security framework of its own. Authentication is configured by your application, and whether the annotations are enforced depends on your Jakarta EE runtime."
+    - "Operations inherited from BasicRepository or CrudRepository receive only the repository-level annotation. Redeclare the method to give it its own rule."
+    - "A repository or method can declare only one of @RolesAllowed, @PermitAll and @DenyAll. The annotations do not provide record-level or tenant-level authorization."
+
+openapi:
+  id: document-your-apis
+  title: Document Your APIs
+  intro: "MicroProfile OpenAPI is an optional integration. When its API is on the compile classpath, the annotations you place on the repository are copied to the generated resource. Without it, nothing OpenAPI-related is generated."
+  badge: Optional
+  code: |
+    @Repository
+    @RestRepository(path = "/products")
+    @Tag(name = "Products", description = "Product catalog")
+    public interface ProductRepository {
+
+        @Insert
+        @Operation(summary = "Create a product")
+        @APIResponse(responseCode = "201", description = "Product created")
+        Product insert(Product product);
+
+        @Find
+        @Operation(summary = "Find a product")
+        @APIResponse(responseCode = "200", description = "Product found")
+        @APIResponse(responseCode = "404", description = "Product not found")
+        Optional<Product> findById(String id);
+    }
+  preview_title: API Preview
+  preview_note: Illustrative preview of how the documented endpoints are described. The exact document depends on your OpenAPI implementation.
+  preview:
+    - { method: POST, path: /products, summary: Create a product, text: "201 Product created" }
+    - { method: GET, path: "/products/{id}", summary: Find a product, text: "200 Product found, 404 Product not found" }
+  notes:
+    - "Add the org.eclipse.microprofile.openapi:microprofile-openapi-api dependency to the compile classpath. The extension adds no OpenAPI dependency."
+    - "@Tag, @SecurityRequirement, @Operation, @APIResponse and @Parameter are propagated. @SecurityRequirement documents security but does not enforce it."
+    - "Pagination parameters are documented with their types, bounds and defaults, and schemas are inferred from the generated DTOs. Customize further with META-INF/openapi.yaml or an OASFilter."
+    - "OpenAPI implementations may not discover the custom QUERY method. The annotations are still propagated."
+
+cta:
+  title: Build More. Write Less.
+  icon: globe
+  text: Expose your Java repositories as REST APIs and focus on your application.
+  primary:
+    label: Explore REST Repository
+    href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-rest
+  secondary:
+    label: JNoSQL Extensions
+    href: /docs/jnosql-extensions.html
+    internal: true
+  links:
+    - { label: Jakarta Data, href: /docs/jakarta-data.html }
+    - { label: Minimum Requirements, href: /docs/minimum.html }
