@@ -1,0 +1,16 @@
+<div class="rest-compare" role="group" aria-label="Attributes of the entity, the request DTOs and the response DTO">
+  {%- for card in include.items %}
+  <div class="rest-compare-card">
+    <h3 class="rest-compare-title">{{ card.title | escape }}</h3>
+    <p class="rest-compare-caption">{{ card.caption | escape }}</p>
+    <ul class="rest-fields">
+      {%- for field in card.fields %}
+      <li{% if field.excluded %} class="is-excluded"{% endif %}><code>{{ field.name }}: {{ field.type }}</code>{% if field.excluded %}<span class="sr-only"> (excluded)</span>{% endif %}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- unless forloop.last %}
+  <span class="rest-compare-arrow" aria-hidden="true">{% include icon.liquid name="arrow-right" %}</span>
+  {%- endunless %}
+  {%- endfor %}
+</div>
