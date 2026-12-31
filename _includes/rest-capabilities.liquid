@@ -1,0 +1,15 @@
+{%- assign caps = site.data.jnosql_rest.capabilities -%}
+<section class="home-section ext-more rest-capabilities" id="{{ caps.id }}" aria-labelledby="{{ caps.id }}-title">
+  <h2 class="home-section-title" id="{{ caps.id }}-title">{{ caps.title }}</h2>
+  <ul class="rest-capability-grid">
+    {%- for item in caps.items %}
+    <li class="rest-capability">
+      <a class="rest-capability-link" href="{{ item.anchor }}">
+        <span class="ext-card-icon">{% include icon.liquid name=item.icon %}</span>
+        <span class="ext-card-title">{{ item.title | escape }}</span>
+        <span class="ext-card-text">{{ item.text | escape }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
