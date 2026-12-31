@@ -6,10 +6,6 @@
 version: 2.0.0-M3
 repository: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-rest
 
-meta:
-  title: "REST Repository | Generate Java REST APIs with Eclipse JNoSQL"
-  description: "Generate REST APIs from Jakarta Data repositories with Eclipse JNoSQL, automatic DTO mapping, dynamic HTTP QUERY searches, pagination, security, and OpenAPI integration."
-
 hero:
   id: rest-repository
   icon: globe
@@ -480,7 +476,7 @@ pagination:
       badge: "Limit"
       text: "limit and startAt select a result window without pagination metadata. A Limit cannot be combined with PageRequest."
   cursor:
-    title: Cursor pagination
+    title: Cursor pagination example
     java: |
       @Find
       @OrderBy("name")
@@ -575,7 +571,5 @@ cta:
   secondary:
     label: JNoSQL Extensions
     href: /docs/jnosql-extensions.html
+    icon: jnosql-extensions
     internal: true
-  links:
-    - { label: Jakarta Data, href: /docs/jakarta-data.html }
-    - { label: Minimum Requirements, href: /docs/minimum.html }
