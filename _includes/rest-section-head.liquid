@@ -1,0 +1,5 @@
+<h2 class="home-section-title" id="{{ include.s.id }}-title">{{ include.s.title }}</h2>
+{%- if include.s.headline %}
+<p class="ext-sub">{{ include.s.headline }}</p>
+{%- endif %}
+<div class="rest-intro">{{ include.s.intro | markdownify }}</div>
