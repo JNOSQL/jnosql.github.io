@@ -42,3 +42,4 @@ exclude:
   - jakarta-data.png
   - jakarta-nosql.png
   - jakarta-query.png
+  - rest-extension.png
