@@ -1,0 +1,11 @@
+<ul class="rest-endpoints">
+  {%- for e in include.items %}
+  <li>
+    <span class="ext-method ext-method-{{ e.method | downcase }}">{{ e.method }}</span>
+    <code>{{ e.path | escape }}</code>
+    {%- if e.rule %}<code class="rest-rule">{{ e.rule | escape }}</code>{% endif %}
+    {%- if e.summary %}<strong>{{ e.summary | escape }}</strong>{% endif %}
+    <span class="rest-endpoint-text">{{ e.text | escape }}</span>
+  </li>
+  {%- endfor %}
+</ul>
