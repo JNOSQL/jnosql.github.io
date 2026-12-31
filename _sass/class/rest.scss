@@ -1,0 +1,339 @@
+// REST Repository documentation page. Builds on the shared extension hero,
+// cards, HTTP method badges and the Jakarta Data step component.
+
+.markdown-body .rest {
+  .rest-hero-example {
+    display: grid;
+    gap: 16px;
+    max-width: 44rem;
+    margin: 24px 0 8px;
+
+    div.highlighter-rouge {
+      margin: 0;
+    }
+  }
+
+  .rest-status {
+    font-weight: 600;
+  }
+}
+
+// generated API summary
+.markdown-body .rest-api {
+  padding: 14px 16px;
+  background: $bg-subtle;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+}
+
+.markdown-body .rest-api-title,
+.markdown-body .rest-panel-title {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $text-heading;
+  border: 0;
+}
+
+.markdown-body .rest-endpoints {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin: 0;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: $radius-md;
+  }
+
+  .ext-method {
+    margin-right: 0;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+}
+
+.rest-endpoint-text {
+  color: $text-secondary;
+}
+
+// capability cards
+.markdown-body .rest-capability-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@container (min-width: 480px) {
+  .markdown-body .rest-capability-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 760px) {
+  .markdown-body .rest-capability-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .rest-capability {
+  margin: 0;
+}
+
+.rest-capability-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 18px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+  box-shadow: $shadow-sm;
+  transition: border-color 0.15s, transform 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $brand-blue;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+
+  .ext-card-icon {
+    margin-bottom: 4px;
+  }
+}
+
+// section scaffolding
+.markdown-body .rest-section {
+  .rest-intro {
+    max-width: 46rem;
+    color: $text-secondary;
+  }
+
+  .rest-lead {
+    max-width: 46rem;
+    margin: 0 0 14px;
+    color: $text-secondary;
+  }
+
+  .rest-subsection {
+    margin-top: 28px;
+  }
+
+  .rest-more {
+    margin: 24px 0 0;
+  }
+}
+
+.markdown-body .rest-notes {
+  padding-left: 1.25em;
+  margin: 24px 0 0;
+  color: $text-secondary;
+
+  li {
+    margin-bottom: 6px;
+  }
+}
+
+.markdown-body .rest-optional {
+  margin: 0 0 16px;
+  color: $text-secondary;
+}
+
+.markdown-body .rest-callout {
+  padding: 4px 16px;
+  margin-top: 24px;
+  color: $text-primary;
+  background: $note-bg;
+  border-left: 4px solid $note-color;
+  border-radius: $radius-sm;
+}
+
+// paired and tripled code panels
+.markdown-body .rest-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 20px 0;
+
+  .rest-panel {
+    min-width: 0;
+    margin: 0;
+
+    div.highlighter-rouge {
+      margin: 0;
+    }
+  }
+}
+
+@container (min-width: 700px) {
+  .markdown-body .rest-panels--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 960px) {
+  .markdown-body .rest-panels--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .rest-rules {
+  min-width: 0;
+}
+
+// generic compact cards
+.markdown-body .rest-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  margin: 16px 0;
+  list-style: none;
+}
+
+@container (min-width: 520px) {
+  .markdown-body .rest-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 900px) {
+  .markdown-body .rest-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .rest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+}
+
+.markdown-body .rest-card-icon svg.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: $brand-blue;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.markdown-body .rest-card-title {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  color: $text-heading;
+  border: 0;
+}
+
+.markdown-body .rest-card-keys {
+  align-self: flex-start;
+  font-size: $fs-caption;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body .rest-card-text {
+  margin: 0;
+  font-size: $fs-small;
+  color: $text-secondary;
+}
+
+// entity and DTO comparison
+.markdown-body .rest-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  margin: 20px 0 8px;
+}
+
+@container (min-width: 760px) {
+  .markdown-body .rest-compare {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.markdown-body .rest-compare-card {
+  height: 100%;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+}
+
+.markdown-body .rest-compare-title {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  color: $text-heading;
+  border: 0;
+}
+
+.markdown-body .rest-compare-caption {
+  margin: 2px 0 10px;
+  font-size: $fs-caption;
+  color: $text-secondary;
+}
+
+.markdown-body .rest-fields {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    margin: 0 0 4px;
+  }
+
+  .is-excluded code {
+    color: $text-secondary;
+    text-decoration: line-through;
+  }
+}
+
+.markdown-body .rest-compare-arrow {
+  display: flex;
+  justify-content: center;
+  color: $brand-blue;
+
+  svg.icon {
+    width: 1.6rem;
+    height: 1.6rem;
+    transform: rotate(90deg);
+  }
+}
+
+@container (min-width: 760px) {
+  .markdown-body .rest-compare-arrow svg.icon {
+    transform: none;
+  }
+}
