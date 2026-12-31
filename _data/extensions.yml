@@ -169,7 +169,7 @@ rest:
     title: Meet HTTP QUERY
     subtitle: Express More. Search Smarter.
     text: Go beyond traditional URL-based filtering. Unlock powerful dynamic searches over HTTP using the Jakarta Data Restriction API.
-    note: Under active development in the project's main branch.
+    note: Available in the 2.0.0-M3 milestone release. Support for HTTP QUERY varies by runtime.
     request: /products/search
     conditions:
       - Category = Books
@@ -191,6 +191,9 @@ rest:
   primary:
     label: Discover REST Repository
     href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-rest
+  guide:
+    label: Read the REST Repository guide
+    href: /docs/jnosql-rest.html
 
 cta:
   title: Build More. Write Less.
