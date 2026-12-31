@@ -1,0 +1,9 @@
+<figure class="rest-panel">
+  <figcaption class="rest-panel-title">{{ include.title }}</figcaption>
+  {%- capture fenced %}
+```{{ include.lang | default: 'java' }}
+{{ include.code | rstrip }}
+```
+  {%- endcapture %}
+  {{ fenced | markdownify }}
+</figure>
