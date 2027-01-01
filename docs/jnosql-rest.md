@@ -49,7 +49,8 @@ nav_icon: globe
 <div class="rest-subsection">
 <h3 class="ext-block-title">{{ s.dependencies.title }}</h3>
 <div class="rest-intro">{{ s.dependencies.text | markdownify }}</div>
-{% include rest-panel.liquid title="pom.xml" lang=s.dependencies.lang code=s.dependencies.code %}
+{%- assign dependencies_code = s.dependencies.code | replace: '@VERSION@', site.jnosql_databases_version -%}
+{% include rest-panel.liquid title="pom.xml" lang=s.dependencies.lang code=dependencies_code %}
 </div>
 <div class="rest-callout">{{ s.caution | markdownify }}</div>
 </section>
@@ -57,6 +58,8 @@ nav_icon: globe
 {%- assign s = rest.search %}
 <section class="home-section ext-showcase rest-section" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
 {% include rest-section-head.liquid s=s %}
+{%- assign availability = s.availability | replace: '@VERSION@', site.jnosql_databases_version %}
+<p class="ext-note rest-availability">{{ availability | escape }}</p>
 <div class="rest-panels">
 {%- for p in s.panels %}
 {% include rest-panel.liquid title=p.title lang=p.lang code=p.code %}
