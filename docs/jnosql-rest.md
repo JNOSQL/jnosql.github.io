@@ -26,7 +26,7 @@ nav_icon: globe
 <div class="rest-intro">{{ s.note | markdownify }}</div>
 <div class="rest-subsection" id="{{ s.routes.id }}">
 <h3 class="ext-block-title">{{ s.routes.title }}</h3>
-<p class="rest-lead">{{ s.routes.text | escape }}</p>
+<p class="rest-lead">{{ s.routes.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
 <div class="rest-panels rest-panels--2">
 {% include rest-panel.liquid title="Java" lang="java" code=s.routes.code %}
 {% include rest-panel.liquid title="HTTP" lang="http" code=s.routes.http %}
@@ -39,7 +39,7 @@ nav_icon: globe
 <section class="home-section ext-showcase rest-section" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
 {% include rest-section-head.liquid s=s %}
 {% include rest-contract.liquid items=s.compare %}
-<p class="ext-note">{{ s.entity_note | escape }}</p>
+<p class="ext-note">{{ s.entity_note | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
 <div class="rest-panels rest-panels--3">
 {%- for p in s.panels %}
 {% include rest-panel.liquid title=p.title lang=p.lang code=p.code %}
@@ -59,7 +59,7 @@ nav_icon: globe
 <section class="home-section ext-showcase rest-section" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
 {% include rest-section-head.liquid s=s %}
 {%- assign availability = s.availability | replace: '@VERSION@', site.jnosql_databases_version %}
-<p class="ext-note rest-availability">{{ availability | escape }}</p>
+<p class="ext-note rest-availability">{{ availability | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
 <div class="rest-panels">
 {%- for p in s.panels %}
 {% include rest-panel.liquid title=p.title lang=p.lang code=p.code %}
@@ -68,12 +68,12 @@ nav_icon: globe
 <h3 class="ext-block-title">{{ s.operators_title }}</h3>
 {% include rest-cards.liquid items=s.operators %}
 <div class="rest-subsection">
-<p class="rest-lead">{{ s.or_example.text | escape }}</p>
+<p class="rest-lead">{{ s.or_example.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
 {% include rest-panel.liquid title="Combined filters" lang=s.or_example.lang code=s.or_example.code %}
 </div>
 <ul class="rest-notes">
 {%- for n in s.notes %}
-  <li>{{ n | escape }}</li>
+  <li>{{ n | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
 {%- endfor %}
 </ul>
 <p class="rest-more"><a class="btn home-btn home-btn-secondary" href="{{ s.link.href | relative_url }}"><span>{{ s.link.label }}</span>{% include icon.liquid name="arrow-right" %}</a></p>
@@ -96,10 +96,10 @@ nav_icon: globe
 {% include rest-panel.liquid title="HTTP" lang="http" code=s.cursor.http %}
 </div>
 </div>
-<p class="rest-lead">{{ s.root | escape }}</p>
+<p class="rest-lead">{{ s.root | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
 <ul class="rest-notes">
 {%- for n in s.notes %}
-  <li>{{ n | escape }}</li>
+  <li>{{ n | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
 {%- endfor %}
 </ul>
 <p class="rest-more"><a class="btn home-btn home-btn-secondary" href="{{ s.link.href | relative_url }}"><span>{{ s.link.label }}</span>{% include icon.liquid name="arrow-right" %}</a></p>
@@ -117,7 +117,7 @@ nav_icon: globe
 </div>
 <ul class="rest-notes">
 {%- for n in s.notes %}
-  <li>{{ n | escape }}</li>
+  <li>{{ n | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
 {%- endfor %}
 </ul>
 </section>
@@ -131,12 +131,12 @@ nav_icon: globe
 <div class="rest-rules">
 <h3 class="rest-panel-title">{{ s.preview_title }}</h3>
 {% include rest-endpoints.liquid items=s.preview %}
-<p class="ext-note">{{ s.preview_note | escape }}</p>
+<p class="ext-note">{{ s.preview_note | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
 </div>
 </div>
 <ul class="rest-notes">
 {%- for n in s.notes %}
-  <li>{{ n | escape }}</li>
+  <li>{{ n | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
 {%- endfor %}
 </ul>
 </section>
