@@ -2,10 +2,10 @@
   {%- for item in include.items %}
   <li class="rest-card">
     {%- if item.icon %}<span class="rest-card-icon">{% include icon.liquid name=item.icon %}</span>{% endif %}
-    <h3 class="rest-card-title">{{ item.title | escape }}</h3>
+    <h3 class="rest-card-title">{{ item.title | markdownify | remove: '<p>' | remove: '</p>' | strip }}</h3>
     {%- if item.keys %}<code class="rest-card-keys">{{ item.keys | escape }}</code>{% endif %}
     {%- if item.badge %}<code class="rest-card-keys">{{ item.badge | escape }}</code>{% endif %}
-    <p class="rest-card-text">{{ item.text | escape }}</p>
+    <p class="rest-card-text">{{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
   </li>
   {%- endfor %}
 </ul>
