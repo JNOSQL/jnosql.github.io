@@ -5,7 +5,7 @@
     <code>{{ e.path | escape }}</code>
     {%- if e.rule %}<code class="rest-rule">{{ e.rule | escape }}</code>{% endif %}
     {%- if e.summary %}<strong>{{ e.summary | escape }}</strong>{% endif %}
-    <span class="rest-endpoint-text">{{ e.text | escape }}</span>
+    <span class="rest-endpoint-text">{{ e.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span>
   </li>
   {%- endfor %}
 </ul>
