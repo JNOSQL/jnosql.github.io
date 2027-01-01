@@ -1,9 +1,9 @@
 # Content for the REST Repository documentation page.
 # Verified against the REST module (org.eclipse.jnosql.rest) of eclipse-jnosql/jnosql-extensions at the
-# 2.0.0-M3 tag and the main branch. Their REST sources are identical, so every capability on the page
-# is available in the 2.0.0-M3 milestone and no main-only feature is advertised.
+# 1.3.0 and 2.0.0-M3 tags. Everything on the page is in the stable release except dynamic Restriction
+# search (HTTP QUERY), which is new in 2.0.0-M3. The stable version comes from the site-wide
+# jnosql_databases_version property in _config.yml: write @VERSION@ wherever it is needed.
 # Icons are symbols from _includes/icons.liquid.
-version: 2.0.0-M3
 repository: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-rest
 
 hero:
@@ -13,7 +13,7 @@ hero:
   headline: Write Repositories.
   tagline: Generate REST APIs.
   support: Annotate a Jakarta Data repository with @RestRepository. Eclipse JNoSQL generates the Jakarta REST resource at compile time, so there is no controller code to write.
-  status: "Available in Eclipse JNoSQL 2.0.0-M3, a milestone release. The API may still change before 2.0.0."
+  status: "Available in the current stable Eclipse JNoSQL release, @VERSION@."
   primary:
     label: Get Started
     href: "#get-started-in-three-steps"
@@ -42,7 +42,7 @@ capabilities:
   items:
     - { icon: code, title: REST Generation, text: Automatic REST endpoints from repositories., anchor: "#from-java-to-http" }
     - { icon: arrows-horizontal, title: Automatic DTOs, text: Clean API contracts with generated DTOs., anchor: "#control-your-api-contract" }
-    - { icon: search, title: Dynamic Search, text: "Flexible, type-safe queries with restrictions.", anchor: "#beyond-crud-dynamic-search" }
+    - { icon: search, title: Dynamic Search, text: "Restriction searches over HTTP QUERY, available from 2.0.0-M3.", anchor: "#beyond-crud-dynamic-search" }
     - { icon: list-ordered, title: Pagination & Sorting, text: Offset and cursor pagination with sorting., anchor: "#pagination-and-sorting" }
     - { icon: shield-check, title: Security, text: Role-based access with Jakarta annotations., anchor: "#security-and-authorization" }
     - { icon: book, title: OpenAPI, text: Document your APIs with MicroProfile OpenAPI., anchor: "#document-your-apis" }
@@ -50,7 +50,7 @@ capabilities:
 get_started:
   id: get-started-in-three-steps
   title: Get Started in Three Steps
-  intro: "The steps use a Product entity. You also need a configured JNoSQL database provider, a Jakarta REST runtime with CDI, and Java 21 or later; the REST extension itself does not depend on a particular database or runtime. See the [Minimum Requirements](/docs/minimum.html) for the supported baseline."
+  intro: "The steps use a Product entity. You also need a configured JNoSQL database provider, a Jakarta REST runtime with CDI, and Java 17 or later; the REST extension itself does not depend on a particular database or runtime. See the [Minimum Requirements](/docs/minimum.html) for the supported baseline."
   label: Get started with REST Repository
   steps:
     - title: Configure
@@ -65,7 +65,7 @@ get_started:
         MapStruct is needed only when you use `@RestDTO`; see [Control Your API Contract](#control-your-api-contract).
       code: |
         <properties>
-            <jnosql.version>2.0.0-M3</jnosql.version>
+            <jnosql.version>@VERSION@</jnosql.version>
         </properties>
 
         <dependencies>
@@ -337,7 +337,7 @@ contract:
     - { icon: arrows-horizontal, title: Automatic mapping, text: "The processor generates ProductDTO, ProductCreateRequest, ProductUpdateRequest and a MapStruct mapper. A DTO you write with one of those names is reused, not overwritten." }
     - { icon: list-filter, title: Independent contracts, text: "exclude removes an attribute from requests and responses. excludeFromRequest and excludeFromResponse remove it from one side only." }
     - { icon: edit, title: Partial updates, text: "In an update request, null means unchanged. Absent and explicit null cannot be distinguished." }
-    - { icon: filter, title: Searchable and sortable surface, text: "Attributes excluded from the response cannot be sorted or searched." }
+    - { icon: filter, title: Searchable and sortable surface, text: "Attributes excluded from the response cannot be sorted or, with dynamic search, searched." }
   dependencies:
     title: MapStruct configuration
     text: "@RestDTO needs MapStruct and its processor. Adding the MapStruct dependency alone does not activate the processor, so add it to annotationProcessorPaths as well."
@@ -367,6 +367,7 @@ search:
   id: beyond-crud-dynamic-search
   title: "Beyond CRUD: Dynamic Search"
   headline: Expressive Queries. Powered by Jakarta Data.
+  availability: "Dynamic search is new in Eclipse JNoSQL 2.0.0-M3, which adopts the Jakarta Data 1.1 Restriction API (jakarta.data.restrict). The stable @VERSION@ release targets Jakarta Data 1.0 and does not generate search endpoints, so a method that takes a Restriction is not supported there. Every other capability on this page is available in @VERSION@. To try dynamic search, use the 2.0.0-M3 milestone artifacts for all three JNoSQL REST dependencies."
   intro: "A read method that takes a Restriction of the entity becomes a search endpoint. Consumers send the criteria in the request body of an HTTP QUERY request, so the filters are not squeezed into the URL."
   panels:
     - title: Java
