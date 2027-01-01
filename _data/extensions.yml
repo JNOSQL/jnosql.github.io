@@ -169,7 +169,7 @@ rest:
     title: Meet HTTP QUERY
     subtitle: Express More. Search Smarter.
     text: Go beyond traditional URL-based filtering. Unlock powerful dynamic searches over HTTP using the Jakarta Data Restriction API.
-    note: Available in the 2.0.0-M3 milestone release. Support for HTTP QUERY varies by runtime.
+    note: REST Repository is part of the stable Eclipse JNoSQL release. Dynamic search with HTTP QUERY is new in 2.0.0-M3, and support for HTTP QUERY varies by runtime.
     request: /products/search
     conditions:
       - Category = Books
