@@ -20,5 +20,5 @@
     </div>
   </div>
   <p class="ext-note">{{ hero.api_note | escape }}</p>
-  <p class="ext-note rest-status">{{ hero.status | escape }}</p>
+  <p class="ext-note rest-status">{{ hero.status | replace: '@VERSION@', site.jnosql_databases_version | escape }}</p>
 </section>
