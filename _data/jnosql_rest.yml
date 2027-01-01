@@ -12,7 +12,7 @@ hero:
   title: REST Repository
   headline: Write Repositories.
   tagline: Generate REST APIs.
-  support: Annotate a Jakarta Data repository with @RestRepository. Eclipse JNoSQL generates the Jakarta REST resource at compile time, so there is no controller code to write.
+  support: Annotate a Jakarta Data repository with `@RestRepository`. Eclipse JNoSQL generates the Jakarta REST resource at compile time, so there is no controller code to write.
   status: "Available in the current stable Eclipse JNoSQL release, @VERSION@."
   primary:
     label: Get Started
@@ -28,7 +28,7 @@ hero:
     }
   api_title: Generated API
   api_label: Endpoints generated for ProductRepository
-  api_note: Routes are derived from the repository operations. Custom finders are exposed as GET /products/{methodName} and can be customized with @RestPath.
+  api_note: Routes are derived from the repository operations. Custom finders are exposed as GET /products/{methodName} and can be customized with `@RestPath`.
   endpoints:
     - { method: GET, path: /products, text: "List products, paginated" }
     - { method: GET, path: "/products/{id}", text: Find by identifier }
@@ -93,7 +93,7 @@ get_started:
             </plugins>
         </build>
     - title: Define
-      text: Annotate a repository with @RestRepository.
+      text: Mark a repository for REST exposure.
       icon: jakarta-data
       anchor: step-define
       explain: |-
@@ -147,7 +147,7 @@ operations:
   title: From Java to HTTP
   intro: Each Jakarta Data operation is published under the repository path using a fixed convention. The examples declare only the operation they show.
   label: Repository operations and the HTTP endpoints they generate
-  note: "Routes follow the repository operation, not the method name. Use [@RestPath](#control-the-routes) to change a route, @RestExclude to hide a method, and @RestRepository(exclude = ...) to remove an operation category."
+  note: "Routes follow the repository operation, not the method name. Use [`@RestPath`](#control-the-routes) to change a route, `@RestExclude` to hide a method, and `@RestRepository(exclude = ...)` to remove an operation category."
   items:
     - title: Create
       text: "POST /products"
@@ -204,7 +204,7 @@ operations:
       explain: |-
         <span class="ext-method ext-method-put">PUT</span> `/products`
 
-        An `@Update` method receives the entity in the request body. With [@RestDTO](#control-your-api-contract), the route becomes `PUT /products/{id}` and the body is the update request.
+        An `@Update` method receives the entity in the request body. With [`@RestDTO`](#control-your-api-contract), the route becomes `PUT /products/{id}` and the body is the update request.
       code: |
         @Repository
         @RestRepository(path = "/products")
@@ -262,8 +262,8 @@ operations:
     http: |-
       GET /products/by-category?category=Books
     items:
-      - { icon: code, title: "@RestPath", text: Sets the route of a method. The method name is not appended. }
-      - { icon: lock-open, title: "@RestExclude", text: "Never exposes a method, whatever the exposure policy." }
+      - { icon: code, title: "`@RestPath`", text: Sets the route of a method. The method name is not appended. }
+      - { icon: lock-open, title: "`@RestExclude`", text: "Never exposes a method, whatever the exposure policy." }
       - { icon: sliders, title: "exposure", text: "ALL (default), EXPLICIT or NONE choose which methods are published." }
       - { icon: filter, title: "exclude", text: "RestOperation categories such as INSERT or DELETE can be removed for the whole repository." }
 
@@ -271,7 +271,7 @@ contract:
   id: control-your-api-contract
   title: Control Your API Contract
   headline: Your Entities Are Not Your API.
-  intro: "Add @RestDTO to generate request and response records, mapped to the entity by MapStruct. Choose which attributes each contract carries. The database model and persistence are unchanged."
+  intro: "Add `@RestDTO` to generate request and response records, mapped to the entity by MapStruct. Choose which attributes each contract carries. The database model and persistence are unchanged."
   compare:
     - title: Entity (Product)
       caption: Persistence model
@@ -340,7 +340,7 @@ contract:
     - { icon: filter, title: Searchable and sortable surface, text: "Attributes excluded from the response cannot be sorted or, with dynamic search, searched." }
   dependencies:
     title: MapStruct configuration
-    text: "@RestDTO needs MapStruct and its processor. Adding the MapStruct dependency alone does not activate the processor, so add it to annotationProcessorPaths as well."
+    text: "`@RestDTO` needs MapStruct and its processor. Adding the MapStruct dependency alone does not activate the processor, so add it to annotationProcessorPaths as well."
     lang: xml
     code: |
       <dependency>
@@ -418,7 +418,7 @@ search:
         ]
       }
   notes:
-    - "Searchable attributes are the scalar attributes of the entity, except those excluded by @RestDTO. Nested attributes are not searchable."
+    - "Searchable attributes are the scalar attributes of the entity, except those excluded by `@RestDTO`. Nested attributes are not searchable."
     - "A request without filters, an empty or list, an empty in list, or a between without two ordered bounds answers 400 Bad Request. An unrestricted search is never executed."
     - "A search may also take a PageRequest and a Sort or Order; the request body then accepts pagination and sort members next to the filters. Mutating methods cannot use a Restriction."
     - "QUERY is a custom HTTP method exposed through Jakarta REST. There is no POST fallback, and support in runtimes, proxies and clients varies. With curl, use -X QUERY."
@@ -469,7 +469,7 @@ pagination:
       text: "offset is the zero-based page number. size defaults to 20 and accepts 1 to 100. includeTotal defaults to false, so no count query runs unless requested; totalElements and totalPages are null when totals are unavailable."
     - title: Cursor pagination
       badge: "CursoredPage<T>"
-      text: "Follow nextCursor and previousCursor, and treat the token as opaque. The method must order by the identifier, for example with @OrderBy, or it is skipped at compile time. Cursor responses carry no totals."
+      text: "Follow nextCursor and previousCursor, and treat the token as opaque. The method must order by the identifier, for example with `@OrderBy`, or it is skipped at compile time. Cursor responses carry no totals."
     - title: Sorting
       badge: "Sort<T> / Order<T>"
       text: "The sort parameter takes attribute[:asc|:desc] terms separated by commas. Attributes are limited to the scalar attributes of the response. Unknown attributes answer 400."
@@ -527,7 +527,7 @@ security:
   notes:
     - "The extension adds no security framework of its own. Authentication is configured by your application, and whether the annotations are enforced depends on your Jakarta EE runtime."
     - "Operations inherited from BasicRepository or CrudRepository receive only the repository-level annotation. Redeclare the method to give it its own rule."
-    - "A repository or method can declare only one of @RolesAllowed, @PermitAll and @DenyAll. The annotations do not provide record-level or tenant-level authorization."
+    - "A repository or method can declare only one of `@RolesAllowed`, `@PermitAll` and `@DenyAll`. The annotations do not provide record-level or tenant-level authorization."
 
 openapi:
   id: document-your-apis
@@ -558,7 +558,7 @@ openapi:
     - { method: GET, path: "/products/{id}", summary: Find a product, text: "200 Product found, 404 Product not found" }
   notes:
     - "Add the org.eclipse.microprofile.openapi:microprofile-openapi-api dependency to the compile classpath. The extension adds no OpenAPI dependency."
-    - "@Tag, @SecurityRequirement, @Operation, @APIResponse and @Parameter are propagated. @SecurityRequirement documents security but does not enforce it."
+    - "`@Tag`, `@SecurityRequirement`, `@Operation`, `@APIResponse` and `@Parameter` are propagated. `@SecurityRequirement` documents security but does not enforce it."
     - "Pagination parameters are documented with their types, bounds and defaults, and schemas are inferred from the generated DTOs. Customize further with META-INF/openapi.yaml or an OASFilter."
     - "OpenAPI implementations may not discover the custom QUERY method. The annotations are still propagated."
 
