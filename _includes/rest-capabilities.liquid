@@ -7,7 +7,7 @@
       <a class="rest-capability-link" href="{{ item.anchor }}">
         <span class="ext-card-icon">{% include icon.liquid name=item.icon %}</span>
         <span class="ext-card-title">{{ item.title | escape }}</span>
-        <span class="ext-card-text">{{ item.text | escape }}</span>
+        <span class="ext-card-text">{{ item.text | markdownify | remove: '<p>' | remove: '</p>' | strip }}</span>
       </a>
     </li>
     {%- endfor %}
