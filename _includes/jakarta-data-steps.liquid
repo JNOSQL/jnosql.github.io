@@ -24,7 +24,7 @@
         {%- endif %}
         {%- capture fenced %}
 ```{{ step.lang | default: 'java' }}
-{{ step.code }}```
+{{ step.code | replace: '@VERSION@', site.jnosql_databases_version }}```
         {%- endcapture %}
         {{ fenced | markdownify }}
       </div>
