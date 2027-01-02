@@ -1,0 +1,277 @@
+# Content for the Static Metamodel documentation page.
+# Verified against the jnosql-static-metamodel module of eclipse-jnosql/jnosql-extensions (stable tag),
+# Jakarta Data 1.0.2 (stable) and the Jakarta Data 1.1.0-M4 milestone API (upcoming).
+# The stable version comes from the site-wide jnosql_databases_version property in _config.yml:
+# write @VERSION@ wherever it is needed. Icons are symbols from _includes/icons.liquid.
+repository: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-static-metamodel
+
+hero:
+  id: static-metamodel
+  icon: shield-check
+  title: Static Metamodel
+  headline: Define Once. Reference Everywhere.
+  tagline: Replace magic strings with generated, reusable entity attributes.
+  status: "Available in the current stable Eclipse JNoSQL release, @VERSION@, with Jakarta Data 1.0."
+  primary:
+    label: Get Started
+    href: "#get-started-in-three-steps"
+  secondary:
+    label: GitHub
+    href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-static-metamodel
+
+capabilities:
+  id: explore-the-capabilities
+  title: Explore the Capabilities
+  items:
+    - title: Generated Attribute References
+      icon: code
+      anchor: "#from-magic-strings-to-meaningful-references"
+      text: The processor generates a constant and an attribute for every mapped field of your entity.
+    - title: IDE Autocompletion
+      icon: search
+      anchor: "#explore-the-api"
+      text: Discover entity attributes with your IDE's completion instead of remembering field names.
+    - title: Safer Refactoring
+      icon: refresh
+      anchor: "#from-magic-strings-to-meaningful-references"
+      text: Rename a field and regenerate the metamodel. Your IDE finds the usages of the reference.
+    - title: No Magic Strings
+      icon: x-circle
+      anchor: "#from-magic-strings-to-meaningful-references"
+      text: Write an attribute name once and reuse the generated constant everywhere.
+    - title: Reusable Metamodel
+      icon: layers
+      anchor: "#one-metamodel-multiple-apis"
+      text: One generated metamodel serves Jakarta Data, the Template and the fluent API.
+    - title: Dynamic Queries
+      icon: filter
+      anchor: "#explore-the-api"
+      text: Build sorting and fluent queries from attribute references.
+
+compare:
+  id: from-magic-strings-to-meaningful-references
+  title: From Magic Strings to Meaningful References
+  intro: "Both approaches are valid. The string-based form is concise and works everywhere. The generated form gives each attribute name a single definition that your IDE can complete, navigate and rename."
+  left:
+    title: String-Based
+    lines:
+      - "@OrderBy(\"price\")"
+      - "Sort.asc(\"price\")"
+      - ".where(\"price\")"
+  right:
+    title: Metamodel-Based
+    lines:
+      - "@OrderBy(_Product.PRICE)"
+      - "_Product.price.asc()"
+      - ".where(_Product.PRICE)"
+  statement: Fewer magic strings. Consistent references.
+  note: "Eclipse JNoSQL 1.4.0 adds further compile-time validation for supported persistence APIs. It complements the Static Metamodel, which focuses on generated, reusable references."
+
+diagram:
+  id: one-metamodel-multiple-apis
+  title: One Metamodel. Multiple APIs.
+  intro: Generate a single static metamodel at build time and use it across the Jakarta Data, Template and fluent APIs.
+  label: Product.java is processed at build time into the _Product metamodel, which Jakarta Data, the Template and the fluent API reuse
+  source: { icon: file, title: Product.java }
+  processor: { icon: gear, title: Annotation Processor, text: (build time) }
+  generated: { icon: shield-check, title: _Product }
+  consumers:
+    - { icon: jakarta-data, title: Jakarta Data }
+    - { icon: code, title: Template }
+    - { icon: link, title: Fluent API }
+
+api:
+  id: explore-the-api
+  title: Explore the API
+  intro: "Use the generated `_Product` metamodel with your preferred programming model. Every example uses the same `Product` entity."
+  label: Static Metamodel API examples
+  tabs:
+    - title: Jakarta Data
+      text: Attribute references in annotations, plus typed ordering.
+      icon: jakarta-data
+      anchor: api-jakarta-data
+      lang: java
+      file: ProductRepository.java
+      explain: |-
+        The generated constants are compile-time `String` values, so they can be used in `@OrderBy` and `@By`. `Order.by(...)` accepts the generated `_Product.price` and `_Product.name` attributes, which return typed `Sort<Product>` instances. Add an `Order<Product>` parameter to a `@Find` method to let callers choose the ordering.
+      code: |
+        @Repository
+        public interface ProductRepository extends BasicRepository<Product, String> {
+
+            @Find
+            @OrderBy(_Product.PRICE)
+            List<Product> findByCategory(
+                    @By(_Product.CATEGORY) String category);
+
+            @Find
+            List<Product> inCategory(
+                    @By(_Product.CATEGORY) String category,
+                    Order<Product> order);
+        }
+
+        Order<Product> order = Order.by(
+                _Product.price.desc(),
+                _Product.name.asc());
+        List<Product> products = repository.inCategory("electronics", order);
+    - title: Template
+      text: Reusable names in parameterized queries.
+      icon: code
+      anchor: api-template
+      lang: java
+      file: ProductService.java
+      explain: |-
+        The constants give the query text reusable attribute names, and `bind` keeps the parameter values out of the query definition. The query is still a text expression, so it still needs validation, for example by a test that runs it. The example uses `DocumentTemplate`; use the Template of your database model.
+      code: |
+        @Inject
+        DocumentTemplate template;
+
+        Stream<Product> inStock(String category) {
+            return template.prepare(
+                        "FROM Product WHERE " + _Product.CATEGORY + " = :category"
+                        + " AND " + _Product.STOCK + " > :stock")
+                    .bind("category", category)
+                    .bind("stock", 0)
+                    .result();
+        }
+    - title: Fluent API
+      text: Generated names in fluent queries.
+      icon: link
+      anchor: api-fluent
+      lang: java
+      file: ProductService.java
+      explain: |-
+        The fluent API accepts attribute names as `String` values. Passing the generated constants replaces string literals that you would otherwise type by hand.
+      code: |
+        List<Product> products = template.select(Product.class)
+                .where(_Product.CATEGORY).eq("electronics")
+                .and(_Product.STOCK).gt(0)
+                .orderBy(_Product.PRICE).asc()
+                .result();
+
+upcoming:
+  id: coming-with-jakarta-data-1-1
+  title: Coming with Jakarta Data 1.1
+  badge: Under development
+  intro: "The Static Metamodel is already part of Jakarta Data 1.0. Jakarta Data 1.1 extends it with typed attribute comparisons and fluent restrictions. The 1.1 API is still a milestone and may change. This page does not announce a release date."
+  versions:
+    - title: Jakarta Data 1.0
+      status: Stable
+      code: |
+        _Product.PRICE
+        _Product.price.asc()
+      points:
+        - Generated attribute constants.
+        - Attribute references in annotations.
+        - Typed sorting and ordering.
+    - title: Jakarta Data 1.1
+      status: Under development
+      code: |
+        _Product.stock.greaterThan(0)
+        _Product.category.equalTo("electronics")
+        _Product.name.contains("USB")
+      points:
+        - Typed attribute comparisons.
+        - Fluent restrictions.
+        - Composable query conditions.
+        - Dynamic query construction.
+  example:
+    title: Restrictions with ordering
+    lang: java
+    code: |
+      import jakarta.data.Order;
+      import jakarta.data.repository.Find;
+      import jakarta.data.restrict.Restrict;
+      import jakarta.data.restrict.Restriction;
+
+      @Repository
+      public interface ProductRepository extends BasicRepository<Product, String> {
+
+          @Find
+          List<Product> search(Restriction<Product> restriction,
+                               Order<Product> order);
+      }
+
+      Restriction<Product> restriction = Restrict.all(
+              _Product.category.equalTo("electronics"),
+              _Product.stock.greaterThan(0),
+              _Product.name.contains("USB"));
+
+      List<Product> products = repository.search(
+              restriction,
+              Order.by(_Product.price.asc(), _Product.name.asc()));
+  note: "The example follows the Jakarta Data 1.1.0-M4 API. The generated metamodel of the stable Eclipse JNoSQL release, @VERSION@, targets Jakarta Data 1.0 and does not generate these typed attributes, so it cannot run with that dependency. Use it to see where the specification is going."
+  link:
+    label: Jakarta Data 1.1 specification
+    href: https://jakarta.ee/specifications/data/1.1/
+
+get_started:
+  id: get-started-in-three-steps
+  title: Get Started in Three Steps
+  intro: "The steps use a Product entity. You need a JNoSQL database provider and Java 17 or later, because the processor targets Java 17."
+  label: Get started with Static Metamodel
+  steps:
+    - title: Install
+      text: Add the annotation processor.
+      icon: list-ordered
+      anchor: step-install
+      file: pom.xml
+      lang: xml
+      explain: |-
+        Add the processor with the `provided` scope. It is discovered automatically when your project compiles. It reads the `@Entity` and `@MappedSuperclass` classes and generates one metamodel per class.
+      code: |
+        <dependency>
+            <groupId>org.eclipse.jnosql.metamodel</groupId>
+            <artifactId>mapping-metamodel-processor</artifactId>
+            <version>@VERSION@</version>
+            <scope>provided</scope>
+        </dependency>
+      below: "If your build sets `-proc:none` or lists `annotationProcessorPaths`, make sure the processor is enabled and included."
+    - title: Map
+      text: Map your entity.
+      icon: file
+      anchor: step-map
+      file: Product.java
+      lang: java
+      explain: |-
+        Fields annotated with `@Id` or `@Column` are added to the metamodel. The `@Id` field uses the column name `_id`, so `_Product.ID` is `"_id"`.
+      code: |
+        @Entity
+        public record Product(
+                @Id String id,
+                @Column String name,
+                @Column BigDecimal price,
+                @Column int stock,
+                @Column int minimumStock,
+                @Column String category,
+                @Column LocalDate expirationDate) {
+        }
+    - title: Use
+      text: Reference the generated metamodel.
+      icon: code
+      anchor: step-use
+      file: ProductRepository.java
+      lang: java
+      explain: |-
+        The processor generates the `_Product` interface in the entity's package. Constants are named after the field in upper case, such as `_Product.MINIMUMSTOCK`, and attributes use the field name, such as `_Product.minimumStock`.
+      code: |
+        @Repository
+        public interface ProductRepository extends BasicRepository<Product, String> {
+
+            @Find
+            @OrderBy(_Product.PRICE)
+            List<Product> findByCategory(
+                    @By(_Product.CATEGORY) String category);
+        }
+
+cta:
+  title: Write with Confidence.
+  icon: shield-check
+  text: Reusable attribute references, better developer tooling and more expressive persistence code.
+  primary:
+    label: Static Metamodel on GitHub
+    href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-static-metamodel
+  secondary:
+    label: Jakarta Data documentation
+    href: /docs/jakarta-data.html
+    icon: jakarta-data
+    internal: true
