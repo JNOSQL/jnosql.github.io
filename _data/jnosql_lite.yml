@@ -13,7 +13,7 @@ hero:
   headline: Already Fast.
   headline_accent: Even Faster.
   tagline: Take Eclipse JNoSQL further with compile-time mapping, reduced runtime reflection and improved runtime efficiency.
-  status: "Available in the current stable Eclipse JNoSQL release, @VERSION@. The module is documented as experimental."
+  status: "Available in the current stable Eclipse JNoSQL release, @VERSION@."
   primary:
     label: Get Started
     href: "#get-started-in-three-steps"
@@ -108,7 +108,7 @@ runtimes:
       width: 305
       height: 96
       href: https://micronaut.io
-      text: A community example runs JNoSQL Lite on Micronaut through Eclipse Open DI. It targets the 2.0.0-M3 milestone, not the stable release.
+      text: A community example runs JNoSQL Lite on Micronaut through Eclipse Open DI. The example was built with JNoSQL 2.0.0-M3.
       link:
         label: Micronaut example
         href: https://github.com/otaviojava/micronaut-jnosql-demo-2026
@@ -137,7 +137,7 @@ get_started:
       file: pom.xml
       lang: xml
       explain: |-
-        Exclude `jnosql-mapping-reflection` from your database dependency. The example uses the MongoDB provider; use the artifact of the database you chose.
+        JNoSQL Lite replaces the reflection-based mapping, so the installation removes `jnosql-mapping-reflection` from your database dependency. The example uses the MongoDB provider; use the artifact of the database you chose.
       code: |
         <dependency>
             <groupId>org.eclipse.jnosql.databases</groupId>
@@ -247,7 +247,7 @@ example:
   items:
     - icon: file
       title: Entity rules
-      text: The entity needs a default constructor, and every field marked `@Id` or `@Column` needs a getter and a setter. The processor reports a compile error for a mapped field without a getter.
+      text: Use a Java record, an entity with an annotated constructor, or a mutable entity with getters and setters. See Entity Mapping Requirements for the rules.
     - icon: code
       title: Repositories
       text: Jakarta Data repositories keep working. The processor also generates the repository implementation at compile time.
@@ -268,13 +268,101 @@ adoption:
     - icon: bolt
       title: Performance-Sensitive Applications
       text: Move mapping preparation out of the startup path.
-  limitations_title: Limitations to know
-  limitations:
-    - The module is documented as experimental.
-    - Entities need a default constructor and getters and setters for `@Id` and `@Column` fields.
-    - Jakarta Data repository methods do not support `Sort` in a `List` or an array.
-    - Graph and key-value repositories do not support methods with `@Query`.
-    - Remove `jnosql-mapping-reflection` from the classpath, because the two mappings cannot be active together.
+
+mapping:
+  id: entity-mapping-requirements
+  title: Entity Mapping Requirements
+  intro: "JNoSQL Lite reads your entities while the code compiles. Choose the construction style that fits your model: a Java record, an annotated constructor or a mutable class. The examples use the same `Product` entity."
+  label: Entity construction styles
+  tabs:
+    - title: Java record
+      text: Immutable, with no extra code.
+      icon: file
+      anchor: mapping-record
+      file: Product.java
+      lang: java
+      explain: |-
+        A record needs no getters, setters or default constructor. Annotate the components with `@Id` and `@Column`, and the processor reads each value through the record accessor, such as `name()`.
+      code: |
+        @Entity
+        public record Product(
+                @Id String id,
+                @Column String name,
+                @Column BigDecimal price) {
+        }
+    - title: Annotated constructor
+      text: Build the entity through a constructor.
+      icon: code
+      anchor: mapping-constructor
+      file: Product.java
+      lang: java
+      explain: |-
+        Annotate the constructor parameters with `@Id` and `@Column`. Keep the mapped fields annotated too, and provide the read methods. The class also needs a constructor without parameters that is not `private`, which the generated code uses to create instances.
+      code: |
+        @Entity
+        public class Product {
+
+            @Id
+            private String id;
+
+            @Column
+            private String name;
+
+            @Column
+            private BigDecimal price;
+
+            Product() {
+            }
+
+            @Inject
+            Product(@Id String id,
+                    @Column String name,
+                    @Column BigDecimal price) {
+                this.id = id;
+                this.name = name;
+                this.price = price;
+            }
+
+            String getId() { return id; }
+            String getName() { return name; }
+            BigDecimal getPrice() { return price; }
+        }
+    - title: Getters and setters
+      text: A mutable JavaBean-style entity.
+      icon: gear
+      anchor: mapping-bean
+      file: Product.java
+      lang: java
+      explain: |-
+        Without a record or an annotated constructor, the entity is created with a constructor without parameters, which may be the implicit default one, and populated through setters. Each mapped field needs a setter to receive its value and a getter to be read.
+      code: |
+        @Entity
+        public class Product {
+
+            @Id
+            private String id;
+
+            @Column
+            private String name;
+
+            @Column
+            private BigDecimal price;
+
+            public String getId() { return id; }
+            public void setId(String id) { this.id = id; }
+
+            public String getName() { return name; }
+            public void setName(String name) { this.name = name; }
+
+            BigDecimal getPrice() { return price; }
+            void setPrice(BigDecimal price) { this.price = price; }
+        }
+  rules_title: Attribute access rules
+  rules:
+    - Every field marked `@Id` or `@Column` needs a read method named `getName()` or, in record style, `name()`. The processor reports a compile error for a mapped field without one.
+    - Accessors and constructors may be `public`, `protected` or package-private. `private` members are not visible to the generated code, although the fields themselves can stay `private`.
+    - A constructor without parameters is needed only for classes. Records do not need one.
+    - Setters are used when the entity is not a record, so a mutable class needs one for each mapped field. An annotated constructor is used for construction in addition to that.
 
 cta:
   title: Build Smarter. Run Lighter.
