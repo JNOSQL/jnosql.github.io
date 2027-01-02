@@ -44,3 +44,4 @@ exclude:
   - jakarta-query.png
   - rest-extension.png
   - jnosql-lite.png
+  - static-model.png
