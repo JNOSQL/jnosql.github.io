@@ -35,7 +35,7 @@
       {%- endif %}
     </div>
     {%- if step.below %}
-    <div class="jd-step-below">{{ step.below | markdownify }}</div>
+    <div class="jd-step-below">{{ step.below | replace: '@VERSION@', site.jnosql_databases_version | markdownify }}</div>
     {%- endif %}
   </section>
 {%- endfor %}
