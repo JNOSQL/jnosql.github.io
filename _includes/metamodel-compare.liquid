@@ -1,0 +1,18 @@
+{%- assign c = site.data.jnosql_metamodel.compare -%}
+{%- assign keys = "left,right" | split: "," -%}
+<div class="mm-compare">
+  {%- for key in keys %}
+  {%- if key == "left" %}{% assign side = c.left %}{% else %}{% assign side = c.right %}{% endif %}
+  <figure class="mm-side mm-side--{{ key }}">
+    <figcaption class="mm-side-title">{{ side.title }}</figcaption>
+    {%- for line in side.lines %}
+    {%- capture fenced %}
+```java
+{{ line }}
+```
+    {%- endcapture %}
+    {{ fenced | markdownify }}
+    {%- endfor %}
+  </figure>
+  {%- endfor %}
+</div>
