@@ -84,6 +84,9 @@ lite:
   secondary:
     label: Explore Quarkus Integration
     href: /docs/quarkus-jnosql.html
+  guide:
+    label: Read the JNoSQL Lite guide
+    href: /docs/jnosql-lite.html
 
 metamodel:
   id: static-metamodel
