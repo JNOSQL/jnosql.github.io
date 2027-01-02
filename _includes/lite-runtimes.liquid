@@ -1,0 +1,14 @@
+{%- assign r = site.data.jnosql_lite.runtimes -%}
+<ul class="lite-runtimes">
+  {%- for item in r.items %}
+  <li class="lite-runtime" id="{{ item.id }}">
+    <a class="lite-logo" href="{{ item.href }}" target="_blank" rel="noopener noreferrer">
+      <img src="{{ item.logo | relative_url }}" width="{{ item.width }}" height="{{ item.height }}" alt="{{ item.name }}">
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+    <p class="lite-runtime-text">{{ item.text | escape }}</p>
+    <a class="lite-runtime-link" href="{{ item.link.href | relative_url }}"{% unless item.link.internal %} target="_blank" rel="noopener noreferrer"{% endunless %}><span>{{ item.link.label }}</span>{% include icon.liquid name="arrow-right" %}{% unless item.link.internal %}<span class="sr-only"> (opens in a new tab)</span>{% endunless %}</a>
+  </li>
+  {%- endfor %}
+</ul>
+<p class="ext-note">{{ r.note | escape }}</p>
