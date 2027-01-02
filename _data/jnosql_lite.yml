@@ -314,7 +314,6 @@ mapping:
             Product() {
             }
 
-            @Inject
             Product(@Id String id,
                     @Column String name,
                     @Column BigDecimal price) {
