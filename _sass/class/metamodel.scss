@@ -1,0 +1,169 @@
+// Static Metamodel documentation page. Builds on the REST page components
+// (capability grid, panels, steps) and the shared extension hero.
+
+$mm-soon-bg: #fff7e6;
+$mm-soon-border: #f0b44c;
+$mm-soon-color: #8a5200;
+
+// side-by-side comparisons
+.markdown-body .mm-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 20px 0 8px;
+}
+
+@container (min-width: 700px) {
+  .markdown-body .mm-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .mm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 16px 18px;
+  background: $bg-subtle;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  div.highlighter-rouge {
+    margin: 0;
+  }
+}
+
+.markdown-body .mm-side--right {
+  border-color: $brand-blue;
+}
+
+.markdown-body .mm-side-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: $fs-small;
+  font-weight: 700;
+  color: $text-heading;
+}
+
+.markdown-body .mm-points-title {
+  margin: 4px 0 0;
+  font-size: $fs-caption;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $text-secondary;
+}
+
+.markdown-body .mm-tag {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 10px;
+  font-size: $fs-caption;
+  font-weight: 700;
+  color: $brand-blue;
+  background: #eaf2ff;
+  border: 1px solid $brand-blue;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.markdown-body .mm-tag--soon {
+  color: $mm-soon-color;
+  background: $mm-soon-bg;
+  border-color: $mm-soon-border;
+}
+
+.markdown-body .mm-tag svg.icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+// build-time generation diagram
+.markdown-body .mm-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+
+@container (min-width: 760px) {
+  .markdown-body .mm-diagram {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+    align-items: center;
+  }
+}
+
+.markdown-body .mm-flow,
+.markdown-body .mm-consumers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markdown-body .mm-flow {
+  @container (min-width: 760px) {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .mm-node {
+    flex: 1 1 0;
+  }
+
+  // arrows between the nodes
+  .mm-node + .mm-node::before {
+    content: "\2193";
+    position: absolute;
+    top: -1.4rem;
+    left: 50%;
+    font-weight: 700;
+    color: $brand-blue;
+
+    @container (min-width: 760px) {
+      content: "\2192";
+      top: 50%;
+      left: -1.4rem;
+      transform: translateY(-50%);
+    }
+  }
+}
+
+.markdown-body .mm-flow .mm-node + .mm-node {
+  margin-top: 0;
+}
+
+.markdown-body .mm-node {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+
+  strong {
+    display: block;
+    color: $text-heading;
+  }
+
+  small {
+    display: block;
+    color: $text-secondary;
+  }
+}
+
+.markdown-body .mm-node--main {
+  border-color: $brand-blue;
+  border-width: 2px;
+}
