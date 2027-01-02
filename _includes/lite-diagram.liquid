@@ -1,0 +1,23 @@
+{%- assign d = site.data.jnosql_lite.design -%}
+<div class="lite-diagram" role="group" aria-label="{{ d.diagram_label }}">
+  {%- for col in d.columns %}
+  <div class="lite-col lite-col--{{ col.id }}">
+    <h3 class="lite-col-title">{{ col.title }}<small>{{ col.subtitle }}</small></h3>
+    {%- assign phases = "build,runtime" | split: "," %}
+    {%- for phase in phases %}
+    <div class="lite-phase lite-phase--{{ phase }}">
+      <p class="lite-phase-label">{% if phase == "build" %}{{ d.build_label }}{% else %}{{ d.runtime_label }}{% endif %}</p>
+      <ol class="lite-steps">
+        {%- if phase == "build" %}{% assign steps = col.build %}{% else %}{% assign steps = col.runtime %}{% endif %}
+        {%- for step in steps %}
+        <li class="lite-step{% if step.kind %} lite-step--{{ step.kind }}{% endif %}">
+          <span class="ext-step-icon">{% include icon.liquid name=step.icon %}</span>
+          <span><strong>{{ step.title }}</strong>{% if step.text %}<small>{{ step.text }}</small>{% endif %}{% if step.kind == "moved" %}<em class="lite-tag">{{ d.moved_label }}</em>{% endif %}</span>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+    {%- endfor %}
+  </div>
+  {%- endfor %}
+</div>
