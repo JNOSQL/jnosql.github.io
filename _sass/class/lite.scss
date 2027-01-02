@@ -1,0 +1,271 @@
+// JNoSQL Lite documentation page. Builds on the REST page components
+// (capability grid, cards, panels, steps) and the shared extension hero.
+
+$lite-cost-bg: #fff7e6;
+$lite-cost-border: #f0b44c;
+$lite-cost-color: #8a5200;
+$lite-dark: #0f2347;
+
+.markdown-body .lite-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+@container (min-width: 760px) {
+  .markdown-body .lite-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  }
+}
+
+.markdown-body .lite-eyebrow {
+  margin: 0 0 6px;
+  font-size: $fs-caption;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $text-secondary;
+}
+
+.markdown-body .lite-accent {
+  color: $brand-blue;
+}
+
+.lite-hero-art {
+  display: none;
+  justify-content: center;
+  color: $brand-blue;
+
+  @container (min-width: 760px) {
+    display: flex;
+  }
+}
+
+.markdown-body .lite-hero-art svg.icon {
+  width: 11rem;
+  height: 11rem;
+}
+
+// build time versus runtime comparison
+.markdown-body .lite-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 20px 0 8px;
+}
+
+@container (min-width: 760px) {
+  .markdown-body .lite-diagram {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .lite-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: #f4f6f9;
+  border: 1px solid $border-color;
+  border-radius: $radius-md * 1.5;
+
+  &.lite-col--lite {
+    background: linear-gradient(180deg, #fff 0%, $note-bg 100%);
+    border-color: rgba($brand-blue, 0.35);
+  }
+}
+
+.markdown-body .lite-col-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.1rem;
+  color: $text-heading;
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: $fs-small;
+    font-weight: 400;
+    color: $text-secondary;
+  }
+}
+
+.markdown-body .lite-phase {
+  flex: 1;
+  padding: 12px;
+  background: #fff;
+  border: 1px dashed $border-color;
+  border-radius: $radius-md;
+
+  &.lite-phase--runtime {
+    border-style: solid;
+    border-color: rgba($lite-dark, 0.25);
+  }
+}
+
+.markdown-body .lite-phase-label {
+  margin: 0 0 8px;
+  font-size: $fs-caption;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $text-secondary;
+}
+
+.markdown-body .lite-steps {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.markdown-body .lite-step {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+
+  strong {
+    display: block;
+    color: $text-heading;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: $fs-small;
+    color: $text-secondary;
+  }
+
+  + .lite-step::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 24px;
+    width: 2px;
+    height: 8px;
+    background: $border-color;
+  }
+}
+
+.markdown-body .lite-step--cost {
+  background: $lite-cost-bg;
+  border-color: $lite-cost-border;
+
+  .ext-step-icon {
+    color: $lite-cost-color;
+  }
+
+  small {
+    color: $lite-cost-color;
+  }
+}
+
+.markdown-body .lite-step--moved {
+  background: $note-bg;
+  border-color: rgba($brand-blue, 0.5);
+}
+
+.markdown-body .lite-step--ops {
+  color: #fff;
+  background: $lite-dark;
+  border-color: $lite-dark;
+
+  strong {
+    color: #fff;
+  }
+
+  .ext-step-icon {
+    color: #dbe7ff;
+  }
+}
+
+.markdown-body .lite-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  font-size: $fs-caption;
+  font-style: normal;
+  font-weight: 600;
+  color: $brand-blue;
+  background: #fff;
+  border: 1px solid rgba($brand-blue, 0.4);
+  border-radius: $radius-md;
+}
+
+// runtime logos
+.markdown-body .lite-runtimes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  margin: 16px 0;
+  list-style: none;
+}
+
+@container (min-width: 760px) {
+  .markdown-body .lite-runtimes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.markdown-body .lite-runtime {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+}
+
+.markdown-body .lite-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5rem;
+  padding: 12px 20px;
+  background: $lite-dark;
+  border-radius: $radius-md;
+
+  &:focus-visible {
+    outline: 3px solid $focus-ring;
+    outline-offset: 2px;
+  }
+
+  img {
+    width: auto;
+    max-width: 100%;
+    max-height: 2.5rem;
+    background: transparent;
+  }
+}
+
+.markdown-body .lite-runtime-text {
+  flex: 1;
+  margin: 0;
+  color: $text-secondary;
+}
+
+.markdown-body .lite-runtime-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+}
+
+@container (min-width: 900px) {
+  .markdown-body .lite-adoption .rest-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
