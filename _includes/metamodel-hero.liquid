@@ -1,0 +1,11 @@
+{%- assign hero = site.data.jnosql_metamodel.hero -%}
+<section class="ext-hero rest-hero" aria-labelledby="{{ hero.id }}">
+  <h1 class="ext-brand" id="{{ hero.id }}">{% include icon.liquid name=hero.icon %}<span>{{ hero.title }}</span></h1>
+  <p class="ext-headline">{{ hero.headline }}</p>
+  <p class="ext-support">{{ hero.tagline }}</p>
+  <div class="home-actions">
+    <a class="btn home-btn home-btn-primary" href="{{ hero.primary.href }}"><span>{{ hero.primary.label }}</span>{% include icon.liquid name="arrow-right" %}</a>
+    <a class="btn home-btn home-btn-secondary" href="{{ hero.secondary.href }}" target="_blank" rel="noopener noreferrer">{% include icon.liquid name="github" %}<span>{{ hero.secondary.label }}</span><span class="sr-only"> (opens in a new tab)</span></a>
+  </div>
+  <p class="ext-note rest-status">{{ hero.status | replace: '@VERSION@', site.jnosql_databases_version | escape }}</p>
+</section>
