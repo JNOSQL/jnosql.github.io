@@ -1,0 +1,290 @@
+# Content for the JNoSQL Lite documentation page.
+# Verified against the jnosql-lite module of eclipse-jnosql/jnosql-extensions (stable tag), the
+# reflection mapping of eclipse-jnosql/jnosql (stable tag) and the Quarkiverse quarkus-jnosql sources.
+# The stable version comes from the site-wide jnosql_databases_version property in _config.yml:
+# write @VERSION@ wherever it is needed. Icons are symbols from _includes/icons.liquid.
+repository: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-lite
+
+hero:
+  id: jnosql-lite
+  icon: bolt
+  eyebrow: Eclipse JNoSQL Extensions
+  title: JNoSQL Lite
+  headline: Already Fast.
+  headline_accent: Even Faster.
+  tagline: Take Eclipse JNoSQL further with compile-time mapping, reduced runtime reflection and improved runtime efficiency.
+  status: "Available in the current stable Eclipse JNoSQL release, @VERSION@. The module is documented as experimental."
+  primary:
+    label: Get Started
+    href: "#get-started-in-three-steps"
+  secondary:
+    label: View on GitHub
+    href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-lite
+
+capabilities:
+  id: explore-the-capabilities
+  title: Explore the Capabilities
+  headline: Built for Modern Java Performance.
+  items:
+    - title: Faster Startup
+      icon: bolt
+      anchor: "#fast-by-design"
+      text: Entity metadata is generated during the build, so the application does not discover it through reflection.
+    - title: Reduced Reflection
+      icon: cpu
+      anchor: "#fast-by-design"
+      text: Mapping code is generated as plain Java instead of being inspected at runtime.
+    - title: Runtime Efficiency
+      icon: chart
+      anchor: "#fast-by-design"
+      text: Less mapping work is left for runtime, so the application spends it on your workload.
+    - title: Native Image
+      icon: cube
+      anchor: "#designed-for-modern-java-runtimes"
+      text: Generated mapping fits ahead-of-time compilation, where reflection needs extra configuration.
+    - title: Cloud-Native Java
+      icon: cloud
+      anchor: "#designed-for-modern-java-runtimes"
+      text: Suits build-time frameworks and services that start often and run lean.
+    - title: Familiar Jakarta APIs
+      icon: code
+      anchor: "#same-code-more-performance"
+      text: Keep your Jakarta NoSQL entities and Jakarta Data repositories unchanged.
+
+design:
+  id: fast-by-design
+  title: Fast by Design. Faster at Build Time.
+  intro: |-
+    Eclipse JNoSQL discovers entity metadata through reflection the first time it needs a class, then stores it and reuses it. It does **not** repeat the discovery for every persistence operation.
+
+    JNoSQL Lite moves that work to the build. An annotation processor reads your entities while the code compiles and generates the metadata and the mapping, so the application starts with them already in place.
+  build_label: Build time
+  runtime_label: Runtime
+  moved_label: Moved from runtime to build time
+  diagram_label: Comparison of the Eclipse JNoSQL and JNoSQL Lite mapping flows
+  columns:
+    - id: standard
+      title: Eclipse JNoSQL
+      subtitle: Reflection-based mapping
+      build:
+        - { icon: file, title: Java Entity }
+        - { icon: gear, title: Java Compilation }
+      runtime:
+        - { icon: search, title: Reflection and Metadata Discovery, text: Runs once for each entity class, when it is first needed., kind: cost }
+        - { icon: layers, title: Cache and Reuse Metadata, text: Later operations read the stored metadata. }
+        - { icon: database, title: Persistence Operations, kind: ops }
+    - id: lite
+      title: JNoSQL Lite
+      subtitle: Compile-time mapping
+      build:
+        - { icon: file, title: Java Entity }
+        - { icon: gear, title: Annotation Processing, kind: moved }
+        - { icon: code, title: Generated Metadata and Mapping, kind: moved }
+      runtime:
+        - { icon: bolt, title: Use Generated Mapping, text: No runtime discovery step., kind: moved }
+        - { icon: database, title: Persistence Operations, kind: ops }
+  statement: Same Jakarta APIs. Less Runtime Work.
+
+runtimes:
+  id: designed-for-modern-java-runtimes
+  title: Designed for Modern Java Runtimes
+  headline: Build-Time Java. Runtime Efficiency.
+  intro: "Build-time frameworks and native compilation both work best when the application does little discovery at runtime. Generated mapping code is plain Java that the compiler and the native-image tool can see. JNoSQL Lite's generated mapping also suits CDI Lite environments."
+  items:
+    - id: quarkus
+      name: Quarkus
+      logo: /assets/images/quarkus-logo-reverse.svg
+      width: 1280
+      height: 195
+      href: https://quarkus.io
+      text: The Quarkiverse JNoSQL extension is built on JNoSQL Lite, so persistence mapping is generated when the application compiles.
+      link:
+        label: Quarkus integration guide
+        href: /docs/quarkus-jnosql.html
+        internal: true
+    - id: micronaut
+      name: Micronaut
+      logo: /assets/images/micronaut-logo-reverse.svg
+      width: 305
+      height: 96
+      href: https://micronaut.io
+      text: A community example runs JNoSQL Lite on Micronaut through Eclipse Open DI. It targets the 2.0.0-M3 milestone, not the stable release.
+      link:
+        label: Micronaut example
+        href: https://github.com/otaviojava/micronaut-jnosql-demo-2026
+    - id: graalvm
+      name: GraalVM
+      logo: /assets/images/graalvm-logo-reverse.svg
+      width: 77
+      height: 16
+      href: https://www.graalvm.org/native-image/
+      text: Native Image analyzes the application ahead of time. Generated mapping removes the reflection metadata discovery that would need extra configuration.
+      link:
+        label: GraalVM Native Image
+        href: https://www.graalvm.org/native-image/
+  note: Native executables also depend on your database driver and framework. Not every JNoSQL driver or framework version supports native images, so check the one you use.
+
+get_started:
+  id: get-started-in-three-steps
+  title: Get Started in Three Steps
+  intro: "The steps use a Product entity. You need a JNoSQL database provider and Java 17 or later. JNoSQL Lite supports key-value, document, column, graph and time-series databases, and the processor detects the mapping module on your classpath."
+  label: Get started with JNoSQL Lite
+  steps:
+    - title: Exclude
+      text: Remove the reflection-based mapping.
+      icon: list-ordered
+      anchor: step-exclude
+      file: pom.xml
+      lang: xml
+      explain: |-
+        Exclude `jnosql-mapping-reflection` from your database dependency. The example uses the MongoDB provider; use the artifact of the database you chose.
+      code: |
+        <dependency>
+            <groupId>org.eclipse.jnosql.databases</groupId>
+            <artifactId>jnosql-mongodb</artifactId>
+            <version>@VERSION@</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.eclipse.jnosql.mapping</groupId>
+                    <artifactId>jnosql-mapping-reflection</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    - title: Configure
+      text: Add the annotation processor.
+      icon: gear
+      anchor: step-configure
+      file: pom.xml
+      lang: xml
+      explain: |-
+        Declare `mapping-lite-processor` with the `provided` scope. The Java compiler discovers it on the classpath and runs it during compilation.
+
+        If your build already lists processors in `annotationProcessorPaths`, for example MapStruct, add the Lite processor to that list instead.
+      code: |
+        <dependency>
+            <groupId>org.eclipse.jnosql.lite</groupId>
+            <artifactId>mapping-lite-processor</artifactId>
+            <version>@VERSION@</version>
+            <scope>provided</scope>
+        </dependency>
+      below: |-
+        ```xml
+        <!-- Alternative: use annotationProcessorPaths instead of the provided dependency -->
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+                <annotationProcessorPaths>
+                    <path>
+                        <groupId>org.eclipse.jnosql.lite</groupId>
+                        <artifactId>mapping-lite-processor</artifactId>
+                        <version>@VERSION@</version>
+                    </path>
+                </annotationProcessorPaths>
+            </configuration>
+        </plugin>
+        ```
+    - title: Develop
+      text: Keep using Jakarta Data and Jakarta NoSQL.
+      icon: code
+      anchor: step-develop
+      file: ProductService.java
+      lang: java
+      explain: |-
+        Nothing changes in your code. Inject the repository and use it as before; the processor has generated the mapping and the repository implementation.
+      code: |
+        @Inject
+        ProductRepository products;
+
+        public void register() {
+            Product product = new Product();
+            product.setId("keyboard-01");
+            product.setName("Keyboard");
+            product.setPrice(new BigDecimal("49.90"));
+            products.save(product);
+
+            List<Product> found = products.findByName("Keyboard");
+        }
+
+example:
+  id: same-code-more-performance
+  title: Same Code. More Performance.
+  intro: "A regular Jakarta NoSQL entity and a Jakarta Data repository. Only the build configuration changes; the programming model stays the same."
+  panels:
+    - title: Product.java
+      lang: java
+      code: |
+        @Entity
+        public class Product {
+
+            @Id
+            private String id;
+
+            @Column
+            private String name;
+
+            @Column
+            private BigDecimal price;
+
+            public String getId() { return id; }
+            public void setId(String id) { this.id = id; }
+
+            public String getName() { return name; }
+            public void setName(String name) { this.name = name; }
+
+            public BigDecimal getPrice() { return price; }
+            public void setPrice(BigDecimal price) { this.price = price; }
+        }
+    - title: ProductRepository.java
+      lang: java
+      code: |
+        @Repository
+        public interface ProductRepository
+                extends CrudRepository<Product, String> {
+
+            List<Product> findByName(String name);
+        }
+  items:
+    - icon: file
+      title: Entity rules
+      text: The entity needs a default constructor, and every field marked `@Id` or `@Column` needs a getter and a setter. The processor reports a compile error for a mapped field without a getter.
+    - icon: code
+      title: Repositories
+      text: Jakarta Data repositories keep working. The processor also generates the repository implementation at compile time.
+
+adoption:
+  id: when-to-use-jnosql-lite
+  title: When to Use JNoSQL Lite
+  items:
+    - icon: cloud
+      title: Cloud-Native Applications
+      text: Services that scale out and restart often benefit from doing less work at startup.
+    - icon: cube
+      title: Native Applications
+      text: Generated mapping avoids runtime reflection, which is the main hurdle for Native Image.
+    - icon: layers
+      title: Microservices
+      text: Small, focused services keep their runtime footprint lean.
+    - icon: bolt
+      title: Performance-Sensitive Applications
+      text: Move mapping preparation out of the startup path.
+  limitations_title: Limitations to know
+  limitations:
+    - The module is documented as experimental.
+    - Entities need a default constructor and getters and setters for `@Id` and `@Column` fields.
+    - Jakarta Data repository methods do not support `Sort` in a `List` or an array.
+    - Graph and key-value repositories do not support methods with `@Query`.
+    - Remove `jnosql-mapping-reflection` from the classpath, because the two mappings cannot be active together.
+
+cta:
+  title: Build Smarter. Run Lighter.
+  icon: bolt
+  text: Keep the Jakarta APIs you know and let the build do the mapping work.
+  primary:
+    label: Explore JNoSQL Lite
+    href: https://github.com/eclipse-jnosql/jnosql-extensions/tree/main/jnosql-lite
+  secondary:
+    label: Discover Jakarta Data
+    href: /docs/jakarta-data.html
+    icon: jakarta-data
+    internal: true
