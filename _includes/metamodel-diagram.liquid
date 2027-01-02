@@ -1,0 +1,13 @@
+{%- assign d = site.data.jnosql_metamodel.diagram -%}
+<div class="mm-diagram" role="group" aria-label="{{ d.label }}">
+  <ol class="mm-flow">
+    <li class="mm-node"><span class="ext-step-icon">{% include icon.liquid name=d.source.icon %}</span><strong>{{ d.source.title }}</strong></li>
+    <li class="mm-node"><span class="ext-step-icon">{% include icon.liquid name=d.processor.icon %}</span><span><strong>{{ d.processor.title }}</strong><small>{{ d.processor.text }}</small></span></li>
+    <li class="mm-node mm-node--main"><span class="ext-step-icon">{% include icon.liquid name=d.generated.icon %}</span><strong>{{ d.generated.title }}</strong></li>
+  </ol>
+  <ul class="mm-consumers">
+    {%- for c in d.consumers %}
+    <li class="mm-node"><span class="ext-step-icon">{% include icon.liquid name=c.icon %}</span><strong>{{ c.title }}</strong></li>
+    {%- endfor %}
+  </ul>
+</div>
