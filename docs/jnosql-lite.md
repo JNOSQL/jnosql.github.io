@@ -50,9 +50,15 @@ nav_icon: bolt
 <section class="home-section ext-showcase rest-section lite-adoption" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
 <h2 class="home-section-title" id="{{ s.id }}-title">{{ s.title }}</h2>
 {% include rest-cards.liquid items=s.items %}
-<h3 class="ext-block-title">{{ s.limitations_title }}</h3>
+</section>
+
+{%- assign s = lite.mapping %}
+<section class="home-section ext-showcase rest-section jd-layout" id="{{ s.id }}" aria-labelledby="{{ s.id }}-title">
+{% include rest-section-head.liquid s=s %}
+{% include jakarta-data-steps.liquid items=s.tabs label=s.label choice=true %}
+<h3 class="ext-block-title">{{ s.rules_title }}</h3>
 <ul class="rest-notes">
-{%- for n in s.limitations %}
+{%- for n in s.rules %}
   <li>{{ n | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>
 {%- endfor %}
 </ul>
