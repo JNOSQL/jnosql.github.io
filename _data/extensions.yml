@@ -22,7 +22,7 @@ extensions:
       short: Static Metamodel
       icon: shield-check
       anchor: "#static-metamodel"
-      subtitle: Let the Compiler Help You.
+      subtitle: Define Once. Reference Everywhere.
       text: Type-safe attribute references and safer refactoring.
     - name: Jakarta Persistence
       short: Jakarta Persistence
@@ -92,35 +92,38 @@ metamodel:
   id: static-metamodel
   title: JNoSQL Static Metamodel
   icon: shield-check
-  subtitle: Let the Compiler Help You.
-  text: Replace magic strings with type-safe attribute references. Catch mistakes earlier and refactor your domain model with greater confidence.
+  subtitle: Define Once. Reference Everywhere.
+  text: Replace magic strings with generated, reusable entity attributes. Get IDE completion and navigate or refactor your domain model with greater confidence.
   compare:
     - kind: plain
       title: String-Based
       code: |
         Sort.desc("price");
-      text: Attribute names are not validated by the Java compiler.
+      text: Attribute names are written by hand each time they are used.
     - kind: safe
-      title: Type-Safe
+      title: Metamodel-Based
       code: |
         _Product.price.desc();
-      text: Attribute references are checked at compile time.
-  flow_title: From Your Domain to Type-Safe Expressions
+      text: Attribute references are generated once and reused.
+  flow_title: From Your Domain to Generated References
   flow:
     - { icon: file, title: Product.java, text: Your domain model. }
     - { icon: gear, title: Annotation Processor, text: Compile-time generation. }
     - { icon: code, title: _Product.java, text: Generated metamodel. }
   benefits:
-    - { icon: shield-check, title: Compile-Time Safety, text: Detect incorrect attribute references earlier. }
+    - { icon: shield-check, title: Generated References, text: One definition for every attribute name. }
     - { icon: git-branch, title: Safer Refactoring, text: Evolve your domain model with confidence. }
     - { icon: search, title: IDE Assistance, text: Explore attributes through code completion. }
-  statement: Less Guesswork. More Confidence.
+  statement: Fewer magic strings. Consistent references.
   primary:
     label: Discover Static Metamodel
     href: https://github.com/eclipse-jnosql/jnosql-extensions#jnosql-static-metamodel
   secondary:
     label: Explore Jakarta Data
     href: /docs/jakarta-data.html
+  guide:
+    label: Read the Static Metamodel guide
+    href: /docs/jnosql-metamodel.html
 
 persistence:
   id: jakarta-persistence
