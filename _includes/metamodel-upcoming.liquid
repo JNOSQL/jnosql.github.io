@@ -1,0 +1,20 @@
+{%- assign u = site.data.jnosql_metamodel.upcoming -%}
+<div class="mm-compare">
+  {%- for v in u.versions %}
+  <figure class="mm-side mm-side--{% if forloop.first %}left{% else %}right{% endif %}">
+    <figcaption class="mm-side-title">{{ v.title }}<span class="mm-tag{% if forloop.last %} mm-tag--soon{% endif %}">{{ v.status }}</span></figcaption>
+    {%- capture fenced %}
+```java
+{{ v.code | rstrip }}
+```
+    {%- endcapture %}
+    {{ fenced | markdownify }}
+    <p class="mm-points-title">Capabilities</p>
+    <ul class="rest-notes">
+      {%- for p in v.points %}
+      <li>{{ p }}</li>
+      {%- endfor %}
+    </ul>
+  </figure>
+  {%- endfor %}
+</div>
